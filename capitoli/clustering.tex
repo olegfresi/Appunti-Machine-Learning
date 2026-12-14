@@ -1,0 +1,117 @@
+% !TeX root = ../main.tex
+Fino a questo momento abbiamo analizzato prevalentemente problemi di apprendimento supervisionato.
+
+Nel caso dell'apprendimento supervisionato disponiamo di:
+
+\begin{itemize}
+\tightlist
+\item
+  Campioni di input.
+\item
+  Feature che descrivono i campioni.
+\item
+  Etichette che indicano la classe corretta.
+\end{itemize}
+
+Ad esempio, potremmo avere un dataset contenente fotografie di cani e gatti, nel quale ogni fotografia è accompagnata dalla propria etichetta.
+
+Nel~clustering, invece, disponiamo dei campioni ma non conosciamo le rispettive etichette.
+
+L'obiettivo consiste nel raggruppare automaticamente i campioni che presentano caratteristiche simili.
+
+Il clustering è quindi una tecnica di apprendimento non supervisionato.
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261203144940.png}\end{center}
+
+Consideriamo un dataset: \[X={x_1,x_2,\ldots,x_n}\]Dove ogni campione appartiene a uno spazio: \[x_i\in\mathbb{R}^d\]Non conosciamo le etichette dei campioni.
+
+Vogliamo suddividere il dataset in gruppi chiamati cluster: \[C_1,C_2,\ldots,C_K\]Ogni cluster dovrebbe contenere campioni che presentano caratteristiche simili.
+
+Un buon clustering dovrebbe rispettare due proprietà:
+
+\begin{enumerate}
+\tightlist
+\item
+  I campioni appartenenti allo stesso cluster dovrebbero essere molto simili tra loro.
+\item
+  I campioni appartenenti a cluster differenti dovrebbero essere sufficientemente diversi.
+\end{enumerate}
+
+Possiamo quindi affermare che:
+
+\begin{itemize}
+\tightlist
+\item
+  La distanza interna ai cluster dovrebbe essere piccola.
+\item
+  La distanza tra cluster differenti dovrebbe essere elevata.
+\end{itemize}
+
+A differenza della classificazione, non conosciamo in anticipo le etichette corrette.
+
+L'algoritmo deve individuare autonomamente le strutture presenti nei dati.
+
+Gli approcci di clustering possono essere distinti in base alle ipotesi utilizzate per rappresentare i dati.
+
+\begin{enumerate}
+\item
+  Approccio parametrico: si assume che i dati siano generati da una determinata distribuzione parametrica. L'obiettivo consiste nello stimare i parametri della distribuzione. Un esempio è rappresentato dai Gaussian Mixture Models (GMM).
+\item
+  Approccio non parametrico: Non si assume necessariamente una specifica distribuzione probabilistica per i dati. Si cerca invece di individuare direttamente gruppi di punti sulla base delle loro caratteristiche e delle relazioni di vicinanza.
+  Algoritmi come K-Means e DBSCAN sono esempi di approcci di clustering che non richiedono di assumere una distribuzione probabilistica generativa come nel caso dei GMM.
+  Attenzione: non parametrico non significa necessariamente che l'algoritmo non abbia parametri. Ad esempio, K-Means richiede di specificare il numero di cluster (K).
+\end{enumerate}
+
+Uno degli aspetti importanti del clustering riguarda la scelta del numero di gruppi.
+Alcuni algoritmi richiedono che il numero di cluster venga specificato prima dell'esecuzione.
+
+Altri algoritmi, invece, cercano di individuare autonomamente il numero di cluster sulla base della struttura dei dati e di determinati parametri.
+
+La scelta del numero di cluster può essere effettuata attraverso differenti criteri, come l'analisi della silhouette o il metodo del gomito, che verranno approfonditi nello studio delle metriche di clustering.
+
+I metodi di clustering possono essere classificati in diverse categorie. Nel caso del clustering hard, ogni punto appartiene esattamente ad un solo cluster senza sovrapposizioni.
+
+Al contrario, il clustering soft, noto anche come ``fuzzy clustering'', permette ad un punto di appartenere a più cluster con diversi gradi di associazione, basandosi ad esempio su probabilità.
+Questo approccio consente una sovrapposizione tra i cluster. Graficamente:
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261203145037.png}\end{center}
+
+Il clustering partizionale suddivide i dati in insiemi distinti e non sovrapposti.
+Alcuni esempi sono i metodi k-means e k-medoids.
+Il clustering gerarchico costruisce un albero di cluster chiamato dendrogramma, che rappresenta le relazioni gerarchiche tra i cluster.
+
+In questo caso si distinguono metodi agglomerativi, che operano dal basso verso l'alto, e divisivi, che invece operano dall'alto verso il basso. Graficamente:
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261203145126.png}\end{center}
+
+Il clustering basato sulla densità identifica cluster come regioni dense di punti, separate da regioni a bassa densità. Ad esempio, il metodo DBSCAN è in grado di generare cluster di forme molto diverse e con densità variabili, a diﬀerenza dell'approccio k-means, che tende a creare cluster di forma circolare e con numero di punti simile.
+
+Questo mostra inoltre che, applicare diversi approcci di clustering allo stesso data-set, può portare a risultati diﬀerenti. Graficamente:
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261203145211.png}\end{center}
+
+Nel clustering basato sul centroide, i cluster sono rappresentati da un vettore centrale, spesso quanto la media, detta centroide, ed i punti sono assegnati al cluster il cui centroide è il più vicino. Un esempio tipico è il metodo k-means.
+
+Il clustering basato sulla distribuzione, modella i cluster utilizzando distribuzioni statistiche, come nel caso dei Gaussian Mixture Models, denotati con GMM, dove ogni cluster è definito da una media ed una deviazione standard. Graficamente:
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261203145246.png}\end{center}
+
+In questo esempio, abbiamo il data-set su cui abbiamo eﬀettuato clustering mediante un modello GMM composto da 3 modalità, ovvero 3 cluster. Ognuno di essi ha una media e una deviazione standard corrispondente.
+
+Nel clustering basato su grafi, i punti dati sono trattati come nodi in un grafo, e i cluster corrispondono a componenti connesse, come nel caso del clustering spettrale.
+
+Il clustering di sottospazi si concentra sull'identificazione di cluster in sottospazi dei dati, considerando solo un sottoinsieme di feature per ciascun cluster. Questo approccio è particolarmente utile per dati ad alta dimensionalità, dove molte feature possono essere irrilevanti o ridondanti.
+
+Il clustering spettrale e il clustering di sottospazi sono algoritmi molto recenti, a diﬀerenza degli altri approcci citati. Si ha inoltre che, alcuni cluster possono essere meglio rappresentati in una dimensione specifica rispetto ad altre. Graficamente:
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261203145423.png}\end{center}
+
+In figura vediamo dati di esempio tracciati in ciascuna serie di due dimensioni. Sia in figura \textbf{a} che in figura \textbf{b} possiamo vedere che due cluster sono correttamente separati, ma i restanti due sono mescolati insieme. Nella figura \textbf{c} i quattro clustersono più visibili, ma ancora sovrapposti e impossibili da separare completamente.
+
+Si ha quindi che, per i punti di dati rossi e verdi, è migliore lo spazio delle feature nella dimensione a, mentre per i punti di dati blu ed azzurro è migliore la dimensione
+delle caratteristiche in \textbf{c}.
+
+Infine, le Self-Organizing Maps, denotate con SOM, rappresentano un metodo di clustering basato su reti neurali che proietta dati ad alta dimensionalità su una griglia a bassa dimensionalità, preservando le relazioni topologiche tra i punti.
+Questo approccio è anche uno strumento eﬃcace per la visualizzazione. Graficamente:
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261203145448.png}\end{center}

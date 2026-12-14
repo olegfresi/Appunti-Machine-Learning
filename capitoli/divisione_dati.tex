@@ -1,0 +1,119 @@
+% !TeX root = ../main.tex
+Quando si lavora con i dati, questi devono essere partizionati in due insiemi: insieme di addestramento e insieme di validazione.
+
+L'insieme di addestramento contiene i dati che il modello userà per apprendere e imparare a generalizzare.
+
+Quando si addestra un modello, dobbiamo capire quanto bene sta imparando e
+come migliorarlo. E qui entra in gioco il set di validazione.
+
+Il set di validazione è separato dal set di addestramento e serve proprio per
+scegliere attraverso delle metriche, il modello migliore e regolare i suoi iperparametri.
+
+Consideriamo un dataset dove \(x_i\in\mathbb R^p\) è il vettore delle caratteristiche e \(y_i\) è il risultato che vogliamo prevedere.
+
+Un modello è una funzione \(f_\theta\), descritta da parametri \(\theta\), che produce una previsione: \[ \hat y_i=f_\theta(x_i)\]Per esempio, nella regressione lineare i parametri sono l'intercetta e i coefficienti delle variabili.
+
+\begin{tip}[{Il training set serve a stimare i parametri.}]
+
+\end{tip}
+
+Scelta una funzione di perdita \(\ell(y,\hat y)\), l'addestramento cerca tipicamente: \[ \hat\theta = \arg\min_\theta \frac{1}{n_{\mathrm{train}}} \sum_{i\in D_{\mathrm{train}}} \ell\bigl(y_i,f_\theta(x_i)\bigr)\]La perdita misura quanto è sbagliata una previsione; la media misura l'errore complessivo sui dati di addestramento.
+
+\begin{tip}[{Il validation set serve a scegliere il modello e gli iperparametri.}]
+
+\end{tip}
+
+Gli iperparametri sono decisioni che non vengono stimate direttamente dal normale addestramento: per esempio, il grado di un polinomio o l'intensità della regolarizzazione.
+
+Indicandoli con \(\lambda\), per ogni candidato addestriamo un modello \(\hat\theta_\lambda\) sul training set e scegliamo: \[ \hat\lambda = \arg\min_\lambda \frac{1}{n_{\mathrm{val}}} \sum_{i\in D_{\mathrm{val}}} \ell\bigl(y_i,f_{\hat\theta_\lambda}(x_i)\bigr)\]Quindi il validation set partecipa indirettamente alla costruzione del modello: le sue prestazioni guidano le nostre scelte.
+
+\begin{tip}[{Il test set serve a valutare la scelta finale.}]
+
+\end{tip}
+
+Dopo avere scelto algoritmo e iperparametri, misuriamo le prestazioni sul test set. Se continuiamo a cambiare modello in base al test, quel dataset assume di fatto il ruolo di un set di validazione e perde il valore di verifica finale indipendente.
+
+L'obiettivo teorico è il rischio di generalizzazione: \[ R(f)=\mathbb E_{(X,Y)\sim P}\bigl[\ell(Y,f(X))\bigr]\]cioè la perdita media sulla distribuzione dei futuri esempi.
+
+Il test set fornisce una stima empirica: \[ \widehat R_{\mathrm{test}}(f) = \frac{1}{n_{\mathrm{test}}} \sum_{i\in D_{\mathrm{test}}} \ell(y_i,f(x_i))\]Se il modello è stato fissato indipendentemente dal test e gli esempi di test sono indipendenti e rappresentativi della distribuzione futura, allora: \[\mathbb E[\widehat R_{\mathrm{test}}(f)\mid f]=R(f)\]Questa uguaglianza giustifica l'utilità del test set: in tali condizioni, la sua perdita media stima correttamente quella futura.
+
+Con più dati di training possiamo stimare meglio il modello; con più dati di test possiamo stimare meglio le sue prestazioni.
+
+Per esempio, per un classificatore fissato definiamo: \[Z_i=\mathbf 1\{f(x_i)\ne y_i\}\]Se la probabilità di errore è \(q\), allora \(Z_i\) è una variabile Bernoulli e: \[ \mathbb E[Z_i]=q, \qquad \operatorname{Var}(Z_i)=q(1-q)\]
+L'errore misurato su \(m\) esempi è: \[ \hat q=\frac1m\sum_{i=1}^{m}Z_i\]Per indipendenza: \[\operatorname{Var}(\hat q) = \frac{q(1-q)}{m}\]L'incertezza diminuisce quindi come \(\frac{1}{\sqrt m}\)
+
+Deve valere: \[D_{\mathrm{train}}\cap D_{\mathrm{val}}=\varnothing, \qquad D_{\mathrm{train}}\cap D_{\mathrm{test}}=\varnothing\]Ma evitare gli stessi record non basta. Anche informazioni strettamente collegate possono produrre data leakage, cioè una valutazione troppo ottimistica.
+
+Esempi:
+
+\begin{itemize}
+\tightlist
+\item
+  immagini quasi identiche dello stesso oggetto nei due insiemi;
+\item
+  misurazioni dello stesso individuo distribuite casualmente tra training e test;
+\item
+  standardizzazione calcolata usando anche i dati di test;
+\item
+  dati futuri usati per prevedere il passato.
+\end{itemize}
+
+La divisione casuale è adatta soprattutto quando gli esempi sono ragionevolmente indipendenti. Con dati temporali serve una divisione cronologica; con più osservazioni per soggetto può servire una divisione per gruppi.
+
+Non basta prendere i dati e dividerli a caso tra addestramento e validazione.
+Anche se si può fare in modo casuale, dobbiamo fare attenzione a evitare di introdurre bias nel processo, ovvero delle relazioni tra i dati anche in maniera sottile ed irriconoscibili da parte nostra. Per risolvere questo bias si può applicare lo Shuﬄing, ovvero mescolando casualmente tutte le righe del dataset prima della divisione, si rompono queste dipendenze nascoste e si garantisce che sia il training set sia il validation set contengano un campione statistico rappresentativo dell'intero fenomeno e che le caratteristiche generali dei dati siano distribuite in modo omogeneo tra addestramento e validazione.
+
+La suddivisione del dataset impone un compromesso tra esigenze contrapposte: per ottenere una stima accurata dell'errore di generalizzazione, si tende a massimizzare le dimensioni del set di validazione, riducendo così l'incertezza statistica e restringendo gli intervalli di confidenza intorno alla reale percentuale di errore del modello(cioè avendo la certezza che il tasso di errore calcolato sia molto vicino a quello reale). Tuttavia, ciò riduce inevitabilmente la quantità di dati disponibili per l'addestramento del modello.
+
+Al contrario, se si privilegia la fase di apprendimento per ottenere il classificatore più accurato possibile, si amplia al massimo il set di training; così il modello può catturare pattern complessi e generalizzare meglio, ma la stima della sua bontà risulterà meno affidabile a causa della ridotta dimensione del set di validazione. E' fondamentale che i dati di addestramento e quelli di validazione/test siano disgiunti.
+
+\section{Cross Validazione}
+
+Una singola divisione training/validation può essere poco affidabile: potremmo ottenere, per caso, una validazione particolarmente facile o difficile.
+
+La cross-validation ripete addestramento e valutazione su partizioni diverse.
+
+La Cross-Validazione prevede il riutilizzo di una parte del set di addestramento per convalidare le prestazioni allenando nuovamente non solo uno, ma \(N\) modelli.
+L'esecuzione della Cross-Validazione richiede quindi sessioni di addestramento e può essere può essere più impegnativa dal punto di vista computazionale.
+
+Anche per la Cross-Validazione i dati di training e di validazione non possono sovrapporsi, tuttavia si ha che il numero di dati di training e di validazione sono costanti. Un esempio semplice è la Cross-Validazione a \(2\) fold, dove si divide il data-set in due parti uguali. In questo caso, all'inizio si addestra il modello su una parte di training e si valida sull'altra, la validation. Poi si scambiano i ruoli: si usa la parte che era stata usata per la validazione per addestrare e quella precedentemente usata per l'addestramento per validare. Alla fine, si calcola la media delle performance delle due iterazioni per ottenere una valutazione complessiva del modello.
+
+È importante notare che in ogni fold, ogni istanza del data-set è utilizzata solo una volta per il training o per la validation, evitando così sovrapposizioni.
+Un altro aspetto cruciale della Cross-Validazione è che ogni campione viene utilizzato sia per l'addestramento che per il test, ma mai allo stesso tempo. Ciò riduce il rischio di avere un set di addestramento che possa introdurre bias nel modello, migliorando così la sua generalizzazione.
+
+\section{K-Fold Cross-Validazione}
+
+La K-fold Cross-Validazione è una strategia molto potente per valutare la robustezza e la generalizzabilità di un modello.
+
+In questa tecnica, dividiamo il dataset disponibile per lo sviluppo in \(K\) sottoinsiemi disgiunti: \[ D=D_1\cup D_2\cup\cdots\cup D_K\]Al passo \(k\): \[D_{\mathrm{val}}^{(k)}=D_k, \qquad D_{\mathrm{train}}^{(k)}=D\setminus D_k\]Addestriamo quindi: \[f^{(-k)}=\mathcal A(D\setminus D_k)\]dove \(\mathcal A\) indica l'algoritmo di apprendimento.
+
+L'errore del fold è \[\widehat R_k = \frac{1}{|D_k|} \sum_{i\in D_k} \ell\bigl(y_i,f^{(-k)}(x_i)\bigr) \]Se i fold hanno uguale dimensione: \[\widehat R_{\mathrm{CV}} = \frac1K\sum_{k=1}^{K}\widehat R_k\]Questa formula è una media delle prestazioni ottenute su esempi che, in quel passaggio, erano esclusi dall'addestramento.
+
+Se le dimensioni differiscono, per una perdita media per esempio la formula esatta è: \[ \widehat R_{\mathrm{CV}} = \sum_{k=1}^{K} \frac{|D_k|}{n}\widehat R_k\]
+Quindi, ogni volta, si utilizza un gruppo come set di validazione e gli altri \(k−1\) gruppi come set di addestramento. Questo processo viene ripetuto per \(k\) volte, in modo che ogni fold venga usato una volta per la validazione e il modello venga addestrato sugli altri fold.
+Alla fine delle \(k\) iterazioni, avremo \(k\) modelli e \(k\) statistiche da scegliere.
+Il modello che viene usato in ``produzione'' è quello che, partendo dal modello che ha le migliori statistiche, viene allenato con tutto il dataset.
+
+Ad esempio, se scegliamo \(k = 5\) suddividiamo il dataset in \(5\) parti.
+La prima volta usiamo il primo gruppo come validazione e addestriamo sugli altri quattro, la seconda volta il secondo gruppo diventa il set di validazione, e così via fino a coprire tutte le combinazioni. Graficamente:
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261104204410.png}\end{center}
+
+Alla fine, la performance complessiva del modello è data dalla media delle prestazioni su tutte e \(5\) le iterazioni. Questo permette di avere una stima più stabile della qualità del modello, in quanto si riduce la dipendenza dalle specifiche del set di dati iniziali.
+
+È fondamentale che in ciascuna iterazione non ci sia sovrapposizione tra il set di addestramento e il set di validazione, così da garantire una valutazione imparziale del modello. Tuttavia, la somma dei dati utilizzati per l'addestramento e la validazione rimane costante in ciascun passaggio.
+
+I risultati dei fold non sono indipendenti, perché i loro training set si sovrappongono. La variabilità tra fold è utile, ma non va automaticamente trattata come quella di \(K\) esperimenti indipendenti.
+
+Inoltre, scegliere il miglior candidato tra moltissimi modelli può rendere ottimista anche il risultato della cross-validation usata per sceglierlo. Per valutare l'intera procedura di selezione si può usare una nested cross-validation, con un ciclo interno di scelta e uno esterno di valutazione.
+
+\section{Leave-One-Out Cross-Validazione}
+
+In caso in cui si hanno troppi pochi dati, si può ricorrere alla Cross-Validazione di
+tipo Leave-One-Out, che consiste in una \(n\)-fold Cross-Validazione dove \(n\) è il numero totale di campioni. Si ottengono quindi \(n\) modelli nelle \(n\) iterazioni, allenando ogni modello con \(n−1\) campioni e validando il modello con solo campione. Questa tecnica restituisce il miglior classificatore possibile poiché ha imparato da \(n−1\) campioni, tuttavia il costo di esecuzione è alto. Questa tecnica non è soggetta al problema della stratificazione.
+
+\section{Stratificazione e Cross-Validazione Stratificata}
+
+Per mantenere le etichette delle classi bilanciate all'interno dei set di training e di validazione si ricorre alla stratificazione. Ovvero, invece di prendere il set di dati e dividerlo casualmente in \(k\) parti, si prende il set di dati, lo si divide in singole classi e per ogni classe, si suddividono le istanze in \(k\) sezioni. Per creare l' \(i\)-esimo fold, si prende l'\(i\)-esima parte da ogni classe, mantenendo così l'aspetto casuale della Cross-Validazione. Graficamente:
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261104205131.png}\end{center}

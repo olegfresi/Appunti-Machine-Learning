@@ -1,0 +1,243 @@
+% !TeX root = ../main.tex
+Il clustering gerarchico rappresenta un approccio differente rispetto a K-Means.
+
+K-Means è un algoritmo di clustering piatto: produce direttamente una suddivisione dei dati in un numero prestabilito di gruppi.
+
+Il clustering gerarchico, invece, cerca di costruire una struttura organizzata su più livelli.
+Questo approccio è particolarmente utile quando i dati possiedono una struttura gerarchica o tassonomica.
+
+Un esempio può essere la classificazione degli esseri viventi.
+Possiamo organizzare le piante in gruppi sempre più specifici:
+
+\begin{itemize}
+\tightlist
+\item
+  Piante che producono semi.
+\item
+  Piante che producono spore.
+\item
+  All'interno delle piante che producono semi possiamo distinguere ulteriori categorie.
+\item
+  All'interno di queste categorie possiamo individuare specie differenti.
+\end{itemize}
+
+Il clustering gerarchico cerca proprio di rappresentare questo tipo di organizzazione.
+
+\section{Dendrogramma}
+
+La struttura gerarchica viene rappresentata attraverso un diagramma chiamato~dendrogramma.
+
+Un dendrogramma è un diagramma ad albero che mostra come i campioni vengono raggruppati progressivamente.
+Ogni foglia dell'albero rappresenta un singolo campione.
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261212130957.png}\end{center}
+
+Man mano che si procede verso la radice, i gruppi vengono uniti in cluster sempre più grandi.
+
+L'altezza alla quale due gruppi vengono uniti rappresenta la distanza o la dissimilarità alla quale avviene la fusione, nel caso del dendrogramma basato sulle distanze.
+
+Possiamo quindi ottenere differenti suddivisioni dello stesso dataset semplicemente tagliando il dendrogramma a livelli diversi.
+
+Ad esempio:
+
+\begin{itemize}
+\tightlist
+\item
+  Un taglio molto basso produce molti cluster.
+\item
+  Un taglio intermedio produce un numero inferiore di cluster.
+\item
+  Un taglio molto alto può produrre un unico cluster.
+\end{itemize}
+
+Il vantaggio è che possiamo osservare diverse possibili organizzazioni dei dati senza dover eseguire nuovamente l'intero algoritmo per ogni numero di cluster.
+
+Esistono due approcci principali:
+
+\begin{enumerate}
+\tightlist
+\item
+  Clustering gerarchico agglomerativo.
+\item
+  Clustering gerarchico divisivo.
+\end{enumerate}
+
+\section{Clustering gerarchico agglomerativo}
+
+L'approccio agglomerativo segue una strategia chiamata~bottom-up.
+Si parte considerando ogni osservazione come un cluster indipendente.
+
+Supponiamo di avere: \[X={x_1,x_2,\ldots,x_N}\]Inizialmente avremo \(N\) cluster: \[C_1={x_1},\quad  C_2={x_2},\quad \ldots\]Ogni cluster contiene un solo punto.
+
+Successivamente, l'algoritmo procede in maniera iterativa.
+
+\textbf{Procedimento:}
+
+\begin{enumerate}
+\tightlist
+\item
+  Si calcola la matrice delle distanze \(D\) tra tutte le coppie di punti.
+\item
+  Si individuano i due cluster \(C_i\) e \(C_j\) più vicini.
+\item
+  Si uniscono i due cluster in un unico gruppo \(C_{ij}\).
+\item
+  Si aggiornano le distanze tra il nuovo cluster e tutti gli altri.
+\item
+  Si ripete il procedimento.
+\end{enumerate}
+
+Il processo continua fino a quando tutti i punti appartengono a un unico cluster oppure fino al raggiungimento del numero di gruppi desiderato.
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261212131547.png}\end{center}
+
+La parte più importante di questo algoritmo riguarda il modo in cui viene calcolata la distanza tra due cluster.
+
+Quando si confrontano due singoli punti, si può utilizzare una distanza euclidea.
+
+Quando si confrontano due gruppi di punti, invece, bisogna stabilire quale criterio utilizzare per rappresentare la loro distanza.
+Questa scelta viene chiamata~criterio di collegamento.
+
+\subsection{Distanza minima}
+
+Il criterio della distanza minima considera la distanza tra i due punti più vicini appartenenti ai due cluster.
+
+La formula è: \[ d_{\min}(C_i,C_j)= \min_{\substack{x\in C_i\\x'\in C_j}} |x-x'|\]
+Graficamente:
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261212131632.png}\end{center}
+
+In pratica, per calcolare la distanza tra due cluster:
+
+\begin{enumerate}
+\tightlist
+\item
+  Consideriamo tutte le coppie di punti appartenenti ai due gruppi.
+\item
+  Calcoliamo le rispettive distanze.
+\item
+  Selezioniamo la distanza minima.
+\end{enumerate}
+
+Questo criterio permette di creare cluster anche molto allungati.
+
+Il motivo è che è sufficiente che due gruppi possiedano almeno una coppia di punti molto vicini per favorirne l'unione.
+Il principale svantaggio è la sensibilità al rumore e agli outlier.
+
+Un punto isolato che si trova in una posizione particolare può influenzare il modo in cui i gruppi vengono collegati.
+
+\subsection{Distanza massima}
+
+Il criterio della distanza massima considera invece i due punti più lontani appartenenti ai due cluster \[d_{\max}(C_i,C_j)= \max_{\substack{x\in C_i\\x'\in C_j}}|x-x'|\]Graficamente:
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261212131730.png}\end{center}
+
+Quindi:
+
+\begin{enumerate}
+\tightlist
+\item
+  Consideriamo tutte le coppie di punti tra i due gruppi
+\item
+  Calcoliamo le distanze
+\item
+  Selezioniamo quella massima
+\end{enumerate}
+
+Questo approccio tende a produrre cluster più compatti, perché due gruppi vengono uniti soltanto quando anche i loro punti più distanti non risultano eccessivamente lontani.
+
+Il limite è che può comportarsi male con cluster molto allungati. Infatti, anche quando due gruppi sono naturalmente vicini lungo una struttura allungata, la distanza tra i loro punti più lontani potrebbe risultare elevata.
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261212131956.png}\end{center}
+
+\subsection{Distanza media}
+
+Il criterio della distanza media calcola la media delle distanze tra tutte le coppie di punti appartenenti ai due cluster.
+
+La formula è: \[d_{\text{avg}}(C_i,C_j)= \frac{1}{|C_i||C_j|}\sum_{x\in C_i}\sum_{x'\in C_j}|x-x'|\]Dove:
+
+\begin{itemize}
+\tightlist
+\item
+  \(|C_i|\) è il numero di punti del primo cluster
+\item
+  \(|C_j|\) è il numero di punti del secondo cluster
+\end{itemize}
+
+Graficamente:
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261212131922.png}\end{center}
+
+Questo metodo considera l'intera struttura dei due gruppi, anziché concentrarsi soltanto sulla coppia di punti più vicina o più lontana.
+È quindi un criterio più equilibrato rispetto ai precedenti.
+
+Tuttavia, può risultare costoso dal punto di vista computazionale perché richiede di considerare numerose distanze tra coppie di punti.
+
+\subsection{Distanza tra le medie}
+
+Un'ulteriore possibilità consiste nel calcolare la distanza tra i centroidi dei due cluster.
+Indichiamo con \(m_i\) e \(m_j\) le rispettive medie.
+La distanza è: \[ d_{\text{mean}}(C_i,C_j)= |m_i-m_j|\]In questo caso non consideriamo tutte le distanze tra i punti dei due gruppi, ma soltanto la distanza tra le loro posizioni medie.
+È un approccio più semplice, ma tende a favorire cluster relativamente compatti e sferici.
+
+Quando i cluster sono ben separati e approssimativamente sferici, questi criteri possono comportarsi in maniera simile.
+
+\section{Clustering gerarchico divisivo}
+
+L'approccio divisivo segue una strategia opposta rispetto a quello agglomerativo e segue una strategia top-down.
+
+Mentre l'approccio agglomerativo parte da tanti piccoli gruppi e li unisce, quello divisivo parte da un unico grande gruppo e lo suddivide progressivamente.
+
+Il procedimento è il seguente:
+
+\begin{enumerate}
+\tightlist
+\item
+  Si considera inizialmente l'intero dataset come un unico cluster.
+\item
+  Si utilizza un algoritmo di clustering piatto, come K-Means, per ottenere una prima suddivisione.
+\item
+  Si identifica il cluster meno omogeneo.
+\item
+  Si divide ulteriormente il cluster selezionato.
+\item
+  Si ripete il procedimento fino a raggiungere il livello desiderato.
+\end{enumerate}
+
+Per identificare il cluster meno omogeneo viene utilizzata la~Sum of Squared Error: \[SSE=\sum_{i=1}^{c}\sum_{x_j\in C_i} |x_j-\mu_i|^2\]Dove:
+
+\begin{itemize}
+\tightlist
+\item
+  \(c\) è il numero di cluster presenti.
+\item
+  \(C_i\) è il cluster i-esimo.
+\item
+  \(\mu_i\) è il centroide del cluster.
+\end{itemize}
+
+Un cluster con SSE elevata presenta una maggiore dispersione dei punti rispetto al proprio centroide.
+
+Di conseguenza, può essere un buon candidato per un'ulteriore suddivisione.
+L'obiettivo è costruire una gerarchia di gruppi sempre più specifici.
+
+Il clustering gerarchico può risultare costoso dal punto di vista computazionale.
+In particolare, il calcolo della matrice delle distanze richiede di considerare le coppie di osservazioni.
+
+Il numero di coppie cresce quadraticamente rispetto al numero di punti: \[O(N^2)\]Il procedimento gerarchico considerato, una complessità complessiva che può arrivare a: \[O(N^3)\]Questo rende l'approccio problematico per dataset molto grandi, anche se la complessità effettiva dipende dall'implementazione e dalla struttura dati utilizzata.
+
+Altri limiti sono:
+
+\begin{itemize}
+\tightlist
+\item
+  Sensibilità al rumore e agli outlier.
+\item
+  Possibili errori nella scelta del criterio di collegamento.
+\item
+  Difficoltà nel rappresentare strutture molto complesse.
+\item
+  Costi computazionali elevati.
+\end{itemize}
+
+Un altro aspetto importante è che le decisioni di fusione o divisione sono generalmente irreversibili: una volta uniti due cluster, l'approccio agglomerativo standard non li separa successivamente.

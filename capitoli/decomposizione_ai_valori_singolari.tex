@@ -1,0 +1,278 @@
+% !TeX root = ../main.tex
+\subsection{Basi e matrici nella SVD}
+
+La Decomposizione ai Valori Singolari è uno dei punti culminanti dell'algebra lineare.
+\(A\) è una qualsiasi matrice \(m \times n\), quadrata o rettangolare. Il suo rango è \(r\).
+Diagonalizzeremo questa \(A\), ma non tramite \(X^{-1}AX\).
+
+Gli autovettori in \(X\) presentano tre grossi problemi: di solito non sono ortogonali, non ci sono sempre abbastanza autovettori, e \(Ax = \lambda x\) richiede che \(A\) sia una matrice quadrata.
+I vettori singolari di \(A\) risolvono tutti questi problemi in modo perfetto.
+
+Descrivo ciò che vogliamo dalla SVD: le basi giuste per i quattro sottospazi.
+Poi scriverò i passaggi per trovare quelle basi in ordine di importanza.
+
+Il prezzo da pagare è avere due insiemi di vettori singolari, gli \(u\) e i \(v\). Gli \(u\) stanno in \(\mathbb{R}^m\) e i \(v\) stanno in \(\mathbb{R}^n\). Saranno le colonne di una matrice \(U\) di dimensioni \(m \times m\) e di una matrice \(V\) di dimensioni \(n \times n\).
+Descriverò prima la SVD in termini di questi vettori di base. Poi potrò descrivere la SVD anche in termini delle matrici ortogonali \(U\) e \(V\).
+
+I vettori \(u\) e i \(v\) forniscono basi per i quattro sottospazi fondamentali:
+
+\begin{itemize}
+\tightlist
+\item
+  \(u_1, \dots, u_r\) è una base ortonormale per lo spazio delle colonne
+\item
+  \(u_{r+1}, \dots, u_m\) è una base ortonormale per il nucleo sinistro \(N(A^T)\)
+\item
+  \(v_1, \dots, v_r\) è una base ortonormale per lo spazio delle righe
+\item
+  \(v_{r+1}, \dots, v_n\) è una base ortonormale per il nucleo \(N(A)\).
+\end{itemize}
+
+Più che la semplice ortogonalità, questi vettori di base diagonalizzano la matrice \(A\):
+\[Av_1 = \sigma_1 u_1 \qquad Av_2 = \sigma_2 u_2 \qquad \dots \qquad Av_r = \sigma_r u_r \tag{1}\]
+Questi valori singolari da \(\sigma_1\) a \(\sigma_r\) saranno numeri positivi: \(\sigma_i\) è la lunghezza di \(Av_i\).
+I \(\sigma\) vanno in una matrice diagonale che per il resto è nulla. Quella matrice è \(\Sigma\).
+
+Poiché gli \(u\) sono ortonormali, la matrice \(U\) con quelle \(r\) colonne soddisfa \(U^TU = I\).
+Poiché i \(v\) sono ortonormali, la matrice \(V\) soddisfa \(V^TV = I\).
+Allora le equazioni \(Av_i = \sigma_i u_i\) ci dicono, colonna per colonna, che \(AV_r = U_r \Sigma_r\): \[(m \times n)(n \times r) \qquad AV_r = U_r\Sigma_r \qquad (m \times r)(r \times r)\]\[ A \begin{bmatrix} v_1 & \cdots & v_r \end{bmatrix} = \begin{bmatrix} u_1 & \cdots & u_r \end{bmatrix} \begin{bmatrix} \sigma_1 & & \\ & \ddots & \\ & & \sigma_r \end{bmatrix} \tag{2} \]
+Questo è il cuore della SVD, ma c'è di più. Questi \(v\) e \(u\) rendono conto dello spazio delle righe e dello spazio delle colonne di \(A\).
+Abbiamo ancora \(n - r\) vettori \(v\) e \(m - r\) vettori \(u\), provenienti dal nucleo \(N(A)\) e dal nucleo sinistro \(N(A^T)\). Essi sono automaticamente ortogonali ai primi \(v\) e \(u\) (perché gli interi nuclei sono ortogonali).
+Ora includiamo tutti i \(v\) e gli \(u\) in \(V\) e \(U\), così queste matrici diventano quadrate. Abbiamo ancora \(AV = U\Sigma\). \[(m \times n)(n \times n) \qquad AV = U\Sigma \qquad (m \times m)(m \times n)\]\[ A \begin{bmatrix} v_1 & \cdots & v_r & \cdots & v_n \end{bmatrix} = \begin{bmatrix} u_1 & \cdots & u_r & \cdots & u_m \end{bmatrix} \begin{bmatrix} \sigma_1 & & & \\ & \ddots & & \\ & & \sigma_r & \\ & & & \ddots \end{bmatrix}\tag{3} \]
+La nuova \(\Sigma\) è \(m \times n\). È semplicemente la matrice \(r \times r\) dell'equazione (2) con \(m - r\) righe nulle in più e \(n - r\) nuove colonne nulle. Il vero cambiamento sta nelle forme di \(U\) e \(V\).
+Queste sono matrici ortogonali quadrate. Quindi \(AV = U\Sigma\) può diventare \(A = U\Sigma V^T\).
+Questa è la \textbf{Decomposizione ai Valori Singolari}. Posso moltiplicare le colonne \(u_i\sigma_i\) di \(U\Sigma\) per le righe di \(V^T\):
+
+\textbf{SVD}
+
+\[A = U\Sigma V^T = u_1\sigma_1 v_1^T + \cdots + u_r\sigma_r v_r^T \tag{4}\]
+
+L'equazione (2) era una ``SVD ridotta'' con basi per lo spazio delle righe e lo spazio delle colonne. L'equazione (3) è la SVD completa con i nuclei inclusi. Entrambe scompongono \(A\) nelle stesse \(r\) matrici \(u_i\sigma_i v_i^T\) di rango uno: colonna per riga.
+
+Vedremo che ogni \(\sigma_i^2\) è un autovalore sia di \(A^TA\) sia di \(AA^T\). Quando mettiamo i valori singolari in ordine decrescente, \(\sigma_1 \ge \sigma_2 \ge \dots \ge \sigma_r > 0\), la scomposizione nell'equazione (4) fornisce gli \(r\) pezzi di rango uno di \(A\) in ordine di importanza. Questo è cruciale.
+
+\textbf{Esempio 1} Quando \(A = U\Sigma V^T\) (valori singolari) coincide con \(X\Lambda X^{-1}\) (autovalori)?
+
+\textbf{Soluzione} \(A\) ha bisogno di autovettori ortonormali per permettere \(X = U = V\). \(A\) ha anche bisogno di autovalori \(\lambda \ge 0\) se \(\Lambda = \Sigma\). Quindi \(A\) deve essere una matrice simmetrica semidefinita positiva (o definita positiva). Solo allora \(A = X\Lambda X^{-1}\), che è anche \(Q\Lambda Q^T\), coinciderà con \(A = U\Sigma V^T\).
+
+\textbf{Esempio 2} Se \(A = xy^T\) (rango 1) con \(x\) e \(y\) vettori unitari, qual è la SVD di \(A\)?
+
+\textbf{Soluzione} La SVD ridotta in (2) è esattamente \(xy^T\), con rango \(r = 1\). Ha \(u_1 = x\) e \(v_1 = y\) e \(\sigma_1 = 1\). Per la SVD completa, si completa \(u_1 = x\) a una base ortonormale di \(u\), e si completa \(v_1 = y\) a una base ortonormale di \(v\). Nessun nuovo \(\sigma\), solo \(\sigma_1 = 1\).
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{Dimostrazione della SVD}
+
+Dobbiamo mostrare come si possono costruire quegli straordinari \(u\) e \(v\). I \(v\) saranno autovettori ortonormali di \(A^TA\). Questo deve essere vero perché stiamo puntando a
+
+\[A^TA = (U\Sigma V^T)^T(U\Sigma V^T) = V\Sigma^T U^T U \Sigma V^T = V\Sigma^T\Sigma V^T. \tag{5}\]
+
+A destra si vede la matrice degli autovettori \(V\) per la matrice simmetrica semidefinita (o definita) positiva \(A^TA\). E \((\Sigma^T\Sigma)\) deve essere la matrice degli autovalori di \((A^TA)\): ogni \(\sigma^2\) è \(\lambda(A^TA)\)!
+
+Ora \(Av_i = \sigma_i u_i\) ci fornisce i vettori unitari da \(u_1\) a \(u_r\). Questa è l'equazione chiave (1). Il punto essenziale, l'intera ragione per cui la SVD ha successo, è che questi vettori unitari da \(u_1\) a \(u_r\) sono automaticamente ortogonali tra loro (perché i \(v\) sono ortogonali):
+
+\textbf{Passaggio chiave}
+
+\[u_i^T u_j = \left(\frac{Av_i}{\sigma_i}\right)^T \left(\frac{Av_j}{\sigma_j}\right) = \frac{v_i^T A^TA v_j}{\sigma_i\sigma_j} = \frac{\sigma_j^2}{\sigma_i\sigma_j} v_i^T v_j = \text{zero.} \tag{6}\]
+
+I \(v\) sono autovettori di \(A^TA\) (simmetrica). Sono ortogonali e ora anche gli \(u\) sono ortogonali. In realtà quegli \(u\) saranno autovettori di \(AA^T\).
+
+Infine completiamo i \(v\) e gli \(u\) fino a \(n\) vettori \(v\) e \(m\) vettori \(u\) con basi ortonormali qualsiasi per i nuclei \(N(A)\) e \(N(A^T)\). Abbiamo trovato \(V\), \(\Sigma\) e \(U\) in \(A = U\Sigma V^T\).
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{Un esempio di SVD}
+
+Ecco un esempio per mostrare il calcolo delle tre matrici in \(A = U\Sigma V^T\).
+
+\textbf{Esempio 3} Trovare le matrici \(U\), \(\Sigma\), \(V\) per \(A = \begin{bmatrix} 3 & 0 \ 4 & 5 \end{bmatrix}\). Il rango è \(r = 2\).
+
+Con rango 2, questa \(A\) ha valori singolari positivi \(\sigma_1\) e \(\sigma_2\). Vedremo che \(\sigma_1\) è maggiore di \(\lambda_{\max} = 5\), e \(\sigma_2\) è minore di \(\lambda_{\min} = 3\). Iniziamo con \(A^TA\) e \(AA^T\):
+
+\[A^TA = \begin{bmatrix} 25 & 20 \\ 20 & 25 \end{bmatrix} \qquad AA^T = \begin{bmatrix} 9 & 12 \\ 12 & 41 \end{bmatrix}\]
+
+Queste hanno la stessa traccia (50) e gli stessi autovalori \(\sigma_1^2 = 45\) e \(\sigma_2^2 = 5\). Le radici quadrate sono \(\sigma_1 = \sqrt{45}\) e \(\sigma_2 = \sqrt{5}\). Allora \(\sigma_1\sigma_2 = 15\) e questo è il determinante di \(A\).
+
+Un passaggio chiave è trovare gli autovettori di \(A^TA\) (con autovalori 45 e 5):
+
+\[\begin{bmatrix} 25 & 20 \\ 20 & 25 \end{bmatrix} \begin{bmatrix} 1 \\ 1 \end{bmatrix} = 45 \begin{bmatrix} 1 \\ 1 \end{bmatrix} \qquad \begin{bmatrix} 25 & 20 \\ 20 & 25 \end{bmatrix} \begin{bmatrix} -1 \\ 1 \end{bmatrix} = 5 \begin{bmatrix} -1 \\ 1 \end{bmatrix}\]
+
+Allora \(v_1\) e \(v_2\) sono quegli autovettori (ortogonali!) riscalati a lunghezza 1.
+
+\textbf{Vettori singolari destri}
+
+\[v_1 = \frac{1}{\sqrt{2}} \begin{bmatrix} 1 \\ 1 \end{bmatrix} \qquad v_2 = \frac{1}{\sqrt{2}} \begin{bmatrix} -1 \\ 1 \end{bmatrix}\]
+
+Gli \(u_i\) sono i vettori singolari sinistri.
+
+Ora calcoliamo \(Av_1\) e \(Av_2\) che saranno \(\sigma_1 u_1 = \sqrt{45},u_1\) e \(\sigma_2 u_2 = \sqrt{5},u_2\):
+
+\[Av_1 = \frac{3}{\sqrt{2}} \begin{bmatrix} 1 \\ 3 \end{bmatrix} = \sqrt{45},\frac{1}{\sqrt{10}} \begin{bmatrix} 1 \\ 3 \end{bmatrix} = \sigma_1 u_1\]
+
+\[Av_2 = \frac{1}{\sqrt{2}} \begin{bmatrix} -3 \\ 1 \end{bmatrix} = \sqrt{5},\frac{1}{\sqrt{10}} \begin{bmatrix} -3 \\ 1 \end{bmatrix} = \sigma_2 u_2\]
+
+La divisione per \(\sqrt{10}\) rende \(u_1\) e \(u_2\) ortonormali. Allora \(\sigma_1 = \sqrt{45}\) e \(\sigma_2 = \sqrt{5}\) come previsto. La Decomposizione ai Valori Singolari è \(A = U\Sigma V^T\):
+
+\[ U = \frac{1}{\sqrt{10}} \begin{bmatrix} 1 & -3 \\ 3 & 1 \end{bmatrix} \qquad \Sigma = \begin{bmatrix} \sqrt{45} & \\ & \sqrt{5} \end{bmatrix} \qquad V = \frac{1}{\sqrt{2}} \begin{bmatrix} 1 & -1 \\ 1 & 1 \end{bmatrix}. \tag{7} \]
+
+\(U\) e \(V\) contengono basi ortonormali per lo spazio delle colonne e lo spazio delle righe (entrambi gli spazi sono semplicemente \(\mathbb{R}^2\)). Il vero risultato è che queste due basi diagonalizzano \(A\): \(AV\) è uguale a \(U\Sigma\). Allora la matrice \(U^TAV = \Sigma\) è diagonale.
+
+La matrice \(A\) si scompone in una combinazione di due matrici di rango uno, colonne per righe:
+
+\[\sigma_1 u_1 v_1^T + \sigma_2 u_2 v_2^T = \frac{\sqrt{45}}{\sqrt{20}} \begin{bmatrix} 1 & 1 \\ 3 & 3 \end{bmatrix} + \frac{\sqrt{5}}{\sqrt{20}} \begin{bmatrix} 3 & -3 \\ -1 & 1 \end{bmatrix} = \begin{bmatrix} 3 & 0 \\ 4 & 5 \end{bmatrix} = A.\]
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{Una matrice estrema}
+
+Ecco un esempio più grande, in cui gli \(u\) e i \(v\) sono semplicemente colonne della matrice identità. Quindi i calcoli sono facili, ma fate attenzione all'ordine delle colonne. La matrice \(A\) è molto sbilanciata (strettamente triangolare). Tutti i suoi autovalori sono zero. \(AA^T\) non è vicina ad \(A^TA\). Le matrici \(U\) e \(V\) saranno permutazioni che sistemano correttamente questi problemi.
+
+\[ A = \begin{bmatrix} 0 & 1 & 0 & 0 \\ 0 & 0 & 2 & 0 \\ 0 & 0 & 0 & 3 \\ 0 & 0 & 0 & 0 \end{bmatrix} \]
+
+\begin{itemize}
+\tightlist
+\item
+  autovalori \(\lambda = 0, 0, 0, 0\) tutti nulli!
+\item
+  un solo autovettore \((1, 0, 0, 0)\)
+\item
+  valori singolari \(\sigma = 3, 2, 1\)
+\item
+  i vettori singolari sono colonne di \(I\)
+\end{itemize}
+
+Iniziamo sempre con \(A^TA\) e \(AA^T\). Sono diagonali (con \(v\) e \(u\) facili):
+
+\[ A^TA = \begin{bmatrix} 0 & 0 & 0 & 0 \\ 0 & 1 & 0 & 0 \\ 0 & 0 & 4 & 0 \\ 0 & 0 & 0 & 9 \end{bmatrix} \qquad AA^T = \begin{bmatrix} 1 & 0 & 0 & 0 \\ 0 & 4 & 0 & 0 \\ 0 & 0 & 9 & 0 \\ 0 & 0 & 0 & 0 \end{bmatrix} \]
+
+I loro autovettori (\(u\) per \(AA^T\) e \(v\) per \(A^TA\)) vanno in ordine decrescente \(\sigma_1^2 > \sigma_2^2 > \sigma_3^2\) degli autovalori. Questi autovalori \(\sigma^2 = 9, 4, 1\) non sono zero!
+
+\[ U = \begin{bmatrix} 0 & 0 & 1 & 0 \\ 0 & 1 & 0 & 0 \\ 1 & 0 & 0 & 0 \\ 0 & 0 & 0 & 1 \end{bmatrix} \qquad \Sigma = \begin{bmatrix} 3 & & & \\ & 2 & & \\ & & 1 & \\ & & & 0 \end{bmatrix} \qquad V = \begin{bmatrix} 0 & 0 & 0 & 1 \\ 0 & 0 & 1 & 0 \\ 0 & 1 & 0 & 0 \\ 1 & 0 & 0 & 0 \end{bmatrix} \]
+
+Quelle prime colonne \(u_1\) e \(v_1\) hanno degli 1 nelle posizioni 3 e 4. Allora \(u_1\sigma_1 v_1^T\) seleziona il numero più grande \(A_{34} = 3\) nella matrice originale \(A\). Le tre matrici di rango uno nella SVD provengono esattamente dai numeri 3, 2, 1 in \(A\).
+
+\[A = U\Sigma V^T = 3u_1v_1^T + 2u_2v_2^T + 1u_3v_3^T.\]
+
+\textbf{Nota} Supponiamo di rimuovere l'ultima riga di \(A\) (tutta di zeri). Allora \(A\) è una matrice \(3 \times 4\) e \(AA^T\) è \(3 \times 3\): la sua quarta riga e colonna scompaiono. Abbiamo ancora gli autovalori \(\lambda = 1, 4, 9\) in \(A^TA\) e \(AA^T\), che producono gli stessi valori singolari \(\sigma = 3, 2, 1\) in \(\Sigma\). Rimuovere la riga nulla di \(A\) (ora \(3 \times 4\)) rimuove soltanto l'ultima riga di \(\Sigma\) insieme all'ultima riga e colonna di \(U\). Allora \((3 \times 4) = (3 \times 3)(3 \times 4)(4 \times 4)\). La SVD è totalmente adatta alle matrici rettangolari.
+
+Una buona cosa, perché le righe e le colonne di una matrice di dati \(A\) hanno spesso significati completamente diversi (come in un foglio di calcolo). Se abbiamo i voti di tutti i corsi, ci sarebbe una colonna per ogni studente e una riga per ogni corso: l'elemento \(a_{ij}\) sarebbe il voto. Allora \(\sigma_1 u_1 v_1^T\) potrebbe avere \(u_1\) = combinazione di corsi e \(v_1\) = combinazione di studenti. E \(\sigma_1\) sarebbe il voto per quelle combinazioni: il voto più alto.
+
+La matrice \(A\) potrebbe contare la frequenza di parole chiave in una rivista: un articolo diverso per ogni colonna di \(A\) e una parola diversa per ogni riga. L'intera rivista è indicizzata dalla matrice \(A\) e l'informazione più importante è in \(\sigma_1 u_1 v_1^T\). Allora \(\sigma_1\) è la frequenza massima di una iperparola (la combinazione di parole \(u_1\)) nell'iperarticolo \(v_1\).
+
+Mostrerò presto delle immagini per un problema diverso: una foto scomposta in pezzi SVD.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{Stabilità dei valori singolari contro instabilità degli autovalori}
+
+L'esempio \(4 \times 4\) di \(A\) fornisce un esempio (un caso estremo) dell'instabilità degli autovalori. Supponiamo che l'elemento (4,1) cambi appena da zero a \(1/60{,}000\). Il rango ora è 4.
+
+\[ A = \begin{bmatrix} 0 & 1 & 0 & 0 \\ 0 & 0 & 2 & 0 \\ 0 & 0 & 0 & 3 \\ \frac{1}{60{,}000} & 0 & 0 & 0 \end{bmatrix} \]
+
+Quel cambiamento di appena \(1/60{,}000\) produce un salto molto più grande negli autovalori di \(A\):
+
+\[\lambda = 0, 0, 0, 0 \quad \text{diventa} \quad \lambda = \frac{1}{10}, \frac{i}{10}, \frac{-1}{10}, \frac{-i}{10}\]
+
+I quattro autovalori si sono spostati da zero su una circonferenza attorno a zero. La circonferenza ha raggio \(\frac{1}{10}\) quando il nuovo elemento è solo \(1/60{,}000\). Questo mostra una seria instabilità degli autovalori quando \(AA^T\) è lontana da \(A^TA\). All'estremo opposto, se \(A^TA = AA^T\) (una ``matrice normale'') gli autovettori di \(A\) sono ortogonali e gli autovalori di \(A\) sono totalmente stabili.
+
+Al contrario, i valori singolari di qualsiasi matrice sono stabili. Non cambiano più di quanto cambi \(A\). In questo esempio, i nuovi valori singolari sono \(3, 2, 1\) e \(1/60{,}000\). Le matrici \(U\) e \(V\) restano le stesse. Il nuovo quarto pezzo di \(A\) è \(\sigma_4 u_4 v_4^T\), con quindici zeri e quel piccolo elemento \(\sigma_4 = 1/60{,}000\).
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{\texorpdfstring{Vettori singolari di \(A\) e autovettori di \(S = A^TA\)}{Vettori singolari di A e autovettori di S = A\^{}TA}}
+
+Le equazioni (5--6) hanno ``dimostrato'' la SVD tutta in una volta. I vettori singolari \(v_i\) sono gli autovettori \(q_i\) di \(S = A^TA\). Gli autovalori \(\lambda_i\) di \(S\) sono gli stessi \(\sigma_i^2\) di \(A\). Il rango \(r\) di \(S\) è uguale al rango \(r\) di \(A\). Le espansioni di rango uno (da colonne per righe), di fondamentale importanza, erano perfettamente parallele:
+
+\textbf{\(S\) simmetrica}
+
+\[S = Q\Lambda Q^T = \lambda_1 q_1 q_1^T + \lambda_2 q_2 q_2^T + \cdots + \lambda_r q_r q_r^T\]
+
+\textbf{SVD di \(A\)}
+
+\[A = U\Sigma V^T = \sigma_1 u_1 v_1^T + \sigma_2 u_2 v_2^T + \cdots + \sigma_r u_r v_r^T\]
+
+I \(q\) sono ortonormali, gli \(u\) sono ortonormali, i \(v\) sono ortonormali. Bellissimo.
+
+Ma voglio guardare di nuovo, per due buone ragioni. Una è sistemare un punto debole nella parte sugli autovalori, dove il Capitolo 6 non era completo. Se \(\lambda\) è un autovalore doppio di \(S\), possiamo e dobbiamo trovare due autovettori ortonormali. L'altra ragione è vedere come la SVD seleziona il termine più grande \(\sigma_1 u_1 v_1^T\) prima di \(\sigma_2 u_2 v_2^T\). Vogliamo comprendere gli autovalori \(\lambda\) (di \(S\)) e i valori singolari \(\sigma\) (di \(A\)) uno alla volta invece che tutti insieme.
+
+Iniziamo con il più grande autovalore \(\lambda_1\) di \(S\). Esso risolve questo problema:
+
+\[\lambda_1 = \text{massimo rapporto} \ \frac{x^TSx}{x^Tx}. \quad \text{Il vettore vincente è } x = q_1 \text{ con } Sq_1 = \lambda_1 q_1. \tag{8}\]
+
+Confrontiamo con il più grande valore singolare \(\sigma_1\) di \(A\). Esso risolve questo problema:
+
+\[\sigma_1 = \text{massimo rapporto} \ \frac{|Ax|}{|x|}. \quad \text{Il vettore vincente è } x = v_1 \text{ con } Av_1 = \sigma_1 u_1. \tag{9}\]
+
+Questo ``approccio uno alla volta'' si applica anche a \(\lambda_2\) e \(\sigma_2\). Ma non tutti gli \(x\) sono ammessi:
+
+\[\lambda_2 = \text{massimo rapporto} \ \frac{x^TSx}{x^Tx} \ \text{tra tutti gli } x \text{ con } q_1^Tx = 0. \quad \text{L'}x\text{ vincente è } q_2. \tag{10}\]
+
+\[\sigma_2 = \text{massimo rapporto} \ \frac{|Ax|}{|x|} \ \text{tra tutti gli } x \text{ con } v_1^Tx = 0. \quad \text{L'}x\text{ vincente è } v_2. \tag{11}\]
+
+Quando \(S = A^TA\) troviamo \(\lambda_1 = \sigma_1^2\) e \(\lambda_2 = \sigma_2^2\). Perché questo approccio ha successo?
+
+Partiamo dal rapporto \(r(x) = x^TSx / x^Tx\). Questo si chiama \textbf{quoziente di Rayleigh}. Per massimizzare \(r(x)\), poniamo a zero le sue derivate parziali: \(\partial r / \partial x_i = 0\) per \(i = 1, \dots, n\). Quelle derivate sono complicate e ecco il risultato: un'unica equazione vettoriale per l'\(x\) vincente:
+
+\textbf{Le derivate di \(r(x) = \dfrac{x^TSx}{x^Tx}\) sono nulle quando \(Sx = r(x),x\).}
+
+\[Sx = r(x),x \tag{12}\]
+
+Quindi l'\(x\) vincente è un autovettore di \(S\). Il rapporto massimo \(r(x)\) è il più grande autovalore \(\lambda_1\) di \(S\). Tutto bene. Ora passiamo ad \(A\), e notiamo il legame con \(S = A^TA\)!
+
+Massimizzare \(\dfrac{|Ax|}{|x|}\) massimizza anche
+
+\[\left(\frac{|Ax|}{|x|}\right)^2 = \frac{x^TA^TAx}{x^Tx} = \frac{x^TSx}{x^Tx}.\]
+
+Quindi l'\(x = v_1\) vincente in (9) è l'autovettore principale \(q_1\) di \(S = A^TA\) in (8).
+
+Ora devo spiegare perché \(q_2\) e \(v_2\) sono i vettori vincenti in (10) e (11). Sappiamo che sono ortogonali a \(q_1\) e \(v_1\), quindi sono ammessi in quelle competizioni. Questi paragrafi possono essere omessi dai lettori che vogliono vedere la SVD in azione (Sezione 7.2).
+
+Partiamo da una qualsiasi matrice ortogonale \(Q_1\) che abbia \(q_1\) nella prima colonna. Le altre \(n - 1\) colonne ortonormali devono solo essere ortogonali a \(q_1\). Poi usiamo \(Sq_1 = \lambda_1 q_1\):
+
+\[ SQ_1 = S \begin{bmatrix} q_1 & q_2 & \dots & q_n \end{bmatrix} = \begin{bmatrix} q_1 & q_2 & \dots & q_n \end{bmatrix} \begin{bmatrix} \lambda_1 & w^T \\ 0 & S_{n-1} \end{bmatrix} = Q_1 \begin{bmatrix} \lambda_1 & w^T \\ 0 & S_{n-1} \end{bmatrix}. \tag{13} \]
+
+Moltiplichiamo per \(Q_1^T\), ricordiamo che \(Q_1^TQ_1 = I\), e riconosciamo che \(Q_1^TSQ_1\) è simmetrica come \(S\):
+
+La simmetria di \(Q_1^TSQ_1 = \begin{bmatrix} \lambda_1 & w^T \ 0 & S_{n-1} \end{bmatrix}\) forza \(w = 0\) e \(S_{n-1}^T = S_{n-1}\).
+
+Il vincolo \(q_1^Tx = 0\) ha ridotto il problema di massimo (10) alla dimensione \(n - 1\). Il più grande autovalore di \(S_{n-1}\) sarà il secondo più grande per \(S\). È \(\lambda_2\). Il vettore vincente in (10) sarà l'autovettore \(q_2\) con \(Sq_2 = \lambda_2 q_2\).
+
+Continuiamo semplicemente, oppure usiamo la parola magica \emph{induzione}, per produrre tutti gli autovettori \(q_1, \dots, q_n\) e i loro autovalori \(\lambda_1, \dots, \lambda_n\). Il \textbf{Teorema Spettrale} \(S = Q\Lambda Q^T\) è dimostrato anche con autovalori ripetuti. Tutte le matrici simmetriche possono essere diagonalizzate.
+
+Analogamente la SVD si trova un passo alla volta da (9) e (11) in poi. La Sezione 7.2 mostrerà la geometria: stiamo trovando gli assi di un'ellisse. Qui pongo una domanda diversa: come vengono effettivamente calcolati i \(\lambda\) e i \(\sigma\)?
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{\texorpdfstring{Calcolo degli autovalori di \(S\) e della SVD di \(A\)}{Calcolo degli autovalori di S e della SVD di A}}
+
+I valori singolari \(\sigma_i\) di \(A\) sono le radici quadrate degli autovalori \(\lambda_i\) di \(S = A^TA\). Questo collega la SVD al problema simmetrico agli autovalori (la simmetria è un bene). Alla fine non vogliamo moltiplicare \(A^T\) per \(A\) (elevare al quadrato richiede tempo: non è un bene). Ma le stesse idee governano entrambi i problemi. Come calcolare i \(\lambda\) per \(S\) e i valori singolari \(\sigma\) per \(A\)?
+
+La prima idea è produrre zeri in \(A\) e in \(S\) senza cambiare i \(\sigma\) e i \(\lambda\). I vettori singolari e gli autovettori cambieranno: nessun problema. La matrice simile \(Q^{-1}SQ\) ha gli stessi \(\lambda\) di \(S\). Se \(Q\) è ortogonale, questa matrice è \(Q^TSQ\) ed è ancora simmetrica. La Sezione 11.3 mostrerà come costruire \(Q\) a partire da rotazioni \(2 \times 2\) in modo che \(Q^TSQ\) sia simmetrica e tridiagonale (con molti zeri). Non possiamo arrivare fino a una matrice diagonale \(\Lambda\), che mostrerebbe tutti gli autovalori di \(S\), senza una nuova idea e più lavoro nel Capitolo 11.
+
+Per la SVD, qual è il parallelo di \(Q^{-1}SQ\)? Ora non vogliamo cambiare alcun valore singolare di \(A\). Risposta naturale: si può moltiplicare \(A\) per due diverse matrici ortogonali \(Q_1\) e \(Q_2\). Usiamole per produrre zeri in \(Q_1^TAQ_2\). I \(\sigma\) e i \(\lambda\) non cambiano:
+
+\[(Q_1^TAQ_2)^T(Q_1^TAQ_2) = Q_2^TA^TAQ_2 = Q_2^TSQ_2 \quad \text{fornisce lo stesso } \sigma(A) \text{ dallo stesso } \lambda(S).\]
+
+La libertà di due \(Q\) ci permette di raggiungere \(Q_1^TAQ_2\) = matrice bidiagonale (2 diagonali). Questo si confronta perfettamente con \(Q^TSQ\) = 3 diagonali. È bello notare il collegamento tra le due: \((\text{bidiagonale})^T(\text{bidiagonale}) = \text{tridiagonale}\).
+
+I passi finali verso una \(\Lambda\) diagonale e una \(\Sigma\) diagonale richiedono altre idee. Questo problema non può essere facile, perché sotto sotto stiamo risolvendo \(\det(S - \lambda I) = 0\) per polinomi di grado \(n = 100\) o \(1000\) o più. Il metodo preferito per trovare i \(\lambda\) e i \(\sigma\) usa semplici matrici ortogonali per avvicinarsi a \(Q^TSQ = \Lambda\) e \(U^TAV = \Sigma\). Ci fermiamo quando siamo molto vicini a \(\Lambda\) e \(\Sigma\). Questo approccio in 2 passi è integrato nei comandi \texttt{eig(S)} e \texttt{svd(A)}.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section{RIEPILOGO DELLE IDEE CHIAVE}
+
+\begin{enumerate}
+\tightlist
+\item
+  La SVD fattorizza \(A\) in \(U\Sigma V^T\), con \(r\) valori singolari \(\sigma_1 \ge \dots \ge \sigma_r > 0\).
+\item
+  I numeri \(\sigma_1^2, \dots, \sigma_r^2\) sono gli autovalori non nulli di \(AA^T\) e \(A^TA\).
+\item
+  Le colonne ortonormali di \(U\) e \(V\) sono autovettori di \(AA^T\) e \(A^TA\).
+\item
+  Quelle colonne contengono basi ortonormali per i quattro sottospazi fondamentali di \(A\).
+\item
+  Quelle basi diagonalizzano la matrice: \(Av_i = \sigma_i u_i\) per \(i \le r\). Questo è \(AV = U\Sigma\).
+\item
+  \(A = \sigma_1 u_1 v_1^T + \cdots + \sigma_r u_r v_r^T\) e \(\sigma_1\) è il massimo del rapporto \(|Ax| / |x|\).
+\end{enumerate}

@@ -1,0 +1,67 @@
+% !TeX root = ../main.tex
+La \textbf{Kernel Density Estimation} (KDE) è un metodo non parametrico per stimare la densità di probabilità sconosciuta di una variabile a partire da un campione di osservazioni indipendenti e identicamente distribuite. A differenza di un modello parametrico, non impone ai dati una forma prefissata, come quella normale.
+
+L'idea consiste nel collocare una piccola funzione di densità, detta \textbf{kernel}, in corrispondenza di ogni osservazione e sommare i contributi. Dove i dati sono più concentrati, la densità stimata tende a essere maggiore.
+
+\section{Definizione}
+
+Dato un campione di dimensione \(n\), lo stimatore KDE unidimensionale è: \[\hat f_h(x)=\frac{1}{nh}\sum_{i=1}^{n}K\!\left(\frac{x-X_i}{h}\right)\]In questa formula:
+
+\begin{itemize}
+\tightlist
+\item
+  \(X_i\) è l'osservazione numero \(i\);
+\item
+  \(x\) è il punto in cui si vuole stimare la densità;
+\item
+  \(K\) è il kernel, una funzione non negativa con integrale unitario;
+\item
+  \(h>0\) è la bandwidth, che controlla la regolarità della stima.
+\end{itemize}
+
+Il fattore di normalizzazione garantisce che la densità stimata integri a uno: \[\int_{-\infty}^{+\infty}\hat f_h(x)\,dx=1\]Il kernel più comune è quello gaussiano: \[K(u)=\frac{1}{\sqrt{2\pi}}\exp\!\left(-\frac{u^2}{2}\right)\]Sostituendolo nella KDE: \[\hat f_h(x)=\frac{1}{nh\sqrt{2\pi}}\sum_{i=1}^{n}\exp\!\left(-\frac{(x-X_i)^2}{2h^2}\right)\]Ogni osservazione contribuisce dunque con una campana gaussiana centrata sul proprio valore e con deviazione standard \(h\). Questo \textbf{non} significa che la distribuzione dei dati debba essere gaussiana.
+
+\section{Algoritmo}
+
+\textbf{Input:}
+
+un insieme di osservazioni \(X_1,\ldots,X_n\),
+un kernel \(K\),
+una bandwidth positiva \(h\),
+uno o più punti \(x\) in cui valutare la densità.
+
+\begin{enumerate}
+\tightlist
+\item
+  \textbf{Raccogliere e controllare i dati.} Individuare la variabile di interesse e verificare che il campione sia utilizzabile; valutare eventuali valori mancanti, outlier e vincoli del dominio.
+\item
+  \textbf{Scegliere il kernel.} In assenza di esigenze specifiche, usare quello gaussiano, che attribuisce maggiore peso alle osservazioni vicine al punto di valutazione.
+\item
+  \textbf{Determinare la bandwidth.} Scegliere \(h\) con una regola iniziale o tramite validazione incrociata. È il parametro che influenza maggiormente il risultato.
+\item
+  \textbf{Fissare i punti di valutazione.} Per ottenere una curva, selezionare una griglia di valori \(x\) che copra la regione di interesse.
+\item
+  \textbf{Calcolare le distanze riscalate.} Per ciascun punto \(x\) e per ogni osservazione \(X_i\), calcolare: \[u_i=\frac{x-X_i}{h}\]
+\item
+  \textbf{Assegnare i pesi.} Applicare il kernel a ciascuna distanza riscalata, ottenendo \[K(u_i)\]Le osservazioni più vicine contribuiscono generalmente di più.
+\item
+  \textbf{Aggregare e normalizzare.} Sommare tutti i contributi e dividere per \(nh\): \[\hat f_h(x)=\frac{1}{nh}\sum_{i=1}^{n}K(u_i)\]
+\item
+  \textbf{Ripetere e valutare il risultato.} Eseguire il calcolo per tutti i punti della griglia, rappresentare la curva e verificare se il livello di smoothing è appropriato.
+  Se necessario, modificare \(h\)
+\end{enumerate}
+
+\textbf{Output:}
+
+Una funzione stimata \(\hat f_h(x)\) utilizzabile per descrivere la distribuzione o valutare la densità in nuovi punti.
+
+\section{Bandwidth e compromesso bias-varianza}
+
+Una bandwidth piccola produce una curva dettagliata ma potenzialmente instabile; una bandwidth grande produce una curva più liscia, ma può cancellare strutture importanti.
+
+Per un kernel simmetrico e una densità sufficientemente regolare, il bias puntuale è approssimativamente: \[\operatorname{Bias}[\hat f_h(x)]\approx\frac{h^2}{2}\mu_2(K)f''(x)\]mentre la varianza è approssimativamente: \[\operatorname{Var}[\hat f_h(x)]\approx\frac{f(x)R(K)}{nh}\]con: \[\mu_2(K)=\int u^2K(u)\,du,\qquad R(K)=\int K(u)^2\,du\]L'errore quadratico medio soddisfa: \[\operatorname{MSE}=\operatorname{Bias}^2+\operatorname{Var}\]La scelta ottimale di \(h\) cerca di bilanciare i due contributi.
+Nel caso unidimensionale standard, minimizzando l'errore quadratico integrato asintotico si ottiene: \[h_{\mathrm{opt}}\propto n^{-1/5}\]Una regola pratica, derivata assumendo una distribuzione di riferimento normale e un kernel gaussiano, è: \[h\approx1.06\,\hat\sigma\,n^{-1/5}\]Quando la distribuzione è complessa, è spesso preferibile scegliere la bandwidth mediante cross-validation.
+
+La KDE è utilizzata per analisi esplorativa delle distribuzioni, rilevamento di anomalie (punti a bassa densità), classificazione probabilistica mediante stime delle densità per classe e generazione di dati sintetici.
+
+In sintesi, la KDE costruisce una densità senza imporre una famiglia parametrica: la sua efficacia dipende soprattutto dalla scelta della bandwidth e dalla quantità e dimensionalità dei dati disponibili.

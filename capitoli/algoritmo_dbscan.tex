@@ -1,0 +1,121 @@
+% !TeX root = ../main.tex
+DBSCAN è un algoritmo di clustering basato sulla densità.
+
+Il nome deriva da: Density-Based Spatial Clustering of Applications with Noise.
+
+A differenza di K-Means, DBSCAN non richiede di conoscere anticipatamente il numero di cluster da individuare.
+
+La sua idea fondamentale è che un cluster rappresenti una regione dello spazio in cui si trova un'elevata concentrazione di punti.
+
+Le regioni con molti punti vicini tra loro vengono considerate dense e possono formare cluster.
+
+Le regioni con pochi punti isolati vengono invece considerate poco dense e possono essere classificate come rumore.
+
+DBSCAN presenta due caratteristiche importanti:
+
+\begin{enumerate}
+\tightlist
+\item
+  È in grado di individuare cluster con forme non necessariamente sferiche.
+\item
+  Può identificare automaticamente punti anomali.
+\end{enumerate}
+
+DBSCAN richiede due parametri:
+
+\begin{enumerate}
+\item
+  Epsilon (\(\varepsilon\)): rappresenta il raggio del vicinato di un punto. Considerando un punto \(p\), il suo vicinato è costituito da tutti i punti che si trovano a una distanza inferiore o uguale a \(\varepsilon\).
+
+  Formalmente: \[N_\varepsilon(p)= {q\in X:d(p,q)\leq\varepsilon} \]
+  Quindi, aumentando \(\varepsilon\), aumentiamo la regione considerata vicina a ciascun punto.
+\item
+  MinPts: rappresenta il numero minimo di punti necessario per considerare sufficientemente densa una regione.
+\end{enumerate}
+
+In base ai due parametri precedenti, DBSCAN distingue tre categorie di punti.
+
+\begin{enumerate}
+\tightlist
+\item
+  Core Points: un~core point~è un punto che possiede almeno \(MinPts\) punti all'interno del proprio vicinato di raggio \(\varepsilon\). Questi punti rappresentano il nucleo delle regioni dense.
+\item
+  Border Points: un~border point~è un punto che non possiede da solo un numero sufficiente di vicini per essere considerato un core point, ma si trova nel vicinato di almeno un core point. Può quindi appartenere a un cluster senza essere sufficientemente denso autonomamente.
+\item
+  Noise Points: un~noise point~è un punto che non appartiene al vicinato di alcun core point e che non viene quindi associato a un cluster. Questi punti possono rappresentare osservazioni anomale o isolate.
+\end{enumerate}
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261212134332.png}\end{center}
+
+DBSCAN procede visitando i punti del dataset.
+
+Per ogni punto non ancora visitato:
+
+\begin{enumerate}
+\tightlist
+\item
+  Si calcola il suo vicinato utilizzando il parametro \(\varepsilon\).
+\item
+  Si conta il numero di punti presenti nel vicinato.
+\item
+  Se il numero è inferiore a \(MinPts\), il punto viene inizialmente considerato rumore.
+\item
+  Se il numero è almeno pari a \(MinPts\), viene creato un nuovo cluster.
+\item
+  Il cluster viene espanso aggiungendo i punti raggiungibili attraverso le regioni dense.
+\end{enumerate}
+
+L'espansione è particolarmente importante.
+
+Quando troviamo un core point, aggiungiamo al cluster i suoi vicini.
+
+Successivamente controlliamo anche i vicini che sono a loro volta core point, espandendo ulteriormente il gruppo. In questo modo possiamo costruire cluster composti da regioni dense collegate tra loro.
+Un punto inizialmente classificato come rumore può successivamente essere riconosciuto come border point se viene raggiunto durante l'espansione di un cluster.
+
+Il procedimento continua fino a quando tutti i punti sono stati visitati.
+
+\textbf{Vantaggi}
+
+\begin{itemize}
+\tightlist
+\item
+  Non richiede di specificare il numero di cluster.
+\item
+  Può individuare cluster con forme arbitrarie.
+\item
+  Riconosce automaticamente punti di rumore e outlier.
+\item
+  Non si basa sulla necessità di rappresentare ogni cluster attraverso un centroide.
+\end{itemize}
+
+\textbf{Svantaggi}
+
+\begin{itemize}
+\tightlist
+\item
+  È sensibile alla scelta di \(\varepsilon\) e \(MinPts\).
+\item
+  Può avere difficoltà quando i cluster presentano densità molto differenti.
+\item
+  Può diventare meno efficace con dati ad alta dimensionalità.
+\item
+  La ricerca dei vicini può diventare costosa su dataset molto grandi, a seconda delle strutture utilizzate per l'indicizzazione.
+\end{itemize}
+
+Il problema delle densità differenti è particolarmente importante.
+
+Immaginiamo di avere due gruppi:
+
+\begin{itemize}
+\tightlist
+\item
+  Un primo cluster molto denso.
+\item
+  Un secondo cluster molto disperso.
+\end{itemize}
+
+Un valore di \(\varepsilon\) adeguato al primo gruppo potrebbe essere troppo piccolo per il secondo.
+
+Aumentandolo, invece, potremmo rischiare di unire gruppi che dovrebbero rimanere separati.
+
+Per questo motivo DBSCAN funziona particolarmente bene quando i cluster possiedono densità relativamente confrontabili.

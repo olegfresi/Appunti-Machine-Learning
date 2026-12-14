@@ -1,0 +1,392 @@
+% !TeX root = ../main.tex
+Trattiamo ora modelli di apprendimento~parametrici non supervisionati, ovvero modelli utilizzati quando non si hanno informazioni riguardo alle classi reali dei campioni.
+
+Supponiamo di avere \(m\) classi e un insieme di campioni: \[x_1,\ldots,x_n\]di classe sconosciuta. Supponiamo inoltre di avere una distribuzione di probabilità delle classi, indicata con: \[p_i(x\mid\theta_i)\]dove \(\theta_i\) rappresenta l'insieme dei parametri associati alla classe \(i\).
+
+Il problema consiste nel determinare contemporaneamente:
+
+\begin{itemize}
+\tightlist
+\item
+  La classe di appartenenza dei singoli campioni.
+\item
+  I parametri che descrivono le distribuzioni delle classi.
+\end{itemize}
+
+In altre parole, non conosciamo né le etichette dei dati né i parametri delle distribuzioni che li hanno generati. Dobbiamo stimare entrambe le cose a partire dai dati osservati.
+
+Il modello che vogliamo analizzare è detto~modello a miscela gaussiano, denotato con GMM.
+Consideriamo variabili di dimensione \(D\) e un modello composto da \(K\) componenti gaussiane.
+
+La distribuzione del modello è determinata dalla formula: \[p(x)=\sum_{k=1}^{K}\pi_k\mathcal{N}(x\mid\mu_k,\Sigma_k)\]Dove:
+
+\begin{itemize}
+\tightlist
+\item
+  \(K\) è il numero di componenti gaussiane.
+\item
+  \(\pi_k\) è il coefficiente di miscelazione della componente \(k\).
+\item
+  \(\mu_k\) è il vettore delle medie della componente \(k\).
+\item
+  \(\Sigma_k\) è la matrice di covarianza della componente \(k\).
+\item
+  \(\mathcal{N}(x\mid\mu_k,\Sigma_k)\) è la distribuzione gaussiana multivariata associata alla componente \(k\).
+\end{itemize}
+
+La formula indica che la probabilità di osservare un punto \(x\) è data dalla somma delle probabilità assegnate dalle diverse componenti gaussiane, ciascuna pesata dal proprio coefficiente di miscelazione.
+
+I coefficienti \(\pi_k\) rappresentano il peso delle singole componenti e devono rispettare: \[0\leq \pi_k\leq 1\]\[\sum_{k=1}^{K}\pi_k=1\]Quindi i coefficienti di miscelazione possono essere interpretati come probabilità a priori di appartenenza alle diverse componenti.
+
+\textbf{Interpretazione:}~immaginiamo di avere un insieme di punti distribuiti in due dimensioni. Invece di assegnare ogni punto al centroide più vicino, come avviene in K-Means, un GMM descrive i dati mediante diverse distribuzioni gaussiane. Ogni gaussiana rappresenta una componente della miscela e può descrivere un gruppo di punti.
+
+A differenza di K-Means, l'appartenenza di un punto a una componente non è necessariamente deterministica: possiamo calcolare la probabilità che quel punto sia stato generato da ciascuna delle gaussiane.
+
+La GMM introduce una variabile binaria \(D\)-dimensionale, chiamata~variabile latente,
+indicata con \(z\).
+
+Questa variabile non viene osservata direttamente, ma viene inferita durante il processo di modellizzazione. È utilizzata per indicare a quale componente gaussiana appartiene un campione.
+
+Sia \[z=(z_1,\ldots,z_K)\]dove: \[z_k\in{0,1}\]Solo una componente di \(z\) può essere attiva, ovvero uguale a 1 in un dato momento. Si ha quindi: \[\sum_{k=1}^{K}z_k=1 \]
+Abbiamo dunque \(K\) possibili stati di \(z\), corrispondenti alle \(K\) componenti gaussiane.
+
+Una delle possibili rappresentazioni è: \[[0,\ldots,0,1,0,\ldots,0]\]
+Si tratta di un vettore~One-Hot, nel quale solamente una posizione assume valore 1 e tutte le altre assumono valore 0.
+
+La variabile latente consente quindi di rappresentare esplicitamente l'appartenenza di un campione a una determinata componente, anche se tale appartenenza non è conosciuta in partenza.
+
+L'obiettivo è trovare i parametri di massima verosimiglianza: \[\pi_k,\quad \mu_k,\quad \Sigma_k \]
+Ciascun campione è associato a una sottoclasse, o sottogruppo, \(k\) con probabilità \(\pi_k\).
+
+La probabilità congiunta della variabile latente \(z\) e della variabile osservata \(x\) è: \[p(x,z)=p(x\mid z)p(z)\]Dove:
+
+\begin{itemize}
+\tightlist
+\item
+  \(x\) è la variabile osservata.
+\item
+  \(z\) è la variabile nascosta o mancante, ovvero la variabile latente.
+\item
+  \(p(z)\) rappresenta la distribuzione marginale, denotata anche come probabilità precedente. Questo valore rappresenta la probabilità di \(z\) indipendentemente da \(x\).
+\item
+  \(p(x\mid z)\) è la distribuzione condizionale che descrive come la variabile osservata \(x\) dipende dallo stato della variabile latente \(z\).
+\end{itemize}
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261213160335.png}\end{center}
+
+Usando \(p(z)\) e \(p(x\mid z)\), possiamo riscrivere la probabilità \(p(x)\) in termini di \(x\) e \(z\).
+
+A ogni componente \(z_k\) è assegnata una probabilità: \[p(z_k=1)=\pi_k\]I parametri \(\pi_k\) soddisfano queste proprietà: \[0\leq\pi_k\leq1\]
+\[\sum_{k=1}^{K}\pi_k=1\]
+
+Dato che \(z\) utilizza una rappresentazione 1-of-K, ovvero è One-Hot, e dato che le componenti di \(z\) sono mutuamente esclusive, la distribuzione della variabile latente può essere scritta come: \[p(z)=\prod_{k=1}^{K}\pi_k^{z_k}\]Questa espressione permette di rappresentare la probabilità di ciascuna configurazione One-Hot.
+
+Infatti, essendo una sola componente attiva, tutti i termini con esponente zero valgono 1, mentre il termine relativo alla componente attiva restituisce il corrispondente coefficiente \(\pi_k\).
+
+Per esempio, per due componenti: \[p(z_1,z_2)=\pi_1^{z_1}\pi_2^{z_2}\]Se \(z=(1,0)\), allora: \[p(z)=\pi_1\]Se invece \(z=(0,1)\), allora: \[p(z)=\pi_2\]
+
+Per una particolare componente, o valore di \(z\), si ha: \[p(x\mid z_k=1)=\mathcal{N}(x\mid\mu_k,\Sigma_k)\]
+Questo significa che, quando sappiamo che il campione appartiene alla componente \(k\), la sua distribuzione è descritta dalla gaussiana avente media \(\mu_k\) e covarianza \(\Sigma_k\).
+
+Quindi \(p(x\mid z)\) può essere riscritta come: \[p(x\mid z)= \prod_{k=1}^{K}\mathcal{N}(x\mid\mu_k,\Sigma_k)^{z_k}\]Utilizzando la proprietà One-Hot di \(z\), solamente il termine della componente attiva contribuisce al prodotto.
+
+\section{Distribuzione marginale}
+
+Sulla base della legge della probabilità totale, la distribuzione marginale di \(x\) è ottenuta sommando tutti i possibili stati di \(z\): \[p(x)=\sum_z p(x,z)\]Sostituendo la probabilità congiunta: \[p(x)=\sum_z p(z)p(x\mid z)\]Utilizzando le espressioni precedentemente ottenute: \[p(x)=\sum_z\prod_{k=1}^{K}\left[\pi_k \mathcal{N}(x\mid\mu_k,\Sigma_k) \right]^{z_k}\]Poiché \(z\) può assumere solamente \(K\) configurazioni One-Hot, la somma equivale alla somma dei contributi delle singole componenti: \[p(x)= \sum_{k=1}^{K} \pi_k\mathcal{N}(x\mid\mu_k,\Sigma_k)\]Questa è la forma standard di una miscela gaussiana.
+
+La variabile latente permette quindi di rappresentare il modello in maniera più completa: possiamo descrivere sia la distribuzione dei dati osservati sia il processo nascosto che determina quale componente genera ciascun campione.
+
+\section{La responsabilità}
+
+Se abbiamo i campioni: \[x_1,\ldots,x_n\]dato che la distribuzione marginale è nella forma: \[p(x)=\sum_z p(x,z)\]per ogni punto di dati osservato \(x_n\) esiste un corrispondente vettore latente \(z_n\), cioè la sua sottoclasse.
+
+Abbiamo quindi trovato una formulazione di GMM che coinvolge una variabile latente: possiamo incorporare direttamente le relazioni tra i vettori \(x_n\) e \(z_n\), ovvero le appartenenze alle componenti.
+
+Questo approccio semplifica la stima dei parametri lavorando con \(p(x,z)\) piuttosto che solamente con \(p(x)\).
+
+Un'altra probabilità condizionale è chiamata~\textbf{responsabilità}. Essa rappresenta la probabilità posteriore \(p(z\mid x)\) che un dato campione \(x\) sia associato a una particolare componente \(k\).
+
+Sia: \[p(z_k=1\mid x)\]indicata con: \[\gamma(z_k)\]Dal teorema di Bayes si ha:
+
+\[p(z_k=1\mid x)= \frac{p(z_k=1)p(x\mid z_k=1)}{p(x)}\]
+
+Ma allora: \[\gamma(z_k)\equiv p(z_k=1\mid x) \]e quindi:
+
+\[\gamma(z_k)=\frac{p(z_k=1)p(x\mid z_k=1)}{\sum_{j=1}^{K}p(z_j=1)p(x\mid z_j=1)}\]
+
+Sostituendo i parametri della GMM: \[\gamma(z_k)= \frac{\pi_k\mathcal{N}(x\mid\mu_k,\Sigma_k)}{\sum_{j=1}^{K} \pi_j\mathcal{N}(x\mid\mu_j,\Sigma_j)}\]
+Si ha quindi che \(\pi_k\) può essere vista come la probabilità a priori di \(z_k=1\), mentre \(\gamma(z_k)\) può essere interpretata come la responsabilità che la componente \(k\) si prende per spiegare l'osservazione \(x\).
+
+\textbf{Interpretazione:}~la responsabilità non indica semplicemente quale componente è più vicina al punto, ma misura quanto ciascuna componente sia plausibile come generatrice del campione osservato.
+
+\section{Generazione di dati sintetici}
+
+Generando dati sintetici, è possibile confrontare le previsioni del modello con la distribuzione dei dati reali. Questo è utile per:
+
+\begin{itemize}
+\tightlist
+\item
+  Valutare le prestazioni del modello.
+\item
+  Diagnosticare eventuali problemi.
+\item
+  Perfezionare i parametri.
+\end{itemize}
+
+La generazione può essere effettuata in due modi.
+
+\subsection{Metodo 1: generazione attraverso la variabile latente}
+
+Possiamo generare un valore \(z^*\) da \(p(z)\) e successivamente generare un valore di \(x\) da \(p(x\mid z)\).
+
+Il procedimento è:
+
+\begin{enumerate}
+\tightlist
+\item
+  Si seleziona una componente gaussiana attraverso la distribuzione dei coefficienti di miscelazione.
+\item
+  Una volta selezionata la componente, si genera un campione dalla corrispondente distribuzione gaussiana.
+\end{enumerate}
+
+Formalmente: \[z^*\sim p(z)\]\[x\sim p(x\mid z^*)\]
+
+In questo modo il campione viene generato da una delle gaussiane che compongono la miscela.
+
+\subsection{\texorpdfstring{Metodo 2: generazione direttamente da \(p(x)\)}{Metodo 2: generazione direttamente da p(x)}}
+
+È possibile generare un campione direttamente dalla distribuzione marginale: \[x\sim p(x)\]In questo caso si ignora il valore della variabile latente \(z\) e si utilizza direttamente la distribuzione della miscela.
+
+I due procedimenti sono equivalenti dal punto di vista della distribuzione marginale dei campioni generati.
+
+L'obiettivo ora è modellare l'insieme di dati: \[{x_1,\ldots,x_N}\]utilizzando una miscela di gaussiane, con \(N\) elementi ciascuno di dimensione \(D\).
+
+Si ha quindi che \(X\) è rappresentato da una matrice \(N\times D\), dove la riga \(n\)-esima è data da \(x_n^T\).
+
+Quindi: \[
+X= \begin{bmatrix} x_1^T\\  \vdots\\ x_N^T \end{bmatrix}\]Invece \(Z\) rappresenta \(N\) variabili latenti. È quindi una matrice \(N\times K\), dove la riga \(n\)-esima è data da \(z_n^T\): \[Z= \begin{bmatrix} z_1^T\\ \vdots\\ z_N^T \end{bmatrix}\]Ogni riga di \(Z\) rappresenta l'appartenenza del corrispondente campione a una delle \(K\) componenti gaussiane.
+
+L'obiettivo è ora stimare:
+
+\begin{itemize}
+\tightlist
+\item
+  Le medie delle componenti.
+\item
+  Le matrici di covarianza.
+\item
+  I coefficienti di miscelazione.
+\end{itemize}
+
+Questo viene fatto massimizzando la verosimiglianza dell'osservazione del set di dati \(X\).
+
+\section{Massimizzazione della verosimiglianza}
+
+La massimizzazione della verosimiglianza comporta la regolazione dei parametri in modo che la probabilità di osservare i dati secondo il modello sia la più alta possibile.
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261213162114.png}\end{center}
+
+Abbiamo visto che: \[p(x)=\sum_z p(z)p(x\mid z)\]e, utilizzando la rappresentazione della variabile latente: \[p(x)=\sum_z\prod_{k=1}^{K}\left[\pi_k\mathcal{N}(x\mid\mu_k,\Sigma_k)\right]^{z_k}\]Grazie alla proprietà One-Hot, questa espressione diventa: \[p(x)=  \sum_{k=1}^{K}  \pi_k\mathcal{N}(x\mid\mu_k,\Sigma_k)\]
+Dato che ogni campione è indipendente, la probabilità congiunta del dataset \(X\) è: \[p(X \mid \pi, \mu, \Sigma) = \prod_{n=1}^{N} \left\{ \sum_{k=1}^{K} \pi_k \mathcal{N}(x_n \mid \mu_k, \Sigma_k) \right\}\]
+Il prodotto è sugli \(N\) campioni indipendenti e identicamente distribuiti.
+
+Si arriva quindi alla funzione logaritmica di probabilità, detta~log-likelihood: \[\ln p(X \mid \pi, \mu, \Sigma) = \sum_{n=1}^{N} \ln \left\{ \sum_{k=1}^{K} \pi_k \mathcal{N}(x_n \mid \mu_k, \Sigma_k) \right\}\]
+Ora l'obiettivo è massimizzare questa funzione, stimando: \[\pi_k,\quad\mu_k,\quad\Sigma_k \]È necessario quindi prendere le derivate rispetto a ciascuno di questi parametri, mantenendo costanti gli altri.
+
+Tuttavia, non esistono soluzioni in forma chiusa direttamente ottenibili per tutti i parametri. È possibile considerare un'ottimizzazione iterativa: in particolare, utilizzeremo l'algoritmo EM.
+
+Prima di procedere con la massimizzazione, è necessario menzionare due questioni tecniche.
+
+\subsection{Problema delle singolarità con miscele gaussiane}
+
+Le singolarità si verificano quando una o più componenti del modello di miscela si restringono in modo eccessivo, collassando essenzialmente in un unico punto, oppure diventando degeneri, cioè con varianza nulla.
+
+Questo problema è importante perché la funzione di verosimiglianza può diventare arbitrariamente grande quando una componente gaussiana si concentra su un singolo campione.
+
+Consideriamo una miscela gaussiana avente componenti con matrici di covarianza tali che: \[\Sigma_k=\sigma_k^2 I\]Dove:
+
+\begin{itemize}
+\tightlist
+\item
+  \(\sigma_k^2\) è la varianza della componente \(k\).
+\item
+  \(I\) è la matrice identità.
+\end{itemize}
+
+In questo caso, la matrice di covarianza è diagonale e tutte le dimensioni hanno la stessa varianza.
+
+I punti dati che cadono su una media \(\mu_j=x_n\) contribuiscono alla funzione di verosimiglianza attraverso il valore della distribuzione gaussiana nel punto considerato.
+
+Per una gaussiana \(D\)-dimensionale con covarianza \(\sigma_j^2I\), si ha:
+
+\[\frac{1}{(2\pi)^{D/2}\sigma_j^D}\]
+
+Questo è dovuto al fatto che, quando la media coincide con il punto osservato: \[x_n-\mu_j=0\]e quindi il termine esponenziale della gaussiana diventa: \[ \exp\left(  -\frac{1}{2} (x_n \mu_j)^T \Sigma_j^{-1} (x_n-\mu_j) \right)=1 \]Se: \[\sigma_k\rightarrow0\]allora: \[\frac{1}{(2\pi)^{D/2}\sigma_k^D}  \rightarrow+\infty\]
+Pertanto, la densità gaussiana nel punto considerato diverge all'infinito.
+
+La conseguenza è che la massimizzazione della funzione logaritmica di probabilità non è ben posta: possiamo aumentare indefinitamente la verosimiglianza facendo collassare una componente su un singolo punto.
+
+Una componente assegna quindi valori molto elevati perché la sua varianza è quasi nulla, mentre un'altra componente può avere una varianza grande e descrivere una porzione più ampia dei dati.
+
+La soluzione indicata nelle dispense nel caso di \(\sigma_k\rightarrow0\) consiste nell'evitare che la media o la covarianza assumano valori degeneri, imponendo un valore piccolo ma non nullo alla covarianza.
+
+In pratica, si può impedire che le varianze scendano sotto una soglia minima.
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261213163220.png}\end{center}
+
+\subsection{Problema dell'identificabilità delle miscele}
+
+Un modello si dice identificabile se, per un dato insieme di dati osservati, esiste un unico insieme di parametri del modello in grado di spiegare i dati.
+
+Se un modello non è identificabile, significa che esistono più serie diverse di parametri che potrebbero spiegare gli stessi dati, con conseguente ambiguità nell'interpretazione del modello.
+
+Una densità: \[p(x\mid\theta)\]è identificabile se, per: \[\theta\neq\theta'\]esiste una \(x\) per cui: \[p(x\mid\theta)\neq p(x\mid\theta')\]
+In altre parole, parametri differenti devono corrispondere a distribuzioni differenti.
+
+Nel caso di una miscela gaussiana con \(K\) componenti, però, esiste un problema particolare: possiamo permutare le componenti senza modificare la distribuzione complessiva.
+
+Una miscela a \(K\) componenti avrà un totale di \(K!\) soluzioni equivalenti.
+Si hanno quindi \(K!\) modi di assegnare \(K\) serie di parametri alle componenti.
+
+Per ogni campione nello spazio dei valori dei parametri, ci saranno quindi altri \(K!-1\) punti aggiuntivi che danno tutti la stessa distribuzione.
+
+Tuttavia, una qualsiasi delle soluzioni equivalenti è valida quanto l'altra.
+
+L'algoritmo EM, ovvero di valore atteso massimo, può aiutare a stimare iterativamente i parametri, anche se non risolve necessariamente il problema delle soluzioni multiple equivalenti.
+
+Per evitare soluzioni non identificabili, i parametri GMM possono essere inizializzati utilizzando l'algoritmo K-Means, fornendo un punto di partenza migliore per EM.
+
+K-Means permette infatti di ottenere una prima suddivisione dei dati in gruppi e di utilizzare i risultati per inizializzare:
+
+\begin{itemize}
+\tightlist
+\item
+  Le medie delle componenti.
+\item
+  Le matrici di covarianza.
+\item
+  I coefficienti di miscelazione.
+\end{itemize}
+
+Questa inizializzazione può aiutare l'algoritmo EM a partire da una configurazione più ragionevole.
+
+È importante però distinguere il problema delle permutazioni equivalenti dal problema dell'inizializzazione: scambiare le etichette delle componenti non modifica la distribuzione, mentre una cattiva inizializzazione può influenzare la soluzione raggiunta dall'algoritmo.
+
+\section{Algoritmo EM}
+
+L'algoritmo EM (Expectation-Maximization) è un metodo per trovare soluzioni di massima verosimiglianza per modelli con variabili latenti.
+
+Nel nostro caso, la variabile latente è \(z\), che rappresenta la componente gaussiana responsabile della generazione di ogni campione.
+
+Iniziamo dalla funzione logaritmica di probabilità: \[\ln p(X \mid \pi, \mu, \Sigma) = \sum_{n=1}^{N} \ln \left\{ \sum_{k=1}^{K} \pi_k \mathcal{N}(x_n \mid \mu_k, \Sigma_k) \right\}\]Vogliamo trovare: \[\pi_k,\quad\mu_k,\quad\Sigma_k\]che massimizzino questa funzione.
+
+Questo compito non è semplice, poiché la sommatoria compare all'interno del logaritmo. Di conseguenza, non possiamo separare direttamente i contributi delle singole componenti mediante una semplice derivazione.
+
+L'obiettivo è quindi calcolare le derivate rispetto ai tre parametri e imporle a zero.
+
+Si prende la derivata rispetto alla media \(\mu_k\) e la si pone uguale a zero, ottenendo:
+\[0=\sum_{n=1}^{N}\frac{\pi_k\mathcal{N}(x_n\mid\mu_k,\Sigma_k)}{\sum_{j=1}^{K}\pi_j\mathcal{N}(x_n\mid\mu_j,\Sigma_j)}\Sigma_k^{-1}(x_n-\mu_k)\]
+
+Il termine: \[\frac{\pi_k\mathcal{N}(x_n\mid\mu_k,\Sigma_k)}{\sum_{j=1}^{K}\pi_j\mathcal{N}(x_n\mid\mu_j,\Sigma_j)}\]
+rappresenta la probabilità a posteriori che la componente \(k\) sia responsabile della generazione del campione \(x_n\).
+
+Indichiamo tale quantità con: \[\gamma(z_{nk})\]Dove \(\gamma(z_{nk})\) rappresenta la responsabilità della componente \(k\) rispetto al campione \(n\).
+
+Inoltre \(\Sigma_k^{-1}\)è l'inversa della matrice di covarianza.
+
+La media della \(k\)-esima componente gaussiana è quindi una media ponderata di tutti i punti dell'insieme di dati, dove il punto \(x_n\) è ponderato per la probabilità posteriore che la componente \(k\) sia responsabile della sua generazione.
+
+Riorganizzando la formula precedente e moltiplicando per \(\Sigma_k\), si ottiene la stima di massima verosimiglianza per le medie: \[\mu_k=\frac{1}{N_k}\sum_{n=1}^{N}\gamma(z_{nk})x_n\]Dove \[N_k=\sum_{n=1}^{N}\gamma(z_{nk})\]
+
+Si ha quindi che \(N_k\) rappresenta il numero effettivo di punti assegnati al cluster \(k\), ovvero alla componente \(k\) della miscela.
+
+È importante comprendere che \(N_k\) non è necessariamente un numero intero: le responsabilità sono probabilità e quindi i singoli campioni possono contribuire parzialmente a più componenti.
+
+La media è pertanto una media pesata, nella quale i campioni con responsabilità maggiore influenzano maggiormente il risultato.
+
+La soluzione di massima verosimiglianza per la covarianza consiste nel prendere la derivata rispetto alla matrice di covarianza \(\Sigma_k\) e porla a zero.
+
+Si ottiene: \[\Sigma_k=\frac{1}{N_k} \sum_{n=1}^{N}\gamma(z_{nk})(x_n-\mu_k)(x_n-\mu_k)^T\]
+Si noti che ogni punto di dati è ponderato per la corrispondente probabilità posteriore.
+
+Il denominatore è lo stesso della media, cioè il numero effettivo di punti dati assegnati a una componente: \[N_k=\sum_{n=1}^{N}\gamma(z_{nk})\]
+La formula è simile a quella della covarianza calcolata normalmente, ma con una differenza fondamentale: ogni campione contribuisce in funzione della propria responsabilità.
+
+Se un campione ha una responsabilità elevata per la componente \(k\), contribuisce molto alla sua covarianza. Se invece ha una responsabilità bassa, contribuisce poco.
+
+La soluzione di massima verosimiglianza per il parametro \(\pi_k\) si ottiene considerando che i coefficienti di miscelazione devono sommarsi a uno: \[\sum_{k=1}^{K}\pi_k=1\]
+
+Dobbiamo quindi utilizzare il moltiplicatore di Lagrange e massimizzare la funzione:
+
+\[\mathcal{L}=\ln p(X\mid\pi,\mu,\Sigma)+ \lambda \left(\sum_{k=1}^{K}\pi_k-1 \right)\]
+
+Ponendo a zero la derivata rispetto a \(\pi_k\), si ottiene: \[\pi_k=\frac{N_k}{N} \]
+Quindi il coefficiente di miscelazione della componente \(k\) corrisponde alla frazione del numero effettivo di campioni assegnati a quella componente rispetto al numero totale di campioni.
+
+In questo modo, anche i coefficienti di miscelazione vengono stimati a partire dalle responsabilità.
+
+Tutti e tre i valori ottenuti: \[\pi_k,\quad\mu_k,\quad\Sigma_k\]
+sono espressi in termini delle responsabilità.
+
+Tuttavia, non abbiamo ancora risolto completamente il problema.
+
+Infatti, le responsabilità: \[\gamma(z_{nk})\]dipendono a loro volta dai parametri della GMM.
+
+Si ha: \[\gamma(z_{nk})=\frac{\pi_k\mathcal{N}(x_n\mid\mu_k,\Sigma_k)}{\sum_{j=1}^{K}\pi_j\mathcal{N}(x_n\mid\mu_j,\Sigma_j)}\]
+Quindi:
+
+\begin{itemize}
+\tightlist
+\item
+  Per calcolare le medie abbiamo bisogno delle responsabilità.
+\item
+  Per calcolare le covarianze abbiamo bisogno delle responsabilità.
+\item
+  Per calcolare i coefficienti di miscelazione abbiamo bisogno delle responsabilità.
+\item
+  Per calcolare le responsabilità abbiamo bisogno dei parametri della GMM.
+\end{itemize}
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261213164315.png}\end{center}
+
+Si crea quindi una dipendenza circolare.
+
+Questo comporta la costruzione di una soluzione iterativa, che è un'istanza dell'algoritmo EM per GMM.
+
+In maniera pratica, si inizializzano i parametri della GMM e si applicano due passaggi fondamentali.
+
+\subsection{Passo E -- Expectation}
+
+Si utilizza il valore corrente dei parametri per valutare le probabilità posteriori o le responsabilità.
+
+Si calcola quindi:
+
+\[\gamma(z_{nk})=\frac{\pi_k\mathcal{N}(x_n\mid\mu_k,\Sigma_k)}{\sum_{j=1}^{K}\pi_j\mathcal{N}(x_n\mid\mu_j,\Sigma_j)}\]
+
+Per ogni campione \(x_n\), si determina quanto ciascuna componente gaussiana sia responsabile della sua generazione.
+
+In questo passaggio non vengono aggiornati i parametri della GMM: si utilizzano quelli attualmente disponibili per stimare le appartenenze probabilistiche.
+
+\subsection{Passo M -- Maximization}
+
+Si utilizzano le probabilità posteriori ottenute nel Passo E per stimare nuovamente:
+
+\begin{itemize}
+\tightlist
+\item
+  Le medie.
+\item
+  Le covarianze.
+\item
+  I coefficienti di miscelazione.
+\end{itemize}
+
+Le formule sono: \[N_k=\sum_{n=1}^{N}\gamma(z_{nk})\]
+\[\mu_k=\frac{1}{N_k}\sum_{n=1}^{N}\gamma(z_{nk})x_n\]
+
+\[\Sigma_k=\frac{1}{N_k}\sum_{n=1}^{N}\gamma(z_{nk})(x_n-\mu_k)(x_n-\mu_k)^T\]
+
+\[\pi_k=\frac{N_k}{N}\]
+
+Una volta aggiornati i parametri, si può nuovamente eseguire il Passo E.
+Il procedimento viene ripetuto fino alla convergenza.

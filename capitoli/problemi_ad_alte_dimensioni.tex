@@ -1,0 +1,51 @@
+% !TeX root = ../main.tex
+Nella pratica, i dati di training possono presentarsi in forme diverse. Si possono avere pochi campioni, pochi campioni con molte feature, feature fisse che non possono essere selezionate o feature non indipendenti. Per progettare un classificatore, è fondamentale considerare la complessità computazionale del sistema e l'influenza della dimensionalità, ovvero il numero di feature del dataset.
+
+Se le feature sono statisticamente indipendenti, è più probabile raggiungere prestazioni ottimali. In generale, se le prestazioni non sono adeguate, è possibile aggiungere feature. Tuttavia, questa scelta complica sia il classificatore che l'estrattore di feature. Se aggiungere feature peggiora le prestazioni, le cause possono essere un modello errato, ad esempio, ipotesi gaussiana o ipotesi di probabilità condizionata, o un numero insuﬃciente di campioni.
+
+La complessità computazionale aumenta con il numero di feature \(d\). Molti metodi presentano già una complessità di almeno \(O(nd^2)\), dove \(n\) è il numero di campioni. Ad esempio, il calcolo della matrice di covarianza ha questa complessità.
+Quando \(d\) cresce, \(O(nd^2)\) può diventare estremamente costoso.
+
+Se \(d\) è elevato e il numero di campioni \(n\) è troppo piccolo, o addirittura inferiore in alcuni casi, si manifesta il problema della Curse of Dimensionality. In tali situazioni, non è possibile eﬀettuare una stima accurata dei parametri o una classificazione valida. Ad esempio, per stimare correttamente la matrice di covarianza, \(n\) dovrebbe essere molto maggiore di \(d^2\).
+Altrimenti, il modello risulterebbe troppo complesso rispetto ai dati, causando overfitting.
+
+Quando \(d\) è alto, i dati diventano sempre più dispersi nello spazio ad alta dimensionalità. Questo porta a overfitting perché il modello può apprendere pattern specifici dei dati di training o adattarsi al rumore, come feature irrilevanti, invece che ai pattern sottostanti.
+Per mitigare gli eﬀetti dell'overfitting e della maledizione della dimensionalità, si
+possono adottare diverse strategie:
+
+\begin{itemize}
+\tightlist
+\item
+  Ridurre la dimensionalità delle feature
+\item
+  Combinare le feature tramite estrazione di feature
+\item
+  Applicare la selezione delle feature
+\item
+  Introdurre regolarizzazione
+\item
+  Ridurre la dipendenza tra le feature, cercando di limitare le correlazioni
+\end{itemize}
+
+Supponiamo di avere un classificatore k-NN con \(k=1\) ed un dataset avente un totale di \(9\)
+campioni e \(1\) feature. Supponiamo sia graficamente in questo modo:
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261109172257.png}\end{center}
+
+Questa feature non è discriminante, cioè non separa bene le classi. Ipotizziamo di aggiungere una nuova feature. Tuttavia, per ottenere buone prestazioni, il classificatore k-NN richiede campioni numerosi e densi. Per mantenere la stessa densità del caso 1D, dobbiamo aggiungerne \(9^2\). Ora abbiamo ancora \(9\) campioni ma ora con \(2\) feature, graficamente abbiamo che:
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261109172409.png}\end{center}
+
+Questo spazio delle feature è troppo sparso per far funzionare in modo adeguato la tecnica
+k-NN. Supponiamo di aggiungere un'ulteriore feature, arrivando quindi a tre dimensioni:
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261109172459.png}\end{center}
+
+A questo punto, il problema è diventato peggiore di quello di partenza, ad una dimensione, infatti per ottenere gli stessi dati densi del caso unidimensionale con \(9\) campioni, avremmo bisogno di \(9^3\) campioni. Questo dimostra l'importanza di avere più campioni di dati, soprattutto quando la dimensionalità aumenta.
+
+In generale, se in una dimensione, denotata con 1D, abbiamo un numero \(n\) di campioni suﬃcientemente denso, allora in \(d\) dimensioni sono necessari \(n^d\) campioni per mantenere la stessa densità. Tuttavia, è importante notare che \(n^d\) cresce esponenzialmente all'aumentare di \(d\)
+
+Questo rende diﬃcile garantire una copertura adeguata dello spazio dei dati man mano che si aumenta il numero di feature.
+Quando il numero di campioni rimane fisso e si aggiungono nuove feature, si osserva che l'errore di classificazione tende a peggiorare, portando al fenomeno di overfitting. Graficamente:
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261109172540.png}\end{center}

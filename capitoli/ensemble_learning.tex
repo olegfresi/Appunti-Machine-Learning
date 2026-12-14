@@ -1,0 +1,63 @@
+% !TeX root = ../main.tex
+Ricordiamo il problema fondamentale dell'apprendimento supervisionato.
+Disponiamo di un dataset: \[ D_n=\{(x_i,y_i)\}_{i=1}^{n}\]dove:
+
+\begin{itemize}
+\tightlist
+\item
+  \(n\) è il numero dei campioni;
+\item
+  \(x_i\in\mathcal X\) è il vettore delle caratteristiche del campione \(i\);
+\item
+  \(y_i\in\mathcal Y\) è l'output corretto associato a quel campione.
+\end{itemize}
+
+Un algoritmo di apprendimento \(A\) riceve il dataset e restituisce un modello: \[A(D_n)=f \]Il modello appreso è una funzione: \[f:\mathcal X\rightarrow\mathcal Y\]che utilizziamo per prevedere l'output di nuovi campioni.
+
+Nel caso degli alberi decisionali, l'algoritmo costruisce una struttura \(t\) e il modello corrispondente è \(f_t\).
+
+Ma fino a questo momento abbiamo sempre ragionato su un solo modello.
+L'Ensemble Learning modifica questa impostazione.
+
+Invece di apprendere una sola funzione \(f(x)\), apprendiamo un insieme di funzioni: \[ f_1(x),f_2(x),\ldots,f_T(x)\]e utilizziamo le loro predizioni per costruire un'unica previsione finale.
+
+Formalmente: \[F(x)=G(f_1(x),f_2(x),\ldots,f_T(x))\]Dove:
+
+\begin{itemize}
+\tightlist
+\item
+  \(T\) è il numero di modelli che compongono l'ensemble;
+\item
+  \(f_j\) è il \(j\)-esimo modello;
+\item
+  \(G\) è una funzione di aggregazione;
+\item
+  \(F\) è il modello complessivo.
+\end{itemize}
+
+Questa è la definizione generale di Ensemble Learning.
+
+Il suo obiettivo è ottenere un modello complessivo che possa generalizzare meglio dei singoli modelli che lo compongono.
+
+La funzione \(G\) può essere costruita in modi differenti.
+La scelta dipende dal problema e dalla tecnica ensemble utilizzata.
+
+Per un problema di regressione, una delle forme più semplici è: \[ F(x)=\frac1T\sum_{j=1}^{T}f_j(x)\]Ogni modello produce un numero reale.
+La previsione finale è la media dei numeri prodotti.
+Questa formula assegna a ogni modello lo stesso peso.
+
+Possiamo anche attribuire un'importanza differente a ciascun modello: \[F(x)=\sum_{j=1}^{T}\alpha_j f_j(x)\]dove \(\alpha_j\) rappresenta il peso del modello \(j\).
+
+Se desideriamo una media pesata, imponiamo: \[ \alpha_j\geq0,\qquad \sum_{j=1}^{T}\alpha_j=1\]Ma non tutti gli ensemble utilizzano pesi normalizzati. Per esempio AdaBoost combina i classificatori attraverso una somma pesata seguita da una decisione sul segno.
+
+Nel caso della classificazione, ciascun modello può restituire una classe.
+Se le classi possibili sono: \[\mathcal Y=\{c_1,\ldots,c_C\}\]la previsione finale può essere: \[ F(x)=\arg\max_{c\in\mathcal Y} \sum_{j=1}^{T}\mathbb 1[f_j(x)=c]\]L'espressione: \[\mathbb 1[f_j(x)=c]\]vale 1 quando il modello \(j\) prevede la classe \(c\), e 0 altrimenti.
+
+La sommatoria: \[\sum_{j=1}^{T}\mathbb 1[f_j(x)=c]\]conta quanti modelli hanno votato per quella classe.
+
+Infine, \(\arg\max\) seleziona la classe con il maggior numero di voti.
+In caso di parità, è necessario stabilire una regola per risolverla.
+
+Esiste una terza possibilità.
+Anziché scegliere una regola fissa, come la media o la maggioranza, possiamo addestrare un altro modello affinché impari a combinare le predizioni.
+Questa è l'idea fondamentale dello Stacking.

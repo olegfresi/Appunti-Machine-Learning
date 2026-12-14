@@ -1,0 +1,152 @@
+% !TeX root = ../main.tex
+La distribuzione normale, o distribuzione gaussiana, è una delle distribuzioni di probabilità più importanti della statistica.
+
+La sua funzione di densità di probabilità (PDF) è definita da: \[f(x)=\frac{1}{\sigma\sqrt{2\pi}}e^{-\frac{(x-\mu)^2}{2\sigma^2}}\]dove:
+
+\begin{itemize}
+\tightlist
+\item
+  \(\mu\) rappresenta la media della distribuzione;
+\item
+  \(\sigma^2\) rappresenta la varianza;
+\item
+  \(\sigma>0\) rappresenta la deviazione standard;
+\item
+  \(x\) rappresenta un possibile valore della variabile casuale.
+\end{itemize}
+
+Questa formula può essere ricavata matematicamente a partire da alcune proprietà delle variabili casuali.
+
+La dimostrazione seguente si basa sull'indipendenza di due variabili casuali e sulla simmetria rotazionale della loro distribuzione congiunta.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section{Ipotesi iniziali}
+
+Supponiamo di effettuare misurazioni di una grandezza il cui valore reale è \(\mu\).
+Ogni misurazione può essere affetta da un errore casuale. Definiamo tale errore come: \[X=M-\mu\]dove \(M\) rappresenta il valore misurato.
+
+Consideriamo ora due errori casuali, rappresentati dalle variabili casuali \(X\) e \(Y\).
+Assumiamo che siano soddisfatte le seguenti condizioni.
+
+\subsubsection{Indipendenza}
+
+Le variabili casuali \(X\) e \(Y\) sono indipendenti.
+
+Questo significa che conoscere il valore assunto da una variabile non modifica la distribuzione di probabilità dell'altra.
+
+\subsubsection{Identica distribuzione}
+
+Le due variabili seguono la stessa funzione di densità: \[f_X(x)=f(x)\]\[f_Y(y)=f(y)\]
+
+\subsubsection{Simmetria}
+
+Gli errori positivi e negativi della stessa grandezza hanno la stessa densità.
+Matematicamente: \[f(x)=f(-x)\]La funzione di densità è quindi pari e simmetrica rispetto all'origine.
+
+\subsubsection{Continuità e derivabilità}
+
+Assumiamo che la funzione di densità sia continua, derivabile e strettamente positiva sull'intera retta reale.
+
+\subsubsection{Simmetria rotazionale della distribuzione congiunta}
+
+Assumiamo che la densità congiunta dipenda esclusivamente dalla distanza del punto \((x,y)\) dall'origine.
+
+In altre parole, due punti aventi la stessa distanza dall'origine devono avere la stessa densità congiunta, indipendentemente dalla loro direzione.
+Questa è un'ipotesi aggiuntiva rispetto all'indipendenza, all'identica distribuzione e alla simmetria delle singole variabili.
+
+La sola indipendenza di due variabili casuali identicamente distribuite e simmetriche non è sufficiente per dedurre che seguano una distribuzione normale.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{Costruzione della densità congiunta}
+
+Poiché \(X\) e \(Y\) sono indipendenti, la loro densità congiunta è uguale al prodotto delle rispettive densità marginali: \[f_{X,Y}(x,y)=f_X(x)f_Y(y)\]Essendo identicamente distribuite: \[f_{X,Y}(x,y)=f(x)f(y)\]Geometricamente, possiamo rappresentare ogni coppia di errori mediante un punto del piano cartesiano.
+
+La distanza del punto \((x,y)\) dall'origine è: \[r=\sqrt{x^2+y^2}\]Per l'ipotesi di simmetria rotazionale, la densità congiunta dipende esclusivamente da questa distanza.
+
+Deve quindi esistere una funzione \(g\) tale che: \[f_{X,Y}(x,y)=g(x^2+y^2)\]Abbiamo scelto di utilizzare \(x^2+y^2\) anziché la sua radice quadrata perché le due rappresentazioni sono equivalenti, ridefinendo opportunamente la funzione \(g\).
+
+Combinando questa proprietà con l'indipendenza, otteniamo: \[f(x)f(y)=g(x^2+y^2)\]Questa equazione rappresenta il punto di partenza della dimostrazione.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{Determinazione della forma della funzione}
+
+Vogliamo determinare quali funzioni \(f\) possono soddisfare: \[f(x)f(y)=g(x^2+y^2)\]per ogni coppia di valori reali \(x,y\).
+
+Poniamo inizialmente \[y=0\]Otteniamo: \[f(x)f(0)=g(x^2)\]Poiché \(f(0)>0\), possiamo dividere entrambi i membri per \(f(0)\): \[f(x)=\frac{g(x^2)}{f(0)}\]Analogamente, ponendo: \[x=0\]otteniamo: \[f(0)f(y)=g(y^2)\]Quindi: \[f(y)=\frac{g(y^2)}{f(0)}\]
+Ricordiamo che: \[f(x)f(y)=g(x^2+y^2)\]Sostituendo le due espressioni appena ricavate:
+
+\[
+\frac{g(x^2)}{f(0)}\frac{g(y^2)}{f(0)}
+=
+g(x^2+y^2)
+\]
+Pertanto: \[\frac{g(x^2)g(y^2)}{f(0)^2} = g(x^2+y^2)\]Ponendo \(x=y=0\) nell'equazione iniziale, ricaviamo: \[g(0)=f(0)^2\]Quindi: \[g(x^2)g(y^2)=g(0)g(x^2+y^2)\]
+Definiamo ora: \[h(t)=\frac{g(t)}{g(0)}\]con: \[t\geq 0\]Poiché \(g(0)>0\), questa definizione è valida.
+
+Dividendo l'equazione precedente per \(g(0)^2\), otteniamo:
+
+\[\frac{g(x^2)}{g(0)} \frac{g(y^2)}{g(0)} = \frac{g(x^2+y^2)}{g(0)}\]
+Pertanto: \[h(x^2)h(y^2)=h(x^2+y^2)\]Definendo: \[a=x^2\]\[b=y^2\]e osservando che ogni numero reale non negativo può essere scritto come il quadrato di un numero reale, otteniamo: \[h(a)h(b)=h(a+b)\]per ogni \(a,b\geq0\).
+
+Questa è una particolare equazione funzionale, strettamente collegata all'equazione di Cauchy.
+Ora dobbiamo risolvere l'equazione funzionale: \[h(a+b)=h(a)h(b)\]Poiché la funzione \(h\) è strettamente positiva, possiamo applicare il logaritmo naturale a entrambi i membri: \[\ln h(a+b)=\ln[h(a)h(b)]\]Utilizzando la proprietà del logaritmo di un prodotto: \[\ln h(a+b)=\ln h(a)+\ln h(b)\]Definiamo una nuova funzione: \[q(t)=\ln h(t)\]Otteniamo: \[q(a+b)=q(a)+q(b)\]Questa è l'equazione funzionale additiva di Cauchy.
+
+Sotto l'ipotesi di continuità, le sue soluzioni sul semiasse non negativo sono necessariamente lineari: \[q(t)=ct\]dove \(c\) è una costante reale.
+Tornando alla definizione di \(q\): \[\ln h(t)=ct\]Applicando l'esponenziale a entrambi i membri: \[h(t)=e^{ct}\]Ricordando che: \[h(t)=\frac{g(t)}{g(0)}\]otteniamo: \[\frac{g(t)}{g(0)}=e^{ct}\]Pertanto: \[g(t)=g(0)e^{ct}\]
+La funzione di densità deve essere integrabile sull'intera retta reale.
+
+Se \(c=0\), la densità marginale risulterebbe costante e non potrebbe avere integrale uguale a uno sull'intera retta.
+
+Se \(c>0\), la densità crescerebbe esponenzialmente allontanandosi dall'origine e non sarebbe integrabile.
+
+Di conseguenza, è necessario che: \(c<0\). Possiamo quindi definire: \(c=-B\) con \(B>0\). Otteniamo: \[g(t)=g(0)e^{-Bt}\]Abbiamo così dimostrato che la funzione deve avere una forma esponenziale con esponente negativo.
+
+Ricordiamo che: \[f(x)f(0)=g(x^2)\]Sostituendo la forma di \(g\) appena ricavata: \[f(x)f(0)=g(0)e^{-Bx^2}\]Poiché: \[g(0)=f(0)^2\]otteniamo: \[f(x)f(0)=f(0)^2e^{-Bx^2}\]
+Dividendo entrambi i membri per \(f(0)\): \[f(x)=f(0)e^{-Bx^2}\]Indichiamo la costante \(f(0)\) con \(A\): \[f(x)=Ae^{-Bx^2}\]
+Abbiamo quindi ricavato la forma fondamentale della distribuzione normale senza averla inizialmente imposta.
+
+Questa densità è simmetrica rispetto a zero.
+
+Per ottenere una distribuzione centrata in un valore arbitrario \(\mu\), introduciamo una traslazione: \[f(x)=Ae^{-B(x-\mu)^2}\]Resta ora da determinare il valore delle costanti \(A\) e \(B\).
+
+\subsubsection{Calcolo della costante di normalizzazione}
+
+Una funzione di densità di probabilità deve soddisfare la condizione: \[\int_{-\infty}^{+\infty}f(x)\,dx=1\]
+Questo significa che la probabilità totale associata a tutti i possibili valori della variabile casuale deve essere uguale a uno.
+
+Sostituendo la funzione ottenuta: \[A\int_{-\infty}^{+\infty}e^{-B(x-\mu)^2}\,dx=1\]Effettuiamo il cambio di variabile: \[u=\sqrt{B}(x-\mu)\]Derivando: \[du=\sqrt{B}\,dx\]Quindi: \[dx=\frac{du}{\sqrt B}\]Otteniamo: \[\frac{A}{\sqrt B}\int_{-\infty}^{+\infty}e^{-u^2}\,du=1\]Dobbiamo quindi calcolare l'integrale gaussiano: \[I=\int_{-\infty}^{+\infty}e^{-u^2}\,du\]
+L'integrale indefinito di \(e^{-u^2}\) non ammette una primitiva esprimibile mediante un numero finito di funzioni elementari.
+
+Possiamo però calcolare il valore dell'integrale definito sull'intera retta reale.
+
+Eleviamo al quadrato:
+
+\[
+I^2=
+\left(
+\int_{-\infty}^{+\infty}e^{-x^2}\,dx
+\right)
+\left(
+\int_{-\infty}^{+\infty}e^{-y^2}\,dy
+\right)
+\]
+
+Essendo la funzione continua e non negativa, applichiamo il teorema di Tonelli e trasformiamo il prodotto in un integrale doppio: \[I^2=\int_{-\infty}^{+\infty}\int_{-\infty}^{+\infty}e^{-(x^2+y^2)}\,dx\,dy\]Ovvero: \[I^2=\int_{\mathbb R^2}e^{-(x^2+y^2)}\,dx\,dy\]
+Introduciamo le coordinate polari: \[x=r\cos\theta\]\[y=r\sin\theta\]Da cui: \[x^2+y^2=r^2\]Il determinante Jacobiano della trasformazione è: \[\left| \frac{\partial(x,y)}{\partial(r,\theta)}\right|=r\]Pertanto, l'elemento di area diventa: \[dx\,dy=r\,dr\,d\theta\]L'integrale si trasforma in: \[I^2=\int_0^{2\pi}\int_0^\infty e^{-r^2}r\,dr\,d\theta\]Separando gli integrali: \[I^2=\left(\int_0^{2\pi}d\theta\right)\left(\int_0^\infty re^{-r^2}\,dr\right)\]Il primo integrale vale: \[\int_0^{2\pi}d\theta=2\pi\]Per il secondo, effettuiamo la sostituzione: \[t=r^2\]Da cui: \[dt=2r\,dr\]
+Quindi: \[\int_0^\infty re^{-r^2}\,dr=\frac12\int_0^\infty e^{-t}\,dt\]Calcolando: \[\frac12\int_0^\infty e^{-t}\,dt=\frac12\left[-e^{-t}\right]_0^\infty\]Otteniamo: \[\int_0^\infty re^{-r^2}\,dr=\frac12\]Pertanto: \[I^2=2\pi\cdot\frac12\]\[I^2=\pi\]Essendo \(I>0\): \[I=\sqrt\pi\]
+Torniamo alla condizione di normalizzazione: \[\frac{A}{\sqrt B}\int_{-\infty}^{+\infty}e^{-u^2}\,du=1\]Sostituendo il valore dell'integrale gaussiano: \[\frac{A}{\sqrt B}\sqrt\pi=1\]Risolvendo rispetto ad \(A\): \[A=\sqrt{\frac B\pi}\]La densità assume quindi la forma: \[f(x)=\sqrt{\frac B\pi}e^{-B(x-\mu)^2}\]
+La costante \(B\) determina quanto rapidamente la densità diminuisce allontanandosi dalla media.
+Vogliamo esprimerla attraverso una quantità statisticamente interpretabile: la varianza.
+
+Per definizione: \[\operatorname{Var}(X)=\mathbb E[(X-\mu)^2]\]Per una variabile casuale continua: \[\operatorname{Var}(X)=\int_{-\infty}^{+\infty}(x-\mu)^2f(x)\,dx\]Sostituendo la densità appena ottenuta: \[\operatorname{Var}(X)=\sqrt{\frac B\pi}\int_{-\infty}^{+\infty}(x-\mu)^2e^{-B(x-\mu)^2}\,dx\]Effettuiamo il cambio di variabile: \[u=\sqrt B(x-\mu)\]Da cui \[x-\mu=\frac{u}{\sqrt B}\]e \[dx=\frac{du}{\sqrt B}\]
+Otteniamo: \[\operatorname{Var}(X)=\sqrt{\frac B\pi}\int_{-\infty}^{+\infty}\frac{u^2}{B}e^{-u^2}\frac{du}{\sqrt B}\]Semplificando: \[\operatorname{Var}(X)=\frac{1}{B\sqrt\pi}\int_{-\infty}^{+\infty}u^2e^{-u^2}\,du\]
+Dobbiamo ora calcolare: \[J=\int_{-\infty}^{+\infty}u^2e^{-u^2}\,du\]Osserviamo che: \[\frac{d}{du}e^{-u^2}=-2ue^{-u^2}\]
+Possiamo quindi applicare l'integrazione per parti, scrivendo: \[J=-\frac12\int_{-\infty}^{+\infty}u\,d(e^{-u^2})\]Applicando la formula di integrazione per parti: \[J=-\frac12\left[ue^{-u^2}\right]_{-\infty}^{+\infty}+\frac12\int_{-\infty}^{+\infty}e^{-u^2}\,du\]Poiché: \[\lim_{u\to\pm\infty}ue^{-u^2}=0\]il termine al bordo si annulla.
+Pertanto: \[J=\frac12\int_{-\infty}^{+\infty}e^{-u^2}\,du\]Utilizzando il risultato dell'integrale gaussiano: \[J=\frac{\sqrt\pi}{2}\]Sostituendo: \[\operatorname{Var}(X)=\frac{1}{B\sqrt\pi}\frac{\sqrt\pi}{2}\]Otteniamo: \[\operatorname{Var}(X)=\frac{1}{2B}\]Indichiamo la varianza con \(\sigma^2\): \[\sigma^2=\frac{1}{2B}\]Risolvendo rispetto a \(B\): \[B=\frac{1}{2\sigma^2}\]Ricordiamo inoltre che: \[A=\sqrt{\frac B\pi}\]Sostituendo il valore di \(B\): \[A=\sqrt{\frac{1}{2\pi\sigma^2}}\]Poiché \(\sigma>0\): \[A=\frac{1}{\sigma\sqrt{2\pi}}\]
+
+\subsubsection{Formula finale della distribuzione normale}
+
+Siamo partiti dalla funzione: \[f(x)=Ae^{-B(x-\mu)^2}\]Abbiamo dimostrato che: \[A=\frac{1}{\sigma\sqrt{2\pi}}\]e che \[B=\frac{1}{2\sigma^2}\]Sostituendo entrambi i valori otteniamo: \[f(x)=\frac{1}{\sigma\sqrt{2\pi}}e^{-\frac{(x-\mu)^2}{2\sigma^2}}\]Questa è la funzione di densità della distribuzione normale con media \(\mu\) e varianza \(\sigma^2\).

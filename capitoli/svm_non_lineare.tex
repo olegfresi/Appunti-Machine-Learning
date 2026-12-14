@@ -1,0 +1,104 @@
+% !TeX root = ../main.tex
+Siano dati questi esempi di data-set:
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261202182922.png}\end{center}
+
+Questi data-set sono chiamati rispettivamente:
+
+\begin{enumerate}
+\def\labelenumi{\arabic{enumi})}
+\tightlist
+\item
+  A nuvole parallele
+\item
+  A split
+\item
+  A donut
+\item
+  A scacchiera
+\end{enumerate}
+
+In questi casi, un iperpiano lineare non è suﬃciente per separare le due classi.
+Particolare attenzione va data al data-set a nuvole parallele. Infatti se le nuvole di punti dati sono parallele ma si sovrappongono o sono molto vicine, il margine può
+essere poco chiaro o inesistente.
+
+Le nuvole parallele spesso significano che le feature dei punti dati delle due classi sono molto simili lungo alcune dimensioni. Ciò rende diﬃcile trovare un iperpiano in grado di distinguere le due classi basandosi esclusivamente sui valori delle feature.
+
+Se due classi sono distribuite come nuvole allungate parallele tra loro in uno spazio ad alta dimensionalità, anche piccole perturbazioni o rumore nei dati possono portare a una classificazione errata, perché le SVM faticano a trovare un unico confine decisionale che funzioni bene per tutti i punti.
+In altre parole, le SVM nell'esempio 1), non sanno decidere un iperpiano perché tutti i punti sono equidistanti dal margine e abbastanza vicini tra loro, quindi sono tutti equamente importanti. Questo rende l'algoritmo instabile, poiché può trovare nuovi margini ad ogni interazione.
+
+Se il data-set non ha una struttura troppo complessa, l'SVM lineare non riesce a
+separare i dati in maniera ottimale, come in questo caso:
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261202183111.png}\end{center}
+
+In questi casi è possibile mappare i dati in uno spazio a dimensione più elevata, attraverso una qualche funzione ignota. Graficamente:
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261202183142.png}\end{center}
+
+L'idea generale è che il problema della separabilità lineare può essere risolto trasformando il data-set originale in uno spazio di feature superiore, dove le classi potrebbero diventare linearmente separabili.
+Questo approccio si basa sul concetto che ogni spazio di feature può essere arricchito aggiungendo nuove dimensioni che catturano meglio le relazioni sottostanti nei dati. Graficamente:
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261202183218.png}\end{center}
+
+Supponiamo di avere uno spazio iniziale delle caratteristiche: \[X=\{x,y,z\}\]e di voler trasformare i dati in un nuovo spazio, denominato~\(Z\), caratterizzato da un numero maggiore di dimensioni.
+
+Per effettuare questa trasformazione, definiamo una funzione di mapping~\(\phi\), che genera nuove caratteristiche a partire da quelle originali.
+
+Ad esempio, possiamo definire: \[\begin{aligned} \phi_1(X)&=x\\ \phi_2(X)&=y\\ \phi_3(X)&=z\\ \phi_4(X)&=x^2\\ \phi_5(X)&=y^2\\ \phi_6(X)&=z^2\\ \phi_7(X)&=xy\\ \phi_8(X)&=xz\\ \phi_9(X)&=yz \end{aligned}\]
+Il nuovo spazio delle caratteristiche sarà quindi: \[Z=\{\phi_1(X),\phi_2(X),\ldots,\phi_9(X)\}\]In questo modo, ogni osservazione viene rappresentata attraverso nove caratteristiche anziché tre. Le nuove caratteristiche comprendono sia le variabili originali, sia i loro quadrati e i prodotti tra coppie di variabili.
+
+Il vantaggio di questa trasformazione~è che un classificatore lineare nello spazio trasformato~\(Z\)~può corrispondere a un classificatore polinomiale, quindi non lineare, nello spazio originale~\(X\).
+
+Supponiamo ora di voler trasformare un punto appartenente a uno spazio bidimensionale: \[x=(x_1,x_2)\in\mathbb{R}^2\]in un punto appartenente a uno spazio tridimensionale: \[\phi(x)\in\mathbb{R}^3\]Possiamo definire la seguente funzione di mapping: \[\phi(x)= \begin{bmatrix} x_1^2\\ \sqrt{2}x_1x_2\\ x_2^2 \end{bmatrix}\]La trasformazione genera quindi tre nuove caratteristiche a partire dalle due originali.
+In particolare:
+
+\begin{itemize}
+\tightlist
+\item
+  La prima caratteristica è il quadrato di~\(x_1\).
+\item
+  La seconda è il prodotto tra~\(x_1\)~e~\(x_2\), moltiplicato per~\(\sqrt{2}\).
+\item
+  La terza è il quadrato di~\(x_2\).
+\end{itemize}
+
+Ogni punto dello spazio originale viene quindi trasformato in un punto dello spazio tridimensionale.
+
+Questo esempio mostra come sia possibile aumentare la dimensionalità dei dati attraverso una funzione di mapping, introducendo nuove caratteristiche che permettono di rappresentare relazioni più complesse tra le variabili originali.
+
+Allora si ha che:
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261202183256.png}\end{center}
+
+Uno dei principali problemi legati alla mappatura in spazi a dimensione più elevata è la possibilità di ottenere una dimensionalità troppo grande, potenzialmente infinita.
+Inoltre, calcolare queste mappature è spesso complicato, e non è sempre chiaro quale trasformazione sia necessaria per separare eﬃcacemente i dati.
+
+Quando si applicano le mappature alle SVM, invece di calcolare esplicitamente la
+trasformazione \(\phi\), si utilizza una tecnica chiamata kernel trick.
+Questo approccio consente di calcolare il prodotto scalare tra due punti nello spazio ad alta
+dimensione senza dover determinare esplicitamente la mappatura.
+
+Per comprendere il funzionamento del Kernel Trick, dobbiamo ricordare che le SVM utilizzano il~prodotto scalare~tra i vettori delle caratteristiche.
+
+Nel caso di una SVM lineare, il prodotto scalare tra due osservazioni~\(x_i\)~e~\(x_j\)~è: \[K(x_i,x_j)=x_i^Tx_j\]Supponiamo ora di voler trasformare ogni osservazione in uno spazio di caratteristiche a dimensionalità superiore, attraverso una funzione: \[\phi:X\rightarrow Z\]In questo nuovo spazio, il prodotto scalare tra due osservazioni trasformate diventa: \[K(x_i,x_j)=\phi(x_i)^T\phi(x_j)\]Questa espressione definisce una~funzione Kernel, ovvero una funzione che permette di calcolare il prodotto scalare tra due osservazioni nello spazio trasformato, senza dover calcolare esplicitamente le rispettive trasformazioni.
+
+In particolare, il Kernel Trick consiste proprio nel sostituire il calcolo del prodotto scalare nello spazio trasformato con una funzione~\(K\)~applicata direttamente ai dati originali.
+
+Grazie a questa tecnica, è possibile addestrare una SVM senza dover costruire esplicitamente le nuove rappresentazioni dei dati.
+
+I principali vantaggi sono:
+
+\begin{itemize}
+\tightlist
+\item
+  Riduzione dei costi computazionali:~non è necessario calcolare tutte le nuove caratteristiche generate dalla funzione~\(\phi\).
+\item
+  Gestione di spazi ad alta dimensionalità:~è possibile lavorare con spazi trasformati che presentano un numero molto elevato di dimensioni.
+\item
+  Gestione di spazi a dimensionalità infinita:~alcuni Kernel permettono di calcolare prodotti scalari in spazi teoricamente infiniti senza doverli costruire esplicitamente.
+\end{itemize}
+
+Il Kernel Trick permette quindi di utilizzare classificatori lineari in spazi trasformati per risolvere problemi di classificazione non lineari nello spazio originale.
+
+L'idea fondamentale è che non abbiamo bisogno di conoscere esplicitamente la trasformazione \(\phi\): ci basta conoscere la funzione Kernel che restituisce il prodotto scalare tra i punti trasformati.

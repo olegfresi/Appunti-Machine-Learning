@@ -1,0 +1,471 @@
+% !TeX root = ../main.tex
+L'algoritmo KNN è un classificatore non parametrico di apprendimento supervisionato che utilizza la prossimità per effettuare classificazioni o previsioni sul raggruppamento di un singolo punto dati.
+L'idea è la seguente: per classificare una nuova osservazione, guardiamo quali sono le osservazioni più vicine nel dataset di training.
+
+Può essere utilizzato sia su problemi di classificazione che su problemi di regressione.
+L'idea è la seguente: per classificare un nuovo input \(x\), si cercano \(K\) esempi più vicini a \(x\) nel training set e si guardano le loro etichette per ottenere una distribuzione sugli output per la regione locale a \(x\).
+
+Supponiamo di avere un dataset di training composto da \(N\) osservazioni: \[ S=\{s_1,s_2,\ldots,s_N\} \]Ogni osservazione \(s_i\) è rappresentata da un vettore di \(n\) feature: \[s_i=(s_{i1},s_{i2},\ldots,s_{in})\in\mathbb R^n \]Dove:
+
+\begin{itemize}
+\tightlist
+\item
+  \(N\) è il numero totale di osservazioni del training set
+\item
+  \(n\) è il numero di feature di ogni osservazione
+\item
+  \(s_i\) è l'i-esima osservazione del training set
+\item
+  \(s_{ij}\) è il valore della j-esima feature dell'osservazione \(s_i\)
+\end{itemize}
+
+Poiché stiamo affrontando un problema di classificazione supervisionata, ogni osservazione possiede anche un'etichetta: \[ y_i\in\{y_1,y_2,\ldots,y_C\}\]dove \(C\) rappresenta il numero delle classi possibili.
+Il dataset completo può quindi essere scritto come: \[D=\{(s_1,y_1),(s_2,y_2),\ldots,(s_N,y_N)\}\]Il nostro obiettivo è classificare una nuova osservazione \(x^*\in\mathbb R^n\) di cui conosciamo le caratteristiche ma non la classe.
+Consideriamo la seguente formula: \[d(x^*,s_i)=\min_{l=1,\ldots,N}d(x^*,s_l)\]La funzione: \[d:\mathbb R^n\times\mathbb R^n\rightarrow\mathbb R_{\geq0} \]è una metrica definita nello spazio delle feature. Per esempio: \[ d(x^*,s_i)\]è la distanza tra la nuova osservazione \(x^*\) e l'i-esima osservazione del training set.
+La distanza più comunemente utilizzata è quella euclidea, in \(n\) dimensioni:
+
+\[ d(x^*,s_i)= \sqrt{\sum_{j=1}^{n}(x_j^*-s_{ij})^2}\]
+Il significato è:
+
+\begin{itemize}
+\tightlist
+\item
+  Consideriamo ogni feature \(j\).
+\item
+  Calcoliamo la differenza tra il valore della feature di \(x^*\) e quello di \(s_i\).
+\item
+  Eleviamo al quadrato ogni differenza.
+\item
+  Sommiamo tutti i quadrati.
+\item
+  Calcoliamo la radice quadrata.
+\end{itemize}
+
+Questa è la metrica che usa la distanza Euclidea generalizzata su uno spazio a \(n\) dimensioni.
+Tipicamente si usa quando le dimensioni misurano proprietà simili, mentre se le proprietà sono dissimili si usa la distanza di Manhattan: \[d(x^*, s_i) = \sum_{i=1}^n|x^*_i - q_i|\]Otteniamo in entrambi i casi un unico valore numerico che misura la distanza tra le due osservazioni.
+
+L'indice \(l\) varia da \(1\) a \(N\), quindi stiamo considerando tutte le osservazioni del training set: \[ d(x^*,s_1),d(x^*,s_2),\ldots,d(x^*,s_N)\]La funzione minimo restituisce la più piccola tra queste distanze.
+
+Pertanto, l'uguaglianza: \[ d(x^*,s_i)=\min_{l=1,\ldots,N}d(x^*,s_l)\]afferma che l'osservazione \(s_i\) è un nearest neighbor di \(x^*\) se la sua distanza da \(x^*\) è minima rispetto alle distanze di tutte le altre osservazioni del training set.
+
+Nota che \(i\) identifica il punto che soddisfa la condizione, mentre \(l\) è semplicemente l'indice utilizzato per confrontarlo con tutti gli altri punti.
+
+La stessa definizione può essere espressa utilizzando l'operatore: \[\arg\min\]Scriviamo: \[i^*\in\arg\min_{i\in\{1,\ldots,N\}}d(x^*,s_i)\]e quindi: \[s_{NN}=s_{i^*}\]La differenza tra \(\min\) e \(\arg\min\) è fondamentale.
+
+\begin{itemize}
+\tightlist
+\item
+  \(\min\) restituisce il valore della distanza minima.
+\item
+  \(\arg\min\) restituisce l'indice, o gli indici, delle osservazioni che raggiungono quella distanza minima.
+\end{itemize}
+
+Una volta individuata l'osservazione più vicina \(s_{NN}\) conosciamo la sua classe perché appartiene al training set.
+Indichiamo con \(y(s_i)\) la classe associata all'osservazione \(s_i\)
+La regola di classificazione 1-Nearest Neighbor è: \[\hat y(x^*)=y(s_{NN})\]Oppure, utilizzando l'indice trovato con \(\arg\min\): \[ \hat y(x^*)=y(s_{i^*})\]Questo significa che la classe prevista per \(x^*\) coincide con la classe dell'osservazione del training set più vicina. Non stiamo stimando esplicitamente una funzione parametrica, come accade nella regressione lineare. La classificazione viene effettuata confrontando direttamente la nuova osservazione con quelle già presenti nel training set.
+
+Invece di considerare soltanto l'osservazione più vicina, consideriamo le \(k\) osservazioni più vicine. Per ogni osservazione del training set calcoliamo: \[ d_i=d(x^*,s_i) \qquad i=1,\ldots,N\]Otteniamo \(N\) distanze.
+Ora ordiniamo gli indici delle osservazioni in modo che: \[d(x^*,s_{(1)}) \leq d(x^*,s_{(2)}) \leq \ldots \leq d(x^*,s_{(N)})\]
+
+\begin{itemize}
+\tightlist
+\item
+  \(s_{(1)}\) è l'osservazione più vicina.
+\item
+  \(s_{(2)}\) è la seconda più vicina.
+\item
+  \(s_{(3)}\) è la terza più vicina.
+\item
+  \(s_{(k)}\) è la k-esima più vicina.
+\end{itemize}
+
+Definiamo quindi l'insieme: \[U_k(x^*)=\{s_{(1)},s_{(2)},\ldots,s_{(k)}\}\]Questo è l'insieme dei \(k\) vicini più prossimi a \(x^*\).
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{k-NN Image.png}\end{center}
+
+Una volta determinato \[ U_k(x^*)\]dobbiamo stabilire quale classe compare più frequentemente all'interno di questo insieme.
+Definiamo il numero di osservazioni appartenenti alla classe \(c_j\): \[ k_j(x^*)= \sum_{s_i\in U_k(x^*)}\mathbb{1}[y(s_i)=c_j]\]Quindi la sommatoria conta quante delle \(k\) osservazioni selezionate appartengono alla classe \(c_j\)
+Poiché abbiamo selezionato esattamente \(k\) osservazioni: \[\sum_{j=1}^{C}k_j(x^*)=k \]La regola di classificazione diventa: \[ \hat y(x^*)=\arg\max_{c_j\in\mathcal C}k_j(x^*)\]
+Sostituendo la definizione di \(k_j\), otteniamo la formulazione generale completa: \[ \hat y(x^*)= \arg\max_{c_j\in\mathcal C} \sum_{s_i\in U_k(x^*)} \mathbb{1}[y(s_i)=c_j]\]Questa è la formulazione matematica del classificatore k-NN basato sul voto di maggioranza.
+
+Il significato è: tra tutte le classi possibili, scegli quella che possiede il maggior numero di osservazioni nell'insieme dei \(k\) vicini più prossimi.
+
+\section{Algoritmo completo}
+
+\begin{tip}[{Algoritmo k-NN}]
+
+\subsubsection{INPUT}
+
+Dataset di training: \(D=\{(s_i,y_i)\}_{i=1}^{N}\)
+
+Nuova osservazione: \(x^\ast\in\mathbb{R}^n\)
+
+Numero di vicini: \(k\in\{1,\ldots,N\}\)
+
+Funzione di distanza: \(d(\cdot,\cdot)\)
+
+\textbf{Procedimento}
+
+\begin{enumerate}
+\item
+  Calcolare \(d(x^\ast,s_i)\) per ogni \(i=1,\ldots,N\).
+\item
+  Ordinare le osservazioni per distanza crescente.
+\item
+  Costruire \(U_k(x^\ast)\), contenente le prime \(k\) osservazioni.
+\item
+  Calcolare \(k_j(x^\ast)\) per ogni classe \(c_j\).
+\item
+  Assegnare la classe con il conteggio maggiore, gestendo eventuali parità.
+\end{enumerate}
+
+\subsubsection{OUTPUT}
+
+\(\hat{y}(x^\ast)\): la classe prevista per la nuova osservazione.
+
+\end{tip}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+Precedentemente, il k-NN era stato introdotto attraverso la stima della densità: \[ \hat p(x)=\frac{k}{NV}\]Adesso invece lo abbiamo definito attraverso le distanze.
+Queste due descrizioni sono collegate.
+
+Nella formulazione geometrica scegliamo le \(k\) osservazioni più vicine a \(x^*\)
+Equivalentemente, possiamo immaginare di costruire una regione centrata in \(x^*\), il cui raggio aumenta fino a contenere \(k\) osservazioni.
+
+Se utilizziamo una distanza euclidea, la regione è una sfera in \(n\) dimensioni (ipersfera).
+Il suo raggio è determinato dalla distanza del \(k\)-esimo vicino: \[r_k(x^*)=d(x^*,s_{(k)})\]Se \(V_k(x^*)\) rappresenta il volume di questa regione, possiamo scrivere: \[\hat p(x^*)=\frac{k}{N V_k(x^*)}\]Quindi:
+
+\begin{itemize}
+\tightlist
+\item
+  Il k-NN geometrico determina i vicini attraverso una funzione di distanza.
+\item
+  La formulazione probabilistica utilizza il volume necessario per racchiudere quei vicini per stimare la densità locale.
+\item
+  Nella classificazione, il numero di vicini di ogni classe determina la decisione finale.
+\end{itemize}
+
+È proprio questa relazione che permette di ricavare la regola di maggioranza del k-NN a partire dalla regola decisionale bayesiana.
+
+Abbiamo definito il classificatore k-NN attraverso la seguente regola: \[ \hat y(x^*)= \arg\max_{c_j} \sum_{s_i\in U_k(x^*)} \mathbb{1}[y_i=c_j]\]Ricordiamo che:
+
+\begin{itemize}
+\tightlist
+\item
+  \(x^*\) è la nuova osservazione da classificare.
+\item
+  \(U_k(x^*)\) è l'insieme delle \(k\) osservazioni del training set più vicine a \(x^*\).
+\item
+  \(y_i\) è l'etichetta dell'osservazione \(s_i\).
+\item
+  \(c_j\) è una delle classi possibili.
+\item
+  \(\mathbb{1}[y_i=c_j]\) vale 1 se l'osservazione appartiene alla classe \(c_j\), altrimenti vale 0.
+\end{itemize}
+
+Questa formula descrive il voto di maggioranza non pesato.
+
+C'è però un limite a questa regola.
+Supponiamo di avere selezionato l'insieme: \[U_k(x^*)=\{s_{(1)},s_{(2)},\ldots,s_{(k)}\}\]dove i punti sono ordinati per distanza crescente: \[ d(x^*,s_{(1)})\leq d(x^*,s_{(2)})\leq\ldots\leq d(x^*,s_{(k)})\]La regola di maggioranza attribuisce a ciascun vicino esattamente un voto.
+
+Quindi il punto \(s_{(1)}\), che è il più vicino, contribuisce alla decisione tanto quanto il punto \(s_{(k)}\), che è il più lontano tra quelli selezionati.
+
+Matematicamente, il contributo di ciascun vicino è \(w_i=1\)
+
+Il problema è che la vicinanza contiene un'informazione che la semplice maggioranza non utilizza completamente.
+L'algoritmo usa la distanza per selezionare i vicini, ma non per distinguere la loro importanza una volta selezionati.
+
+Per risolvere il problema, possiamo modificare la regola assegnando a ogni vicino un peso: \[w_i=w(d(x^*,s_i))\]dove \(w(\cdot)\) è una funzione che trasforma una distanza in un peso.
+Vogliamo che, in generale: \[ d(x^*,s_a)<d(x^*,s_b)\]implichi: \[ w_a>w_b\]cioè, più un'osservazione è vicina al punto da classificare, maggiore è il suo contributo alla decisione.
+
+Una possibile funzione di peso è: \[w_i=\frac{1}{d(x^*,s_i)}\]È una funzione decrescente rispetto alla distanza.
+Se la distanza aumenta, il peso diminuisce.
+Se la distanza diminuisce, il peso aumenta.
+
+Ora la regola di classificazione cambia, infatti prima avevamo: \[ \hat y(x^*)= \arg\max_{c_j} \sum_{s_i\in U_k(x^*)}\mathbb{1}[y_i=c_j]\]Adesso moltiplichiamo ogni voto per il peso associato al vicino: \[\hat y(x^*)= \arg\max_{c_j} \sum_{s_i\in U_k(x^*)} w_i\mathbb{1}[y_i=c_j]\]Questa è la regola generale del Distance-Weighted k-NN.
+Per comprenderla, definiamo il punteggio di una classe: \[W_j(x^*)= \sum_{s_i\in U_k(x^*)} w_i\mathbb{1}[y_i=c_j]\]La funzione indicatrice fa sì che nella somma contribuiscano soltanto i vicini appartenenti alla classe \(c_j\)
+Pertanto \(W_j\) rappresenta la somma dei pesi dei vicini appartenenti a quella classe.
+
+Infine scegliamo \[\hat y(x^*)=\arg\max_{c_j}W_j(x^*)\]La classe selezionata non è più necessariamente quella che possiede il maggior numero di vicini, ma quella che possiede il peso complessivo maggiore.
+
+Sorge ora un altro problema : distanza nulla.
+Se un vicino coincide esattamente con il punto da classificare allora \[ d(x^*,s_i)=0\]e quindi \[\frac1{d(x^*,s_i)}\]non è definito.
+
+Una soluzione è utilizzare: \[w_i=\frac1{d(x^*,s_i)+\varepsilon}\]con \[\varepsilon>0 \]molto piccolo.
+
+Un'altra possibilità è gestire separatamente i vicini a distanza zero, facendo votare soltanto quelli coincidenti.
+
+\begin{itemize}
+\tightlist
+\item
+  Nel k-NN non pesato conta quanti vicini appartengono a ogni classe.
+\item
+  Nel k-NN pesato: somma l'importanza dei vicini appartenenti a ogni classe.
+\end{itemize}
+
+In entrambi i casi utilizziamo la stessa idea di vicinanza. Cambia soltanto il modo in cui i vicini contribuiscono alla decisione.
+
+Affinché il k-NN funzioni correttamente, gli attributi devono avere scale numeriche confrontabili e quindi, quando necessario, essere normalizzati durante il preprocessing.
+
+Una possibile trasformazione è: \[z_j=\frac{x_j-\min(x_j)}{\max(x_j)-\min(x_j)}\]Il minimo e il massimo sono calcolati sulla feature \(j\) del training set.
+Dopo la trasformazione, i valori del training set sono compresi tra zero e uno, se la feature non è costante.
+La distanza euclidea sui dati normalizzati diventa: \[d(z^*,z_i)= \sqrt{ \sum_{j=1}^{n} \left( \frac{x_j^*-s_{ij}}{\max(x_j)-\min(x_j)} \right)^2 }\]Questa formula ci fa capire cosa cambia: ogni differenza viene divisa per l'intervallo di variazione della rispettiva feature.
+
+Un'alternativa è utilizzare: \[z_j=\frac{x_j-\mu_j}{\sigma_j}\]dove \(\mu_j\) e \(\sigma_j\) sono media e deviazione standard della feature \(j\)
+
+La distanza diventa: \[d(z^*,z_i)= \sqrt{ \sum_{j=1}^{n} \frac{(x_j^*-s_{ij})^2}{\sigma_j^2} }\]Questo è un risultato molto interessante: standardizzare significa misurare le differenze tra osservazioni rispetto alla variabilità tipica di ciascuna feature.
+
+Una differenza grande rispetto alla deviazione standard contribuisce molto alla distanza. Una differenza piccola rispetto alla deviazione standard contribuisce poco.
+
+Entrambe le trasformazioni possono essere influenzate dagli outlier.
+
+Inoltre, non bisogna standardizzare automaticamente ogni variabile. Le feature categoriche, per esempio, richiedono una rappresentazione e una misura di distanza appropriate.
+
+Una regola essenziale: i parametri della trasformazione si stimano sul training set e si riutilizzano su validation, test e nuove osservazioni. Non si devono stimare utilizzando il test set.
+
+Tuttavia, anche dopo aver normalizzato le feature, la distanza euclidea può non descrivere correttamente la struttura dei dati. Il motivo è che le feature possono essere correlate.
+
+Supponiamo di avere un vettore \(x=(x_1,x_2)\). Se \(x_1\) e \(x_2\) sono correlate positivamente, quando la prima cresce, anche la seconda tende a crescere.
+
+Le osservazioni possono quindi disporsi lungo una direzione diagonale, anziché distribuirsi in maniera uniforme.
+
+La distanza euclidea \[d_E(x,\mu)= \sqrt{(x_1-\mu_1)^2+(x_2-\mu_2)^2}\]non considera la direzione lungo la quale i dati sono naturalmente più dispersi.
+
+Due punti alla stessa distanza euclidea dal centro possono avere un grado di anomalia molto diverso rispetto alla distribuzione.
+
+Per risolvere questo problema, si introduce la distanza di Mahalanobis: \[D_M(x,\mu)= \sqrt{(x-\mu)^T\Sigma^{-1}(x-\mu)}\]Qui:
+
+\begin{itemize}
+\tightlist
+\item
+  \(x\) è il vettore dell'osservazione.
+\item
+  \(\mu\) è il vettore delle medie.
+\item
+  \(\Sigma\) è la matrice di covarianza.
+\item
+  \(\Sigma^{-1}\) è la sua inversa.
+\item
+  \(T\) indica la trasposizione.
+\end{itemize}
+
+\subsection{Derivazione della formula}
+
+Sia \(X \in \mathbb{R}^n\) un vettore aleatorio con media \(\mu = \mathbb{E}[X]\) e matrice di covarianza \(\Sigma = \operatorname{Cov}(X)\), simmetrica e definita positiva.
+
+Per il teorema spettrale, la matrice \(\Sigma\) ammette la decomposizione: \[\Sigma = Q\Lambda Q^T\]dove \(Q\) è una matrice ortogonale, tale che \(Q^TQ=I\), e \(\Lambda=\operatorname{diag}(\lambda_1,\ldots,\lambda_n)\), con \(\lambda_i>0\).
+Definiamo la trasformazione: \[Z=\Lambda^{-1/2}Q^T(X-\mu)\]Il vettore trasformato ha media nulla: \[\mathbb{E}[Z]=\Lambda^{-1/2}Q^T(\mathbb{E}[X]-\mu)=0\]Inoltre, la sua matrice di covarianza è: \[\begin{aligned}\operatorname{Cov}(Z)&=\Lambda^{-1/2}Q^T\Sigma Q\Lambda^{-1/2}\\&=\Lambda^{-1/2}Q^TQ\Lambda Q^TQ\Lambda^{-1/2}\\&=\Lambda^{-1/2}\Lambda\Lambda^{-1/2}\\&=I\end{aligned}\]
+La trasformazione rende quindi le componenti non correlate e con varianza unitaria.
+Per un'osservazione \(x\), poniamo: \[z=\Lambda^{-1/2}Q^T(x-\mu)\]Calcoliamo la distanza euclidea del vettore trasformato dall'origine: \[d_E(z,0)=\sqrt{z^Tz}\]Sostituendo l'espressione di \(z\), otteniamo: \[\begin{aligned}d_E^2(z,0)&=\left(\Lambda^{-1/2}Q^T(x-\mu)\right)^T\left(\Lambda^{-1/2}Q^T(x-\mu)\right)\\ &=(x-\mu)^TQ\Lambda^{-1/2}\Lambda^{-1/2}Q^T(x-\mu)\\ &=(x-\mu)^TQ\Lambda^{-1}Q^T(x-\mu)\end{aligned}\]Poiché: \[\Sigma^{-1}=(Q\Lambda Q^T)^{-1}=Q\Lambda^{-1}Q^T\]segue che: \[d_E^2(z,0)=(x-\mu)^T\Sigma^{-1}(x-\mu)\]
+Pertanto, la distanza euclidea nello spazio trasformato corrisponde alla distanza di Mahalanobis nello spazio originale: \[D_M(x,\mu)=\sqrt{(x-\mu)^T\Sigma^{-1}(x-\mu)}\]
+Con due feature: \[\Sigma= \begin{pmatrix} \sigma_1^2 & Cov(X_1,X_2)\\ Cov(X_1,X_2) & \sigma_2^2 \end{pmatrix}\]Gli elementi diagonali rappresentano le varianze delle feature.
+
+Gli elementi fuori diagonale rappresentano le covarianze, cioè quanto due variabili tendono a variare insieme.
+
+Se la covarianza è positiva, le variabili tendono ad aumentare insieme.
+Se è negativa, tendono a variare in direzioni opposte.
+Se è zero, non presentano correlazione lineare, ma potrebbero comunque essere dipendenti in modo non lineare.
+
+Consideriamo inizialmente un caso senza correlazioni:
+
+\[\Sigma= \begin{pmatrix} \sigma_1^2 & 0\\ 0 & \sigma_2^2 \end{pmatrix}\]
+L'inversa è: \[\Sigma^{-1}= \begin{pmatrix} 1/\sigma_1^2 & 0\\ 0 & 1/\sigma_2^2 \end{pmatrix} \]Sostituendo nella distanza di Mahalanobis: \[D_M(x,\mu)= \sqrt{ \frac{(x_1-\mu_1)^2}{\sigma_1^2} + \frac{(x_2-\mu_2)^2}{\sigma_2^2} }\]Ma questa è equivalente alla distanza euclidea dopo una standardizzazione delle feature.
+
+Quindi, nel caso senza correlazioni, Mahalanobis tiene conto della variabilità delle singole caratteristiche.
+
+Quando invece le feature sono correlate, compaiono anche i termini fuori diagonale della matrice, che permettono di considerare la struttura congiunta dei dati.
+
+\subsubsection{Interpretazione geometrica}
+
+La distanza euclidea considera insiemi di punti equidistanti che formano sfere, o cerchi in due dimensioni.
+
+La distanza di Mahalanobis, invece, produce generalmente ellissoidi.
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{diagramma_knn.pdf}\end{center} \par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Elissoide.pdf}\end{center}
+
+L'ellissoide è allungato nella direzione in cui la distribuzione presenta maggiore variabilità.
+
+Questo significa che uno spostamento lungo una direzione molto variabile viene penalizzato meno rispetto a uno spostamento della stessa lunghezza lungo una direzione poco variabile.
+
+La distanza di Mahalanobis può essere utile in questi casi: feature correlate, varianze differenti, rilevamento di outlier e problemi in spazi ad alta dimensionalità.
+Tuttavia richiede una stima affidabile della matrice di covarianza.
+Se le feature sono troppe rispetto alle osservazioni, la matrice può essere difficile da stimare o non invertibile.
+
+Per utilizzare Mahalanobis nel k-NN tra due osservazioni, anziché tra un punto e il centro della distribuzione, possiamo scrivere: \[d_M(x^*,s_i)= \sqrt{(x^*-s_i)^T\Sigma^{-1}(x^*-s_i)}\]La matrice \(\Sigma\) viene stimata dal training set.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+Torniamo alla definizione: \[U_k(x^*)=\{s_{(1)},\ldots,s_{(k)}\}\]Il parametro \(k\) determina quanti vicini vengono considerati nella classificazione.
+La scelta di \(k\) modifica la complessità del confine decisionale.
+
+Quando \(k\) è piccolo, il classificatore assegna a \(x^*\) la classe del vicino più prossimo.
+Questo produce un modello molto sensibile alle variazioni locali.
+Un punto etichettato erroneamente può modificare la classificazione nella regione circostante.
+
+Il modello tende quindi ad avere:
+
+\begin{itemize}
+\tightlist
+\item
+  Bias basso.
+\item
+  Varianza alta.
+\item
+  Maggiore rischio di overfitting.
+\end{itemize}
+
+Ciò significa che il classificatore si adatta eccessivamente ai dettagli del training set, compreso il rumore, e può generalizzare male su nuovi dati.
+
+Aumentando \(k\), la classificazione considera un numero maggiore di osservazioni.
+Questo riduce la sensibilità ai singoli punti, ma può includere osservazioni appartenenti a regioni lontane o a classi differenti.
+
+Il modello tende ad avere:
+
+\begin{itemize}
+\tightlist
+\item
+  Bias più alto.
+\item
+  Varianza più bassa.
+\item
+  Maggiore rischio di underfitting.
+\end{itemize}
+
+Questo significa che il modello non riesce a rappresentare adeguatamente la struttura dei dati.
+
+Allora ci si pone il problema di come possiamo scegliere \(k\).
+Possiamo definire l'errore di validazione: \[E_{val}(k) \]e scegliere: \[k^*=\arg\min_{k\in K}E_{val}(k)\]dove \(K\) è l'insieme dei valori candidati.
+In caso di parità, la regola di maggioranza è: \[ \hat y(x^*)=\arg\max_{c_j}k_j(x^*)\]Ma se due classi hanno lo stesso numero di vicini, \(\arg\max\) non individua un'unica classe.
+
+Si può risolvere il pareggio utilizzando le distanze.
+Una possibilità consiste nel calcolare la distanza media dei vicini appartenenti a ciascuna classe in parità: \[ \bar d_j(x^*)= \frac1{k_j} \sum_{\substack{s_i\in U_k(x^*)\\y_i=c_j}} d(x^*,s_i)\]Poi scegliamo: \[\hat y(x^*)=\arg\min_{c_j\in T}\bar d_j(x^*) \]dove \(T\) contiene le classi in parità.
+
+k-NN è un metodo non parametrico, semplice e capace di produrre confini decisionali non lineari.
+Non richiede di stimare un insieme fisso di coefficienti come nella regressione lineare.
+La fase di training del k-NN di base consiste principalmente nel conservare le osservazioni.
+Questo viene chiamato lazy learning.
+
+Tuttavia, il costo viene spostato sulla fase di predizione.
+Per classificare \(x^*\), nella versione più semplice dobbiamo calcolare: \[ d(x^*,s_i) \qquad i=1,\ldots,N \]Se ogni osservazione contiene \(n\) feature, il costo del calcolo di tutte le distanze è: \[O(Nn)\]Dobbiamo inoltre individuare i \(k\) punti più vicini.
+La memoria necessaria per conservare le feature del training set è: \[O(Nn)\]
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{Curse of Dimensionality}
+
+Veniamo ora al problema già citato della curse of dimensionality.
+
+Il k-NN basa le proprie previsioni sull'idea che osservazioni vicine nello spazio delle feature tendano ad avere output simili.
+
+Questa ipotesi funziona bene quando abbiamo un numero sufficiente di osservazioni distribuite nello spazio. Tuttavia, all'aumentare del numero di feature, si presenta un problema noto come curse of dimensionality.
+
+Il problema consiste nel fatto che, aumentando la dimensionalità dello spazio, i dati diventano progressivamente più sparsi e trovare osservazioni realmente vicine diventa sempre più difficile.
+
+Supponiamo di avere un dataset composto da \(N\) osservazioni, ciascuna rappresentata da \(n\) feature: \[s_i\in\mathbb R^n\]Per semplicità, assumiamo che le osservazioni siano distribuite uniformemente all'interno dell'ipercubo unitario \[[0,1]^n\]Il volume dell'ipercubo è: \[V_{\text{tot}}=1^n=1\]
+Consideriamo adesso una regione cubica, interamente contenuta nell'ipercubo, con lato \(\ell\).
+Il volume di questa regione è: \[V=\ell^n\]Poiché le osservazioni sono distribuite uniformemente, la probabilità che una singola osservazione appartenga alla regione è uguale alla frazione di volume occupata: \[P(s_i\in V)=\ell^n\]Di conseguenza, il numero atteso di osservazioni contenute nella regione è: \[\mathbb E[M]=N\ell^n\]Vogliamo che questa regione contenga mediamente \(k\) osservazioni. Imponiamo quindi: \[N\ell^n=k\]Ricaviamo: \[\ell^n=\frac{k}{N}\]E infine: \[\ell=\left(\frac{k}{N}\right)^{1/n}\]
+Questa formula ci permette di comprendere come cambia la dimensione di una regione necessaria per contenere mediamente \(k\) osservazioni all'aumentare del numero di feature.
+
+Osserviamo che, mantenendo costanti \(N\) e \(k\), all'aumentare di \(n\) il valore di \(\ell\) aumenta, avvicinandosi a 1.
+Questo significa che dobbiamo considerare regioni sempre più estese per trovare lo stesso numero di osservazioni.
+
+Ricordiamo che il k-NN cerca le osservazioni più vicine a una nuova osservazione \(x^*\): \[U_k(x^*)={s_{(1)},\ldots,s_{(k)}}\]Il problema è che, in alta dimensionalità, anche le osservazioni più vicine possono trovarsi relativamente lontano da \(x^*\).
+
+Di conseguenza, il vicinato può includere punti appartenenti a regioni con caratteristiche differenti da quelle della nuova osservazione.
+
+Questo può compromettere l'ipotesi fondamentale del k-NN, secondo cui le osservazioni vicine forniscono informazioni affidabili sull'output da prevedere.
+
+A questo punto bisogna capire quanti dati sono necessari per contrastare il problema.
+Possiamo riscrivere la formula precedente: \[\ell^n=\frac{k}{N}\]Ricavando \(N\): \[N=\frac{k}{\ell^n}\]Supponiamo di voler mantenere una regione con lato: \[\ell=0.1\]che contenga mediamente \(k=10\) osservazioni.
+
+Allora: \[N=\frac{10}{0.1^n}=10^{n+1}\]Questo significa che il numero di osservazioni richiesto cresce esponenzialmente con il numero di dimensioni.
+
+Ad esempio, con \(n=10\): \[N=10^{11}\]Servirebbero quindi 100 miliardi di osservazioni per ottenere mediamente 10 punti in una regione che occupa il 10\% di ciascuna dimensione, sotto le ipotesi considerate.
+
+Questo risultato spiega perché, in problemi ad alta dimensionalità, aumentare semplicemente il numero di osservazioni può non essere una soluzione praticabile.
+
+Un altro problema è che negli spazi ad alta dimensionalità può verificarsi anche un fenomeno chiamato concentrazione delle distanze.
+
+Consideriamo la distanza euclidea al quadrato tra due osservazioni: \[d^2(x,s_i)=\sum_{j=1}^{n}(x_j-s_{ij})^2\]Ogni feature contribuisce alla distanza complessiva.
+
+Se molte feature sono irrilevanti rispetto alla variabile da prevedere, queste continuano comunque a contribuire al calcolo della distanza.
+
+Inoltre, per alcune distribuzioni ad alta dimensionalità, le distanze tra punti casuali tendono a concentrarsi relativamente attorno a un valore tipico.
+
+Questo può rendere più difficile distinguere i punti effettivamente simili da quelli meno simili.
+
+Consideriamo, per esempio, un problema in cui la classe dipende principalmente da due feature, ma il dataset ne contiene altre 100 indipendenti e non informative.
+
+La distanza euclidea considera comunque tutte le 102 feature.
+
+Le differenze sulle feature irrilevanti possono quindi influenzare la scelta dei vicini, nascondendo la somiglianza nelle due caratteristiche realmente importanti.
+
+Da questo deriva una considerazione fondamentale:
+
+\begin{quote}
+\emph{la vicinanza geometrica non implica necessariamente una somiglianza rilevante per la previsione}.
+\end{quote}
+
+\subsection{Come affrontare la maledizione della dimensionalità?}
+
+Non esiste una soluzione universale, ma possiamo intervenire in diversi modi.
+
+\begin{enumerate}
+\item
+  Selezione delle feature: consiste nell'identificare e conservare le caratteristiche che contengono informazioni utili per prevedere la variabile target.
+  Eliminando feature irrilevanti possiamo ridurre il rumore introdotto nel calcolo delle distanze.
+\item
+  Riduzione della dimensionalità: tecniche come la PCA permettono di rappresentare i dati attraverso un numero inferiore di componenti, cercando di conservare una parte importante della loro struttura.
+  Bisogna però ricordare che conservare la variabilità dei dati non significa necessariamente conservare tutte le informazioni utili alla classificazione.
+\item
+  Scelta di una metrica appropriata: la distanza euclidea non è sempre la misura più significativa.
+  In alcuni problemi può essere utile attribuire pesi differenti alle feature oppure utilizzare metriche che tengano conto della struttura dei dati, come la distanza di Mahalanobis.
+\item
+  Analisi della dimensionalità intrinseca: un dataset può contenere molte feature senza possedere altrettante dimensioni effettivamente indipendenti.
+  Ad esempio, se una feature è una combinazione lineare di altre, non introduce una nuova direzione indipendente nello spazio dei dati.
+  In questi casi la struttura effettiva delle osservazioni può essere molto più semplice di quanto suggerisca il numero totale delle feature.
+\end{enumerate}
+
+La maledizione della dimensionalità mostra che le prestazioni del k-NN non dipendono soltanto dal numero di osservazioni disponibili o dalla scelta del parametro \(k\).
+Dipendono anche dalla dimensionalità dello spazio, dalla distribuzione delle osservazioni e dalla capacità della metrica utilizzata di rappresentare una somiglianza significativa.
+Per questo motivo, prima di applicare il k-NN, è importante valutare non soltanto la scala delle feature, ma anche la loro rilevanza rispetto al problema da risolvere.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{Relazione tra Bayes e k-NN}
+
+Partiamo dalla regola decisionale bayesiana:
+
+\[\hat y(x)=\arg\max_{c_j}p(x\mid c_j)P(c_j) \]
+
+Per applicarla dobbiamo conoscere le probabilità a priori e le densità condizionate.
+
+Le stimiamo dai dati.
+
+Supponiamo che \(N_j\) sia il numero di osservazioni della classe \(c_j\)
+La stima della probabilità a priori è: \[\hat P(c_j)=\frac{N_j}{N}\]Consideriamo poi una regione di volume \(V\) contenente \(k\) osservazioni, delle quali \(k_j\) appartengono alla classe \(c_j\)
+
+La stima della densità condizionata è: \[ \hat p(x\mid c_j)=\frac{k_j}{N_jV}\]Sostituiamo nella regola di Bayes: \[\hat p(x\mid c_j)\hat P(c_j) = \frac{k_j}{N_jV}\cdot\frac{N_j}{N}\]
+Semplificando \(N_j\) si ottiene: \[\hat p(x\mid c_j)\hat P(c_j) =\frac{k_j}{NV}\]
+Poiché \(N\) e \(V\) sono comuni a tutte le classi, massimizzare questa quantità equivale a massimizzare \(k_j\). Quindi: \[\hat y(x)=\arg\max_{c_j}k_j\]Abbiamo ricavato la regola del voto di maggioranza del k-NN dalla regola decisionale bayesiana, utilizzando stime locali delle densità.
+
+Questo non significa che un k-NN con dati finiti sia sempre il classificatore bayesiano ottimale. Significa che la sua regola di maggioranza ammette questa interpretazione probabilistica.
+
+C'è ancora un problema: la stima della densità può essere irregolare. Consideriamo \[ \hat p(x)=\frac{k}{NV_k(x)}\]Nel k-NN fissiamo \(k\), mentre il volume \(V_k(x)\) cambia a seconda del punto in cui stimiamo la densità.
+
+In una regione densa bastano piccoli volumi per contenere \(k\) osservazioni:
+
+\[V_k(x)\downarrow \quad\Rightarrow\quad \hat p(x)\uparrow\]
+
+In una regione poco densa servono volumi più grandi:
+
+\[ V_k(x)\uparrow \quad\Rightarrow\quad \hat p(x)\downarrow\]
+
+Partiamo dal k-NN, nel quale i vicini contribuiscono inizialmente tutti allo stesso modo. Possiamo modificare questa scelta attribuendo pesi maggiori ai vicini più prossimi.
+
+Per individuare correttamente i vicini, dobbiamo però utilizzare una distanza significativa. Questo richiede attenzione alle scale delle feature e, in alcuni casi, alle loro correlazioni.
+
+Dobbiamo poi scegliere \(k\), perché determina il compromesso tra sensibilità locale e stabilità della classificazione.
+
+Infine, possiamo interpretare la regola di maggioranza attraverso la stima non parametrica delle densità e la classificazione bayesiana.

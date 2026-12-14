@@ -1,0 +1,150 @@
+% !TeX root = ../main.tex
+\begin{definition}[{Modello}]
+
+Un \textbf{modello} è una funzione matematica \(f(x)\) che impara dai dati a riconoscere schemi e a fare previsioni su nuovi esempi.
+
+\end{definition}
+
+\begin{definition}[{Dataset}]
+
+Il \textbf{dataset} è una raccolta organizzata di dati usata per addestrare, valutare e testare un modello.
+Di solito si divide in:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Training set}: dati da cui il modello impara.
+\item
+  \textbf{Validation set}: dati usati per scegliere e regolare il modello.
+\item
+  \textbf{Test set}: dati usati per verificare quanto funziona su esempi mai visti.
+\end{itemize}
+
+\end{definition}
+
+\begin{definition}[{Feature}]
+
+Le \textbf{feature} sono le informazioni che un modello usa per fare una previsione. Ogni feature descrive un aspetto di un esempio nel dataset.
+
+\end{definition}
+
+\begin{definition}[{Apprendimento Supervisionato}]
+
+Nell'\textbf{Apprendimento supervisionato} il modello impara da un dataset che contiene sia le informazioni di ingresso (feature) sia la risposta corretta (target). Lo scopo è prevedere la risposta per nuovi esempi.
+
+\end{definition}
+
+\begin{definition}[{Apprendimento non Supervisionato}]
+
+Nell'\textbf{apprendimento non supervisionato} il modello analizza dati senza una risposta corretta già indicata, cercando strutture, somiglianze o gruppi.
+
+\end{definition}
+
+\begin{definition}[{Underfitting}]
+
+Si parla di \textbf{underfitting} quando il modello non riesce a cogliere le relazioni importanti nei dati, per esempio perché è troppo semplice. Funziona male sia sui dati di addestramento sia su quelli nuovi.
+Si risolve aumentando i parametri o le feature su cui si lavora oppure diminuendo la
+regolarizzazione
+
+\end{definition}
+
+\begin{definition}[{Overfitting}]
+
+Si parla di \textbf{overfitting} quando il modello impara molto bene le relazioni tra dati di input e output sul training set, anche dettagli casuali e rumore presenti. Funziona molto bene su questi dati, ma peggio su quelli nuovi.
+Si può risolvere cambiando algoritmo, diminuire i parametri, aumentare la regolarizzazione, eliminare alcune feature o fare riduzione dimensionale oppure integrando più dati.
+
+\end{definition}
+
+\begin{definition}[{Classificatore}]
+
+Un \textbf{classificatore} è un modello predittivo che assegna un'etichetta o una categoria specifica a un dato in ingresso, analizzando le feature del dato stesso modello.
+
+\end{definition}
+
+\begin{definition}[{Problema di Classificazione}]
+
+Un \textbf{problema di classificazione} è un problema di apprendimento supervisionato in cui, a partire da un insieme di esempi costituiti da variabili di input e dalle corrispondenti etichette di classe, si vuole apprendere una funzione capace di assegnare nuovi input a una delle classi predefinite.
+
+\end{definition}
+
+\begin{definition}[{Problema di Regressione}]
+
+Un \textbf{problema di regressione} è un problema di apprendimento supervisionato in cui, a partire da un insieme di esempi costituiti da variabili di input e corrispondenti valori di output, si vuole apprendere una funzione capace di predire un valore numerico per nuovi input.
+
+\end{definition}
+
+\begin{definition}[{Clustering}]
+
+Il \textbf{clustering} è un problema di apprendimento non supervisionato che consiste nel suddividere un insieme di osservazioni in gruppi, detti cluster, sulla base delle loro caratteristiche, in modo che le osservazioni appartenenti allo stesso gruppo risultino simili tra loro secondo un determinato criterio di somiglianza.
+
+A differenza della classificazione, nel clustering non sono disponibili etichette di classe che indichino a priori a quale gruppo appartenga ciascuna osservazione.
+
+\end{definition}
+
+\begin{definition}[{Dimensionality Reduction}]
+
+La \textbf{dimensionality reduction} è il processo mediante il quale si rappresentano dati descritti da un elevato numero di feature attraverso un numero inferiore di variabili, cercando di preservare le informazioni o le proprietà dei dati rilevanti per l'obiettivo dell'analisi.
+
+La dimensionality reduction viene utilizzata per semplificare la rappresentazione dei dati, ridurre la complessità computazionale, eliminare informazioni ridondanti e, in alcuni casi, migliorare la capacità di generalizzazione dei modelli.
+
+\end{definition}
+
+\begin{definition}[{Funzione di Errore}]
+
+Una \textbf{funzione di errore} o di perdita (loss function) è una funzione
+\[ \ell(y_i,f_\theta(x_i))\]
+dove
+
+\(x_i\) è l'input della \(i\)-esima osservazione
+\(y_i\) è il valore reale associato all'input
+\(f_\theta(x_i)\) è la predizione del modello, parametrizzato dal vettore \(\theta\)
+
+\end{definition}
+
+che misura l'errore commesso dal modello su una singola osservazione
+
+\begin{quote}
+La funzione di errore empirico sull'intero dataset può essere definita come:
+\[E(\theta)=\frac{1}{n}\sum_{i=1}^{n} \ell(y_i,f_\theta(x_i))\]
+Questa funzione associa a ogni configurazione dei parametri \(\theta\) un valore numerico che rappresenta l'errore medio del modello sul dataset.
+\end{quote}
+
+\begin{definition}[{Iperparametri}]
+
+Gli \textbf{iperparametri} sono valori che determinano la struttura di un modello, il suo comportamento o le modalità con cui viene eseguito l'algoritmo di apprendimento.
+
+A differenza dei parametri del modello, che vengono appresi automaticamente dai dati durante l'addestramento, gli iperparametri vengono generalmente stabiliti prima dell'addestramento attraverso scelte progettuali o procedure di ottimizzazione.
+
+\end{definition}
+
+\begin{definition}[{Modello Parametrico}]
+
+Un \textbf{modello parametrico}, è un modello che condensa le informazioni apprese nella fase di addestramento, in un insieme di parametri di dimensione fissa, ma indipendente dal numero di dati dell'insieme di training
+
+\end{definition}
+
+\begin{definition}[{Distribuzione di Bernoulli}]
+
+La distribuzione di Bernoulli è una distribuzione di probabilità discreta che descrive una variabile aleatoria che può assumere soltanto due valori, convenzionalmente indicati con \(0\) e \(1\), associati rispettivamente all'insuccesso e al successo di un esperimento aleatorio.
+
+\end{definition}
+
+Sia \(X\) una variabile aleatoria con valori nell'insieme \(\{0,1\}\).
+
+\begin{quote}
+Si dice che \(X\) segue una distribuzione di Bernoulli di parametro \(p\), con \(p\in[0,1]\), se: \[\begin{cases} P(X=1)=p\\ P(X=0)=1-p \end{cases}\]
+
+Si scrive: \[X\sim\operatorname{Bernoulli}(p)\]
+dove \(p\) rappresenta la probabilità di successo.
+La sua funzione di densità di probabilità (PDF) è: \[P(X=x)=p^x(1-p)^{1-x},\quad x\in\{0,1\}\]
+\end{quote}
+
+\begin{definition}[{Distribuzione multivariata}]
+
+\end{definition}
+
+\begin{definition}[{Rasoio di Occam}]
+
+Il \textbf{Rasoio di Occam} è un principio metodologico secondo cui, a parità di capacità esplicativa, si dovrebbe preferire l'ipotesi più semplice, ossia quella che richiede il minor numero di assunzioni non necessarie.
+
+\end{definition}

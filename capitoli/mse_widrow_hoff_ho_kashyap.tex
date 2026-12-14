@@ -1,0 +1,128 @@
+% !TeX root = ../main.tex
+Trasformando il problema, invece di risolvere un sistema di disuguaglianze lineari, ora dobbiamo risolvere un sistema di equazioni lineari. Nel caso Pel perceptron, si cerca una soluzione che soddisfi \(w^Tx_i>0\) \textgreater{} 0 per tutti i campioni \(x_i\), il che implica risolvere un sistema di disuguaglianze. Con il criterio MSE, invece, si cerca una soluzione che soddisfi \(w^Tx_i=b_i\) per tutti i campioni \(x_i\), ossia un sistema di equazioni lineari dove il \(b_i\) può essere diﬀerente per ogni campione.
+
+La procedura MSE inizia scegliendo costanti positive \(b_1, b_2,\dots,b_n\) e cercando un vettore dei pesi \(w\) tale che \(w^Tx_i=b_i\) per ogni campione \(x_i\). Se troviamo un vettore che soddisfa questa condizione per tutti i campioni, allora \(w\) rappresenta una soluzione valida, poiché i valori \(b_i\) sono tutti positivi.
+
+Consideriamo tutti i campioni del dataset, mantenendo la convenzione di sostituire gli esempi della classe \(\omega_2\) con i loro vettori negativi, anche se non è strettamente necessario per la soluzione MSE. In questa configurazione, per i campioni della classe \(\omega_1\) l'ultimo elemento del vettore \(x_i\) è \(x_{i,n+1}=1\), mentre per quelli della classe \(\omega_2\) è \(x_{i,n+1}=-1\) .
+Supponiamo di avere il seguente dataset. Per il primo campione:\[x_{1,1}w_1+...+x_{1,n}w_n+x_{1,n+1}w_{n+1}=b_1,\quad b_1\geqslant0\]Per il secondo campione: \[x_{2,1}w_1+...+x_{2,n}w_n+x_{2,n+1}w_{n+1}=b_2,\quad b_2\geqslant0\]E così via fino al campione \(N\): \[x_{N,1}w_1+\ldots+x_{N,n}w_n+x_{N,n+1}w_{n+1}=b_N,\quad b_N\geqslant0\]Il fatto per cui i le incognite arrivano a \(n+1\) è per l'applicazione della data augmentation.
+
+Otteniamo così \(N\) equazioni, pari al numero totale di campioni di training, dove \(N= N1 + N2\) rappresenta la somma dei campioni delle due classi e \(N+1\) la quantità di feature.
+In notazione matriciale, il sistema può essere scritto come \[Xw=b\]Dove \(X\) è la matrice delle feature \(N × (N + 1)\) e \(w\) è il vettore dei pesi \((N+1)*1\) da trovare e \(b\) il vettore \(N*1\) dei valori target. Risolvere questo sistema ci permette di ottenere il vettore \(w\) che soddisfa le condizioni imposte dal criterio MSE. \[X=\begin{bmatrix}x_{1,1}&...&x_{1,n}&\pm1\\\vdots&\ddots&\vdots&\vdots\\x_{N,1}&...&x_{N,n}&\pm1\end{bmatrix}\quad w=\begin{bmatrix}w_1\\\vdots\\w_n\\w_{n+1}\end{bmatrix}\quad b=\begin{bmatrix}b_1\\\vdots\\b_n\end{bmatrix}\]
+In genere, il numero di campioni \(N\) è molto maggiore del numero di parametri \(n+1\), quindi ci sono più equazioni che incognite nel sistema.
+Pertanto, il sistema \(Xw=b\) potrebbe essere risolto idealmente con \(w=X^{-1}b\) ,ma \(X\)
+in molti casi non è invertibile o il sistema è sovra-determinato, rendendo necessaria una soluzione approssimativa.
+Per calcolare l'errore, introduciamo il vettore degli errori: \[e = Xw− b\]Dove \(b\) rappresenta le etichette reali delle classi e \(X\cdot w\) le previsioni. Graficamente:
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261109110301.png}\end{center}
+
+L'obiettivo del criterio MSE è trovare \(w\) che minimizzi la lunghezza del vettore \(e\), quindi minimizzare la funzione di errore quadratico medio definita come: \[J_M(w)=\left(Xw-b\right)^t\left(Xw-b\right)=\left\|Xw-b\right\|^2\]
+Diversamente dal criterio del Perceptron, la funzione obiettivo MSE può essere ottimizzata analiticamente ponendo il gradiente della funzione \(J_M(w)\) uguale a \(0\).
+Procediamo calcolando il gradiente di \(J_M(w)\) rispetto a \(w\).
+
+Data la funzione: \[J_M(w)=\left(Xw-b\right)^t\left(Xw-b\right)\]
+Possiamo riscriverla in notazione matriciale, ovvero: \[J_M(w)=\left\|Xw-b\right\|^2\]
+Per derivare rispetto a \(w\), definiamo \(Y = Xw− b\) , quindi si ha che: \[J_M(w)=Y^TY\]
+La derivata di \(J_M(w)\) rispetto a \(w\) si ottiene applicando le regole della derivazione matriciale al prodotto. La soluzione che minimizza il valore di \(J_M(w)\), è quella che corrisponde al valore \(w\) che riduce al minimo la distanza tra le previsioni \(X_w\) e le etichette reali \(b\).
+Sia ha quindi che, applicando la chain rule: \[\begin{aligned}\frac{dJ_M(w)}{dw}&=\frac{d}{dw}\left(Y^TY\right)=2Y^T\frac{dY}{dw}\Longrightarrow\frac{dY}{dw}=\frac{d}{dw}\left(Xw-b\right)=X\end{aligned}\]
+Pertanto: \[\frac{dJ_M(w)}{dw}=2Y^TX=2\left(Xw-b\right)^TX\]
+Ponendo il gradiente uguale a \(0\) otteniamo: \[2\left(Xw-b\right)^TX=0\]
+Dividiamo per \(2\): \[\left(Xw-b\right)^TX=0\]
+Espandiamo la trasposta: \[\left(Xw\right)^TX-b^TX=0\]
+Dato che \((AB)^T=B^TA^T\) otteniamo: \[w^TX^TX-b^TX=0\]Pertanto: \[X^TXW=X^Tb\]
+Moltiplicando per \[\begin{bmatrix}X^TX\end{bmatrix}^{-1}\]otteniamo\[w=\begin{bmatrix}X^TX\end{bmatrix}^{-1}b=X^\#b\]
+Dove \(X^\#\) è la matrice pseudo-inversa di \(X\). Così facendo otteniamo una soluzione pseudo-inversa. Si ha quindi che \(w=X^\#b\) è la soluzione ottimale per il metodo MSE.
+
+La soluzione \(w=X^\#b\) per il criterio MSE dipende direttamente dal vettore dei margini \(b\) . La scelta di influenza significativamente le proprietà della soluzione, infatti, se \(b\) è fissato arbitrariamente, non vi è alcuna garanzia che la soluzione MSE produca un vettore separatore nei casi in cui le classi siano linearmente separabili.
+
+Per scegliere \(b\) nella procedura MSE, una buona opzione è assegnare i valori unitari: \[b_1 = \dots = b_n = 1\]In questo caso, la soluzione MSE coincide con quella ottenuta tramite il discriminante lineare di Fischer, garantendo una separazione ottimale per classi linearmente separabili. Tuttavia, il metodo MSE presta eccessiva attenzione ai campioni outlier.
+
+Un'altra problematica è legata alla pseudo-inversa di \(X\), che anche se fornisce una soluzione ottimale, il calcolo di \(X^\#\) presenta qualche problema computazionale. La necessità di invertire una matrice di dimensioni \((n+1)\times(n+1)\) può essere onerosa, specialmente per matrici di grandi dimensioni. Inoltre, se \(X^TX\) è singolare, l'inversione non è definita, creando ulteriori complicazioni.
+Nonostante questi limiti, la procedura MSE non è iterativa, ovvero il vettore \(w\) calcolato direttamente attraverso operazioni matematiche in un solo passo.
+
+La regola del Perceptron garantisce di trovare una soluzione quando le classi sono linearmente separabili. Tuttavia, se le classi non lo sono, la regola del Perceptron non converge, continuando a eﬀettuare correzioni senza mai raggiungere un risultato stabile.
+
+Il criterio MSE, invece, oﬀre una garanzia di convergenza indipendentemente dalla separabilità delle classi. Questo approccio, però, non assicura necessariamente la determinazione di un iperpiano separatore, anche quando le classi sono separabili linearmente. Ciò avviene perché il criterio MSE non si concentra direttamente sulla ricerca di un iperpiano separatore, ma cerca di minimizzare la somma dei quadrati delle distanze dei dati di training rispetto all'iperpiano stesso. Graficamente:
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261109112413.png}\end{center}
+
+\section{Metodo Widrow-Hoﬀ}
+
+Il metodo Least MSE (LMSE), noto anche come metodo di Widrow-Hoﬀ, utilizza una procedura di discesa del gradiente per minimizzare la funzione obiettivo \(J_M(w)\).
+Questo approccio permette di evitare due problemi principali, ovvero la singolarità della matrice \(X^TX\), che si verifica quando i campioni sono correlati, e la necessità di gestire matrici di grandi dimensioni.
+Il gradiente di \(J_M(w)\) è dato da \[\nabla J_M(w)=2X^T\left(Xw-b\right)\]
+e l'algoritmo di discesa del gradiente segue la regola: \[w_{k+1}=w_k-\eta_kX^T\left(Xw_k-b\right)\]dove \(w_1\) è scelto arbitrariamente.
+
+In maniera euristica, con \(\eta_k=\frac{\eta_1}{k}\) è una costante positiva tipicamente di valore \(1\), si può dimostrare che questa regola genera una sequenza di vettori dei pesi che converge a una soluzione dell'equazione \(X^T\left(Xw-b\right)=0\).
+Questo garantisce la convergenza in maniera indipendente dal fatto che \(X^TX\) sia singolare.
+Quando si considera un campione alla volta, la regola diventa: \[w_{k+1}=w_k+\rho_k\left(b_k-w_k^Tx_k\right)x_k\]Dove \(b_k\ge 0\), rappresenta il valore del margine \(b\) associato al campione \(x_k\). Questo approccio, noto anche come regola delta, riduce i requisiti di memoria trattando i campioni in modo sequenziale. Inoltre, ``corregge'' \(w_k\) ogni volta che \(w_k^Tx_k\neq b_k\).
+
+Il valore \(b\) non è ``imparabile'' dal modello come lo è il vettore \(w\), pertanto il valore \(b\) viene impostato in maniera arbitraria per ogni iterazione.
+
+Tuttavia, in molti casi è impossibile soddisfare tutte le equazioni \(w_k^Tx_k=b_k\), il che implica che le correzioni non si fermano mai. Per questo motivo, \(\eta_k\) deve diminuire con \(k\) per garantire la convergenza del metodo. Questo lo rende uno dei metodi più utilizzati per i classificatori lineari, nonostante richieda di iterare almeno tre o quattro volte su tutti i campioni per raggiungere una soluzione.
+
+\section{Metodo Ho-Kashyap}
+
+Uno dei limiti principali del criterio MSE è la mancanza di garanzie nel trovare un iperpiano separatore, anche nei casi in cui le classi sono linearmente separabili. Il criterio MSE si limita a minimizzare: \[\left\|Xw-b\right\|^2\]Dove \(b\) è scelto arbitrariamente. Di conseguenza, la capacità del MSE di trovare un iperpiano separatore dipende fortemente dalla corretta selezione del margine \(b\), che in alcune fonti è indicato come output target.
+Se i campioni di training sono linearmente separabili, devono esistere dei vettori \(w^*\) e \(b^*\) tali che\\
+\[Xw^*=b^*>0\]ovvero ogni componente di \(b^*\) è positiva.
+Se \(b^*\) fosse noto, si potrebbe semplicemente utilizzare la soluzione MSE per calcolare un iperpiano separatore. L'idea alla base del metodo Ho-Kashyap è quindi quella di determinare contemporaneamente \(w*\) e \(b^*\), facendo in modo che il vettore \(b\) possa essere appreso.
+Per fare ciò, si minimizza la funzione criterio: \[J_{HK}\left(w,b\right)=\left\|Xw-b\right\|^2\]
+Con la restrizione che \(b>0\).
+Si ottiene \(J_{HK}(w^*,b^*)=0\) quando la soluzione ottimale è raggiunta. Come fatto per il metodo del gradiente e MSE, si calcolano le derivate parziali, ora rispetto a \(w\) e \(b\): \[\nabla_wJ_{HK}=-2W^T\begin{pmatrix}Xw b\end{pmatrix}=0\]\[\nabla_bJ_{HK}=-2\begin{pmatrix}Xw-b\end{pmatrix}=0\]
+Per minimizzare \(J_{HK}(w,b)\) si utilizza un metodo iterativo basato sulla discesa del gradiente.
+Il processo alterna i seguenti due passi fino alla convergenza:
+
+\begin{enumerate}
+\tightlist
+\item
+  Fissare \(b\) e minimizzare \(J_{HK}(w,b)\) rispetto a \(w\). Questo passo è lo stesso fatto in precedenza.
+\item
+  Fissare \(w\) e minimizzare \(J_{HK}(w,b)\) rispetto a \(b\).
+\end{enumerate}
+
+La regola di Ho-Kashyap iterativa risultante è la seguente: \[b_{k+1}=b_k-\frac{1}{2}\eta_k\left[\nabla_bJ_{HK}\left(w_k,b_k\right)-\left|\nabla_bJ_{HK}\left(w_k,b_k\right)\right|\right]\]Dove \[\nabla_bJ_{HK}=-2\left(Xw-b\right)=0\]Definiamo ora \[e_k=Xw_k-b_k=-\frac{1}{2}\left[\nabla_bJ_{HK}\left(w_k,b_k\right)\right]\]Allora si ha che \[\begin{gathered}\boldsymbol{b}_{k+1}=b_k-\frac{1}{2}\eta_k\left[-2e_k-\left|2e_k\right|\right]=b_k+\eta_k\left[e_k+\left|e_k\right|\right]\end{gathered}\]
+Operativamente, si parte quindi con valori arbitrari \(b_1\ge 0\) e \(w_1\), impostando \(k=1\).
+Successivamente si ripetono i seguenti passi fino al soddisfacimento di una delle
+condizioni di arresto:
+
+\begin{itemize}
+\tightlist
+\item
+  \(e_k=0\)
+\item
+  \(k>k_{max}\)
+\item
+  \(b_{k+1}=b_k\)
+\end{itemize}
+
+Per garantire la convergenza, si fissa un tasso di apprendimento \(0<eta_k<1\).
+
+\begin{tip}[{Algoritmo}]
+
+\begin{enumerate}
+\tightlist
+\item
+  Si calcola \(e_k=Xw_k-b_k\). Questo rappresenta l'errore al passo \(k\).
+\item
+  Si aggiorna \(b_{k+1}\) utilizzando \(w_k\) e \(b_k\) con la formula \(b_{k+1}=b_k+\begin{bmatrix}e_k+\left|e_k\right|\end{bmatrix}\)
+\item
+  Si calcola \(w_{k+1}\) basandosi su \(b_{k+1}\) con la relazione \(w_{k+1}=\left(w^Tw\right)^{-1}Y^Tb_{k+1}\)
+\item
+  Si incrementa \(k\) di \(1\).
+\end{enumerate}
+
+\end{tip}
+
+Nel caso lineare separabile, se \(e_k=0\), la soluzione è trovata e l'algoritmo si ferma.
+Se invece una delle componenti di \(e_k\) è positiva, l'algoritmo prosegue. Nel caso non separabile, l'algoritmo evolve verso una configurazione in cui \(e_k\) avrà solo componenti negative, dimostrando così la non separabilità del dataset. Tuttavia, non esiste un limite sul numero di iterazioni necessarie per ottenere questa prova, e questo fenomeno può accadere dopo numerose iterazioni, anche promettenti.
+
+Riassumendo quindi tutti i classificatori lineari illustrati, possiamo dire che:
+
+\begin{itemize}
+\tightlist
+\item
+  Procedura Perceptron: Questa tecnica trova un iperpiano separatore nei casi lineari separabili, ma non converge nei casi non separabili. È possibile forzare la convergenza usando un tasso di apprendimento decrescente, ma non vi è garanzia di un punto di arresto ragionevole.
+\item
+  Procedura MSE: Questa tecnica converge sia nei casi separabili che non separabili. Tuttavia, potrebbe non trovare un iperpiano separatore anche se le classi sono linearmente separabili. Utilizza la pseudo-inversa se \(X^TX\) non è singolare e non troppo grande, altrimenti, si aﬃda alla discesa del gradiente tramite la procedura di Widrow-Hoﬀ.
+\item
+  Procedura Ho-Kashyap: Questa tecnica converge sempre e trova un iperpiano separatore nei casi lineari separabili. Tuttavia, risulta più costosa in termini di calcolo.
+\end{itemize}

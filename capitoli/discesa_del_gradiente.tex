@@ -1,0 +1,107 @@
+% !TeX root = ../main.tex
+La Discesa del Gradiente è una delle tecniche più semplici per calcolare una funzione discriminante. Si tratta di un metodo iterativo che permette di modificare progressivamente i pesi del modello per avvicinarsi alla soluzione ottimale.
+Il principio alla base di questo metodo è che il vettore del gradiente, calcolato nello spazio dei pesi \(W\) , il precedente \(a\) , indica la direzione in cui la funzione da ottimizzare cresce o diminuisce più rapidamente. In altre parole, il gradiente ci fornisce la direzione di massima deviazione della funzione.
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261108221726.png}\end{center}
+
+Nel processo della Discesa del Gradiente, il valore dei pesi viene aggiornato ad ogni passo.
+Il nuovo vettore dei pesi, al passo \(k+1\) viene determinato aggiungendo un contributo proporzionale al gradiente calcolato al passo precedente. Questo aggiornamento avviene seguendo la formula: \[a^{(k+1)}=a^{(k)}-\eta_k\nabla J(a^{(k)}),\qquad \nabla J=\begin{bmatrix}\partial J/\partial a_0\\\vdots\\\partial J/\partial a_d\end{bmatrix}\]
+dove \(\eta_k\) è il learning rate, che serve a regolare il passo che l'algoritmo compie a ogni iterazione mentre cerca di scendere lungo la pendenza della funzione verso il punto di minimo.
+
+Il termine \(J(a^{(k)})\) è la funzione di valutazione che varia per ogni LDF, anche conosciuta come funzione di perdita, che deve essere minimizzata. La scelta della funzione \(J(a^{(k)})\) è cruciale: deve essere tale che, quando i pesi si avvicinano alla soluzione ottimale, la funzione raggiunga il suo valore minimo. Inoltre, aﬃnché il metodo funzioni correttamente, \(J(a^{(k)})\) deve essere una funzione convessa, ovvero deve avere un unico minimo globale. Questo significa che la funzione di perdita avrà un punto di minimo chiaro a cui il modello dovrebbe tendere.
+
+Per ottenere il minimo di \(J(a^{(k)})\), i pesi vengono spostati nella direzione opposta al gradiente, ossia verso la direzione di discesa più ripida. In altre parole, si cerca di minimizzare la funzione di perdita seguendo la traiettoria che porta più velocemente al minimo.
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261108222505.png}\end{center}
+
+Il segno negativo deriva dallo sviluppo di Taylor al primo ordine, \[J(a+\Delta a)=J(a)+\nabla J(a)^T\Delta a+o(\|\Delta a\|)\]Fissata una lunghezza \(\|\Delta a\|=\varepsilon\), Cauchy--Schwarz dà \(\nabla J^T\Delta a\ge-\varepsilon\|\nabla J\|\), con uguaglianza scegliendo \(\Delta a=-\varepsilon\nabla J/\|\nabla J\|\). Questa è la direzione di massima diminuzione locale.
+Con \(\Delta a=-\eta\nabla J\), la variazione dominante è \(-\eta\|\nabla J\|^2\).
+
+Un learning rate troppo alto può oscillare o divergere; uno troppo basso rallenta.
+Per funzioni convesse ogni minimo locale è globale; per funzioni non convesse la discesa non garantisce di raggiungere il minimo globale. Anche la convergenza a un minimo locale richiede condizioni su funzione e passi.
+
+La Discesa del Gradiente è spesso utilizzato per la sua semplicità e per il fatto che può essere applicato ad una vasta gamma di funzioni e modelli.
+
+La procedura al passo \(k\)-esimo può essere riassunta nei seguenti passaggi:
+
+\begin{enumerate}
+\tightlist
+\item
+  Si sceglie arbitrariamente un vettore di pesi \(a^1\) e si calcola il vettore gradiente \(J(a^{(1)})\)
+\item
+  Si ottiene un vettore \(a^2\) a una certa distanza, determinata tramite \(\eta_k\), nella direzione della massima discesa.
+\end{enumerate}
+
+Il problema principale risiede nella determinazione della scelta ottimale di \(\eta_k\).
+Se \(\eta_k\) è troppo grande, la discesa del gradiente potrebbe superare il minimo, e in alcuni casi non riuscire mai a trovarlo, causando una convergenza errata. Graficamente:
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261108222835.png}\end{center}
+
+D'altra parte, se \(\eta_k\) è troppo piccolo, il processo di aggiornamento dei pesi richiederà troppe iterazioni per raggiungere la soluzione ottimale, rallentando significativamente l'algoritmo. Graficamente:
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261108222932.png}\end{center}
+
+\section{Perceptron}
+
+Il Perceptron è un classificatore binario che utilizza al suo interno una funzione discriminante lineare. In questa fase, per semplicità, si usa il vettore di feature già aumentato e normalizzato \(w\) e \(x\) invece di \(a\) ed \(y\).
+Per risolvere il problema e trovare una funzione discriminante, dobbiamo scegliere una funzione \(J(w)\) tale che la discesa del gradiente possa minimizzarla. Una buona scelta per questa funzione è la funzione di criterio del Perceptron: \[J(w)=-\sum_{i\in X}w^Tx_i\]
+dove \(X\) è l'insieme dei campioni classificati erroneamente da \(w\). La funzione \(J(w)\) è sempre non negativa, poiché per tutti i campioni classificati erroneamente si ha che: \[w^Tx_i<0\]È importante normalizzare il set di training, sostituendo tutti gli esempi appartenenti alla classe \(\omega_2\) con i loro negativi. Geometricamente, \(J(w)\) è proporzionale alla somma delle distanze dei campioni errati dal confine decisionale.
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261108223601.png}\end{center}
+
+La funzione \(J(w)\), in questo contesto, è una funzione segmentata non continua, ed è quindi adatta per la tecnica di discesa del gradiente.
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261108223639.png}\end{center}
+
+Tuttavia, la discesa del gradiente con questa funzione converge solo se esiste una separazione lineare tra le due classi. Questo non è sempre il caso, infatti se i dati non sono separabili linearmente, il processo di discesa del gradiente non riuscirà a convergere a nessun valore e quindi non troverà una soluzione.
+
+In questo caso infatti, i dati non sono linearmente separabili, quindi il Perceptron non riuscirà mai a determinare una soluzione:
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261108223809.png}\end{center}
+
+Per minimizzare la funzione di perdita \(J(w)\) si utilizza la discesa del gradiente.
+Ricordiamo l'i-esimo componente del vettore gradiente di \(J(w)\) è definito come \(\frac{\partial J}{\partial w_i}\)
+allora si ha che: \[J(w)=-\sum_{i\in X}w^Tx_i\Longrightarrow\nabla J=-\sum_{i\in X}x_i\]
+Da notare quindi che il gradiente di non dipende dal valore del vettore \(w\).
+Possiamo quindi definire ora la regola dei Perceptron in questo modo: \[w_{k+1}=w_k+\rho_k\cdot\sum_{i\in X}x_i\quad\mathrm{per~}\rho_k=\frac{1}{k}\]
+Il Perceptron è la prima rete neurale, poi evoluta in versioni più complesse come il Perceptron multi-strato.
+
+Se le classi sono linearmente separabili, la regola del Perceptron garantisce la convergenza verso una soluzione valida. Alcune versioni della regola del Perceptron utilizzano un tasso di apprendimento variabile \(\rho_k\), qui lo impostiamo fisso come al valore \(\frac{1}{k}\) dove \(k\) è il numero di campioni.
+
+Tuttavia, se le due classi non sono linearmente separabili, la regola del Perceptron non converge. In un data-set non separabile, nessun vettore di pesi \(w\) può classificare correttamente ogni campione, quindi le correzioni della regola del Perceptron non terminano mai.
+Una soluzione ad hoc a questo problema è forzare la convergenza usando tassi di apprendimento \(\rho_k\) variabili che si avvicinano a zero man mano che \(k\to +\infty\).
+Questo approccio è ampiamente utilizzato in architetture di reti neurali.
+
+\section{L'algoritmo converge quando i dati sono separabili}
+
+Per capire perché, supponiamo \(\|z_i\|\le R\) e che esista un vettore unitario \(u\) con \(u^Tz_i\ge\gamma>0\) per tutti gli \(i\). Partendo da \(a_0=0\), con aggiornamenti online \(a_{k+1}=a_k+z_{i_k}\) su esempi errati, dopo \(M\) errori: \[u^Ta_M=\sum_{k=1}^M u^Tz_{i_k}\ge M\gamma\]D'altra parte, poiché prima dell'aggiornamento \(a_k^Tz_{i_k}\le0\) \[\|a_{k+1}\|^2=\|a_k\|^2+2a_k^Tz_{i_k}+\|z_{i_k}\|^2 \le\|a_k\|^2+R^2\]Quindi \(\|a_M\|\le R\sqrt M\). Per Cauchy--Schwarz, \[M\gamma\le u^Ta_M\le\|a_M\|\le R\sqrt M\]pertanto \[M\le\left(\frac R\gamma\right)^2\]
+Il numero di errori è finito sotto le ipotesi date. Se i dati non sono separabili, non vale la garanzia: gli aggiornamenti possono continuare a oscillare. La dimostrazione riguarda la regola online con passo unitario e partenza nulla; eventuali varianti richiedono adattamenti.
+
+\begin{tip}[{Cosa minimizza davvero?}]
+
+Il Perceptron penalizza gli errori di segno, ma non impone un margine positivo prefissato. Un punto appena classificato correttamente può non generare alcun aggiornamento.
+
+\end{tip}
+
+\section{Metodo di rilassamento}
+
+Nel metodo di rilassamento, la funzione \(J(w)\) assume la forma: \[J_q(w)=\sum_{i\in X}\left(w^Tx_i\right)^2\]Questa funzione considera i campioni classificati erroneamente, minimizzandosi quando \(w\) è il vettore soluzione. La diﬀerenza principale rispetto al criterio del Perceptron sta nel fatto che il gradiente di questa nuova \(J(w)\) è continuo, mentre nel caso della funzione del Perceptron no.
+
+Questa continuità rende il metodo di rilassamento adatto per trovare superfici lisce, ma può anche introdurre alcune diﬃcoltà. Per esempio, i punti molto distanti dall'origine tendono a essere pesati di più, influenzando il risultato complessivo e spostando la frontiera di separazione in maniera indesiderata.
+
+\section{Rilassamento con margine}
+
+Un'opzione più complessa per la funzione di perdita \(J(w)\) è questa: \[J(w)=\frac{1}{2}\sum_{i\in X}\left\{\frac{\left(w^Tx_i-b\right)^2}{\left\|x_i\right\|^2}\right\}\]dove \(b\ge0\) è il valore di margine, tipicamente \(1\) , ma è euristico, e dove \(w^tx_i\le b\) .
+
+Abbiamo quindi che la discesa del gradiente si può scrivere in questo modo: \[w_{k+1}=w_k-\rho_k\cdot\sum_{i\in X}\left\{\frac{\left(w^Tx_i-b\right)x_i}{\left\|x_i\right\|^2}\right\}\]
+dove \(x_i\) tale che \(w^Tx_i\le b\) e dove \(w\) è calcolato con la regola precedente.
+Si ha sempre che \(J(w)>0\) tranne che \[J(w)=0\Longleftrightarrow w^Tx_i\geqslant b\quad\forall x_i\]
+
+\section{Soluzione MSE}
+
+Il criterio classico dell'errore quadratico medio (MSE) rappresenta un'alternativa alla regola del Perceptron. A diﬀerenza della regola del perceptron, che prende in considerazione solo i campioni classificati in modo errato, ossia quelli che violano la funzione \(J(w)\), il criterio MSE cerca una soluzione che coinvolga tutti i campioni, non solo quelli classificati in modo errato.
+
+L'obiettivo del criterio MSE è trovare una soluzione che verifichi \[w^Tx_i=b_i\]dove \(b_i\) sono costanti positive specificate in modo arbitrario.
+Quindi, invece di correggere solo i campioni problematici, il MSE tende a minimizzare l'errore su ogni campione del dataset, cercando di avvicinarsi il più possibile ai valori target \(b_i\) per tutti i punti. Questo algoritmo è abbastanza veloce e semplice da applicare all'intero dataset,
+tuttavia non garantisce di trovare la soluzione, neanche se i dati sono linearmente
+separabili.

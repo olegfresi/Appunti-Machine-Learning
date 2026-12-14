@@ -1,0 +1,152 @@
+% !TeX root = main.tex
+\documentclass[11pt,a4paper,oneside]{report}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[italian]{babel}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{geometry,microtype,booktabs,array,longtable,enumitem,xcolor,graphicx,calc}
+\usepackage{hyperref}
+\usepackage{bookmark}
+\geometry{margin=2.6cm}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.55em}
+\setlength{\emergencystretch}{3em}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\newcommand{\ind}{\mathbb{1}}
+\newcommand{\TP}{\mathrm{TP}}
+\newcommand{\FN}{\mathrm{FN}}
+\newcommand{\FP}{\mathrm{FP}}
+\newcommand{\TN}{\mathrm{TN}}
+\DeclareUnicodeCharacter{2212}{\ensuremath{-}}
+\DeclareUnicodeCharacter{22C5}{\ensuremath{\cdot}}
+\usepackage[most]{tcolorbox}
+\usepackage[export]{adjustbox}
+\graphicspath{{immagini/}}
+% Box ripresi da template.tex
+\definecolor{DefinitionTeal}{HTML}{177E89}
+\definecolor{RemarkGold}{HTML}{9A7611}
+\definecolor{AnswerGreen}{HTML}{2E7D32}
+\definecolor{ExampleOrange}{HTML}{C56A16}
+\tcbset{classnote/.style={enhanced,breakable,boxrule=0.7pt,arc=2pt,left=8pt,right=8pt,top=6pt,bottom=6pt,before skip=10pt,after skip=10pt,fonttitle=\bfseries,before upper={\setlength{\parskip}{0.55em}}}}
+\newtcolorbox{definition}[1][Definizione]{classnote,colback=DefinitionTeal!5,colframe=DefinitionTeal,title={#1}}
+\newtcolorbox{remark}[1][Osservazione]{classnote,colback=RemarkGold!5,colframe=RemarkGold,title={#1}}
+\newtcolorbox{tip}[1][Suggerimento]{classnote,colback=AnswerGreen!5,colframe=AnswerGreen,title={#1}}
+\newtcolorbox{warningbox}[1][Attenzione]{classnote,colback=ExampleOrange!5,colframe=ExampleOrange,title={#1}}
+\hypersetup{hidelinks,pdftitle={Appunti di Machine Learning},pdfauthor={Oleg Fresi}}
+\begin{document}
+\begin{titlepage}
+\centering
+\vspace*{4cm}
+{\Huge\bfseries Appunti di Machine Learning\par}
+\vspace{1.3cm}
+{\Large Oleg Fresi\par}
+\vfill
+{\large Dispensa personale di studio\par}
+\vspace{0.6cm}
+{\normalsize % Aggiungi qui università, corso, anno accademico e altre informazioni
+\today\par}
+\end{titlepage}
+\pagenumbering{roman}
+\tableofcontents
+\clearpage
+\pagenumbering{arabic}
+
+
+% ---- Lezione 1 ----
+\chapter{Definizioni Generali}
+\input{capitoli/definizioni_generali}
+
+% ---- Lezione 2 ----
+\chapter{Divisione dei dati}
+\input{capitoli/divisione_dati}
+\chapter{Regressione lineare}
+\input{capitoli/regressione_lineare}
+\chapter{Regolarizzazione}
+\input{capitoli/regolarizzazione}
+\chapter{Metriche di valutazione}
+\input{capitoli/metriche_valutazione}
+\chapter{MSE e MAE}
+\input{capitoli/mse_mae}
+\chapter{Curve ROC e AUC}
+\input{capitoli/roc_auc}
+
+% ---- Lezione 3 ----
+\chapter{Classificatore di Bayes}
+\input{capitoli/classificatore_di_bayes}
+\chapter{Tecniche Non Parametriche}
+\input{capitoli/tecniche_non_parametriche}
+\chapter{Kernel Density Estimation}
+\input{capitoli/kernel_density_estimation}
+\chapter{K-Nearest Neighbours}
+\input{capitoli/k_nearest_neighbours}
+\chapter{One Hot Encoding}
+\input{capitoli/one_hot_encoding}
+
+% ---- Lezione 4 ----
+\chapter{Alberi Decisionali}
+\input{capitoli/alberi_decisionali}
+\chapter{Ensemble Learning}
+\input{capitoli/ensemble_learning}
+\chapter{Random Forest}
+\input{capitoli/random_forest}
+\chapter{Boosting}
+\input{capitoli/boosting}
+\chapter{Stacking}
+\input{capitoli/stacking}
+
+% ---- Lezione 5 ----
+\chapter{Problemi ad Alte Dimensioni}
+\input{capitoli/problemi_ad_alte_dimensioni}
+\chapter{Selezione delle Feature}
+\input{capitoli/selezione_delle_feature}
+\chapter{Analisi delle Componenti Principali}
+\input{capitoli/analisi_delle_componenti_principali}
+\chapter{Funzioni Discriminanti Lineari}
+\input{capitoli/funzioni_discriminanti_lineari}
+\chapter{Discesa del Gradiente}
+\input{capitoli/discesa_del_gradiente}
+\chapter{MSE, Widrow-Hoff, Ho-Kashyap}
+\input{capitoli/mse_widrow_hoff_ho_kashyap}
+
+% ---- Lezione 6 ----
+\chapter{SVM Lineare}
+\input{capitoli/svm_lineare}
+\chapter{SVM non Lineare}
+\input{capitoli/svm_non_lineare}
+\chapter{Kernel Standard}
+\input{capitoli/kernel_standard}
+
+% ---- Lezione 7 ----
+\chapter{Discriminante di Fisher}
+\input{capitoli/discriminante_di_fisher}
+\chapter{Riduzione Dimensionale Non Lineare}
+\input{capitoli/riduzione_dimensionale_non_lineare}
+\chapter{Clustering}
+\input{capitoli/clustering}
+\chapter{Distanze Dissimilarità}
+\input{capitoli/distanze_dissimilarita}
+
+% ---- Lezione 8 ----
+\chapter{Clustering e K-Means}
+\input{capitoli/clustering_e_k_means}
+\chapter{Clustering Gerarchico}
+\input{capitoli/clustering_gerarchico}
+\chapter{Algoritmo DBScan}
+\input{capitoli/algoritmo_dbscan}
+
+% ---- Lezione 9 ----
+\chapter{Gaussian Mixture Models}
+\input{capitoli/gaussian_mixture_models}
+
+% ---- Lezione 10 ----
+\chapter{Modelli di Markov}
+\input{capitoli/modelli_di_markov}
+
+% ---- Appendice ----
+\appendix
+\chapter{Derivazione Distribuzione Normale}
+\input{capitoli/derivazione_distribuzione_normale}
+\chapter{Decomposizione ai Valori Singolari}
+\input{capitoli/decomposizione_ai_valori_singolari}
+\end{document}

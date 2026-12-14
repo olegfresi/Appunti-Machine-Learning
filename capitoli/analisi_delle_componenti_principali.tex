@@ -1,0 +1,245 @@
+% !TeX root = ../main.tex
+L'analisi delle componenti principali, denotata con PCA, è uno dei metodi più utilizzati per ridurre la dimensionalità dei dati. Il suo principio si basa sulla definizione di un insieme di componenti principali, ognuna delle quali rappresenta una direzione specifica di variabilità nei dati.
+
+La prima componente principale corrisponde alla direzione di massima variabilità, ovvero con la varianza più alta. La seconda componente è ortogonale alla prima e cattura la massima variabilità residua, e così via fino a coprire l'intera dimensionalità originale. Una volta ottenute queste nuove rappresentazioni delle feature, ossia le nuove dimensioni, si possono ricalcolare le coordinate di ogni punto dati rispetto a queste nuove dimensioni. Graficamente:
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261109171035.png}\end{center}
+
+Queste nuove rappresentazioni delle feature mantengono la stessa varianza delle feature originali, preservando quindi le informazioni relative alle variazioni più significative nei dati.
+La PCA è particolarmente indicata quando si deve ridurre il numero di variabili in un dataset ma non si è in grado di identificare, con chiarezza, quali variabili eliminare.
+Questo accade spesso quando tutte le variabili sembrano contribuire in qualche modo all'informazione complessiva. Se si è in grado di identificare in modo immediato le variabili che non influiscono nel risultato, allora è meglio utilizzare tecniche di selezione delle feature.
+
+La PCA può risultare vantaggiosa anche è quando si vuole garantire l'indipendenza tra le variabili. Poiché la PCA trasforma il dataset originale in un nuovo sistema di coordinate, le nuove dimensioni, o le componenti principali, sono per definizione non correlate tra loro.
+Tuttavia l'applicazione della PCA può ridurre significativamente l'interpretabilità delle variabili trasformate, o feature. Se si utilizzano le componenti principali al posto delle variabili originali, diventa diﬃcile attribuire un significato diretto a queste nuove dimensioni, poiché rappresentano combinazioni lineari delle variabili iniziali. Questo vuol dire che, ad esempio, se partissimo da feature come ``Colore'', ``Peso'' e ``Dimensione'', alla fine dell'utilizzo di PCA avremo solo feature numeriche, possibilmente in numero inferiore, basate sulla codifica utilizzata.
+
+\subsection{Approfondimento}
+
+La PCA può essere anche vista come una trasformazione lineare non supervisionata che cerca direzioni ortogonali lungo cui i dati presentano massima varianza. Le nuove coordinate si chiamano componenti principali e sono combinazioni lineari delle feature originali.
+
+Dato \(N\) campioni, calcoliamo la media e centriamo i dati: \[\mu=\frac1N\sum_{i=1}^Nx_i,\qquad \bar x_i=x_i-\mu\]La matrice di covarianza campionaria è \[S=\frac1{N-1}\sum_{i=1}^N\bar x_i\bar x_i^T=\frac1{N-1}X_c^TX_c\]con \(X_c\) di dimensioni \(N\times d\) e campioni centrati sulle righe. La PCA cerca gli autovettori di \(S\) associati agli autovalori maggiori. Con \(U_q=[u_1,\ldots,u_q]\), la rappresentazione ridotta è \[z_i=U_q^T(x_i-\mu)\in\mathbb R^q\]Per una direzione unitaria \(u\), la proiezione del dato centrato è \(u^T\bar x_i\) e la sua varianza campionaria è \[\operatorname{Var}(u^T x)=u^TSu\]Vogliamo massimizzare \(u^TSu\) sotto il vincolo \(u^Tu=1\).
+Con un moltiplicatore di Lagrange: \[\mathcal L(u,\lambda)=u^TSu-\lambda(u^Tu-1)\]Derivando rispetto a \(u\): \[\nabla_u\mathcal L=2Su-2\lambda u=0\quad\Longrightarrow\quad Su=\lambda u\]Quindi le direzioni stazionarie sono autovettori. Poiché \(S\) è simmetrica e semidefinita positiva, ha una base ortonormale di autovettori e, scrivendo \(u=\sum_jc_ju_j\) con \(\sum_jc_j^2=1\), \[u^TSu=\sum_j\lambda_jc_j^2\le\lambda_{\max}\sum_jc_j^2=\lambda_{\max}\]L'uguaglianza si ottiene per l'autovettore con autovalore massimo. Le componenti successive massimizzano la varianza imponendo ortogonalità alle precedenti.
+
+\section{Algoritmo della PCA}
+
+La PCA si concentra sull'identificazione della direzione lungo cui i dati presentano la massima varianza. Questa direzione corrisponde all'autovettore associato all' autovalore più grande della matrice di covarianza dei dati. Graficamente:
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261111125259.png}\end{center}
+
+Ad esempio, supponiamo di avere un vettore \(x\) che segue una distribuzione multivariata
+\(N\left(\mu,\Sigma\right)\), la direzione di maggiore varianza è data proprio dall'autovettore principale di \(\Sigma\). La PCA non è limitata ai dati distribuiti secondo una gaussiana, ma può essere applicata a diverse tipologie di distribuzioni.
+
+L'algoritmo dietro la PCA è descritto nei seguenti passi:
+
+\begin{enumerate}
+\tightlist
+\item
+  Standardizzazione dei dati:
+  Si sottrae la media di ogni feature dal dataset. Questo consente di ottenere un nuovo dataset con media nulla, eliminando il bias introdotto dalle scale diverse delle variabili.
+\item
+  Calcolo della matrice di covarianza: Questa matrice cattura la relazione lineare tra le variabili e rappresenta la base per determinare le direzioni principali della varianza.
+\item
+  Determinazione di autovalori e autovettori: Gli autovalori rappresentano la quantità di varianza spiegata in ciascuna direzione, mentre gli autovettori indicano le direzioni stesse.
+\item
+  Ordinamento degli autovalori e selezione dei componenti principali: Gli autovalori vengono ordinati in ordine decrescente e si scelgono i primi \(k\) autovettori corrispondenti ai maggiori autovalori. Questi autovettori sono le componenti principali e rappresentano le nuove dimensioni dello spazio dei dati ridotto.
+\item
+  Proiezione sui componenti principali: Infine, si moltiplica la matrice standardizzata dei dati per la matrice delle componenti principali selezionate. Questo trasforma il dataset in un dataset con \(k\) feature, che rappresentano le proiezioni dei dati originali sulle direzioni di massima varianza.
+\end{enumerate}
+
+\subsection{Dimostrazione della PCA}
+
+Sia \(\mathcal{X}=\begin{Bmatrix}x_1^T,\ldots,x_M^T\end{Bmatrix}\) l'insieme dei dati di training con \(M\) campioni in \(n\) dimensioni.
+Il valore medio è definito con \(m_x=E\left\{x\right\}\mathrm{~dove~}E\{\cdot\}\) è l'operatore di valore atteso.
+Possiamo affermare che: \[m_x=\frac{1}{M}\sum_{k=1}^Mx_k\]
+Dove \(m_x\) è la media della feature \(x\). La matrice di covarianza di questi dati di training è definita in questo modo: \[\begin{aligned}C_{x}&=E\left\{\left(x-m_x\right)\left(x-m_x\right)^T\right\}\\&=\frac{1}{M}\sum_{k=1}^M\left(x_k-m_x\right)\left(x_k-m_x\right)^T\\&=\frac{1}{M}\sum_{k=1}^Mx_kx_k^T-m_xm_x^T\end{aligned}\]
+Dove \(C_x\) ha dimensioni \(n\times n\). In questo modo, gli elementi \(c_{ii}\) rappresentano la varianza dell' esimo componente del set di \(x\), e gli elementi \(c_{ij}\) rappresentano le corrispondenti covarianze tra le componenti \(i\) e \(j\).
+
+Si ha che \(C_x\) è reale e simmetrica, ovvero, se \(x_i\) ed \(x_j\) non sono correlate, allora \(c_{ij}\) e \(c_{ji}\)
+sono nulle. Dato che \(C_x\) è reale e simmetrica, è possibile trovare un set di \(n\) autovettori ortonormali.
+
+Siano \(e_i\) e \(\lambda_i\), con \(i=1,\dots,n\) rispettivamente gli autovettori e i relativi autovalori di \(C_x\), ordinati in maniera decrescente, ovvero con \(\lambda_1\geqslant\ldots\geqslant\lambda_n\). Sia \(A\) la matrice tale che le sue righe sono formate dagli autovettori di \(C_x\) ordinati sempre in maniera
+decrescente. Allora possiamo trasformare \(x\) in questo modo: \[y=A\left(x-m_x\right)\]
+La media dei vettori di \(y\), ovvero \(m_y\), è nulla e la matrice di covarianza di \(y\), ovvero \(C_y\), può essere calcolata in questa maniera: \[C_y=AC_xA^T\]
+Possiamo notare che \(C_y\) è una matrice diagonale, con gli autovalori di \(C_x\) in diagonale. Ovvero si ha che: \[C_y=\begin{bmatrix}\lambda_1&0&\cdots&0\\0&\ddots&&\\\vdots&&\ddots&0\\0&\cdots&0&\lambda_n\end{bmatrix}\]
+Gli elementi di \(y\) sono quindi non correlati tra loro. Dato che le righe di \(A\) sono vettori ortonormali, allora \(A^{-1} = A^T\) ed ogni vettore \(x\) può essere calcolato partendo da in questo modo: \[y=A\left(x-m_x\right)\Longrightarrow x-m_x=A^Ty\Longrightarrow x=A^Ty+m_x\]
+Supponiamo ora di costruire \(A\) con i primi \(k\) autovettori più grandi, dove \(k<n\).
+Allora \(A_k\) è una matrice di dimensione \(k\times n\) ed i vettori \(y\) hanno dimensione \(k\).
+Allora, i vettori ricostruiti \(x\) non saranno più accurati e sono ricavabili in questo modo: \[\hat{x}=A_k^Ty+m_x\]
+
+\subsection{Numero di Componenti e Svantaggi della PCA}
+
+Nell'applicare la PCA, si deve decidere quante componenti principali mantenere all'interno del proprio dataset. Nel caso bidimensionale, ridurre la dimensionalità ad una sola componente è relativamente semplice. Tuttavia, quando il numero di dimensioni cresce, anche leggermente oltre due, questa scelta diventa meno immediata.
+
+Il numero di componenti principali da mantenere dipende dall'obiettivo dell'analisi e dall'applicazione pratica. Non esiste un metodo univoco per validare questa scelta, a meno che non si utilizzi la PCA come passaggio intermedio in un contesto supervisionato, ad esempio per ridurre la dimensionalità di input di un algoritmo di apprendimento supervisionato. In quel caso, si potrebbe misurare direttamente l'impatto della riduzione delle dimensioni sulle prestazioni del modello.
+
+Un approccio tipicamente utilizzato, indipendentemente dal contesto, è calcolare la proporzione cumulativa degli autovalori per le prime \(k\) componenti principali.
+Questo metodo consente di stimare quanta parte dell'informazione complessiva
+viene mantenuta con un certo numero di componenti. Per decidere quante componenti mantenere, si può fissare una soglia arbitraria euristica, come il \(90\%\) o
+il \(95\%\), che rappresenta la percentuale di varianza spiegata dalle componenti selezionate.
+
+Nella pratica, si calcola la media, a partire dai dati di training, e si calcola una diﬀerente media, a partire dai dati di test. Così facendo, quando si applica la PCA sui dati di test o di validazione, si applica con la media ottenuta dai dati di training.
+Un'alternativa è quella di unire i dati di training e di validazione, determinare la media da quel dataset, e sottrarre quella media da tutto il dataset, facendo però continuare la PCA solo sui dati di training.
+
+Tuttavia, la PCA assume che le variabili siano correlate in modo lineare, mentre in molti casi reali questa ipotesi non è soddisfatta. Inoltre, il metodo si concentra esclusivamente sugli assi con la maggiore varianza, il che può portare a errori significativi se le componenti con varianza minore contengono informazioni cruciali per il problema da risolvere.
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261111130204.png}\end{center}
+
+In questo esempio la PCA presuppone che i dati siano distribuiti in modo lineare, ma nell'esempio i punti sembrano formare una struttura più complessa, in questo caso un cerchio. Questo significa che l'asse rosso, scelto perché ha la massima varianza, non riflette bene la vera relazione tra i dati.
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261111130316.png}\end{center}
+
+In questo esempio invece notiamo che LD1 separa perfettamente le due classi di dati, ma la varianza è ridotta perché all'interno di ciascuna classe i punti sono distribuiti abbastanza stretti lungo LD1. Quindi la PCA sceglierà di mantenere l'asse LD2 perché i dati sono più sparsi, ovvero più variati, non semplificando il problema.
+
+\subsection{Riduzione della dimensionalità non lineare e t-SNE}
+
+Siano dati \(n\) punti \(x_1,\ldots,x_n\in\mathbb R^D\). Cerchiamo una rappresentazione \(y_1,\ldots,y_n\in\mathbb R^d\), dove
+\(d\ll D\). Indichiamo i dati con \[X=\begin{bmatrix}x_1^\top\\\vdots\\x_n^\top\end{bmatrix}\in\mathbb R^{n\times D},\qquad Y=\begin{bmatrix}y_1^\top\\\vdots\\y_n^\top\end{bmatrix}\in\mathbb R^{n\times d}\]
+Bisogna ridurre le dimensioni per visualizzare osservazioni con centinaia di variabili in un grafico 2D/3D, comprimere i dati, attenuare rumore e ridondanza o costruire rappresentazioni per compiti successivi. Tuttavia non esiste una nozione unica di informazione preservata: un metodo può conservare varianza, un altro distanze, un altro ancora vicinati.
+
+\subsection{Metodi lineari e non lineari}
+
+Una proiezione lineare ha forma \(y=W^\top(x-\mu)\), con \(W\in\mathbb R^{D\times d}\). Per esempio PCA cerca direzioni ortogonali di massima varianza. Una rappresentazione non lineare non deve poter essere espressa con una singola matrice di proiezione; può preservare relazioni di vicinato anche quando i dati giacciono su una varietà curva.
+
+\section{t-SNE}
+
+t-distributed Stochastic Neighbor Embedding, è un algoritmo di embedding non lineare usato soprattutto per la visualizzazione 2D o 3D.
+
+L'idea è sostituire alle distanze assolute un confronto tra distribuzioni di probabilità sulle coppie di punti:
+
+\begin{enumerate}
+\tightlist
+\item
+  Nello spazio originale \(\mathbb R^D\), punti vicini ricevono probabilità di somiglianza elevate.
+\item
+  Nella mappa \(\mathbb R^d\), le probabilità sono calcolate con una legge a code pesanti.
+\item
+  Si spostano iterativamente i punti della mappa finché le due distribuzioni si assomigliano.
+\end{enumerate}
+
+Non si cerca di mantenere tutte le distanze originali: si attribuisce particolare importanza a non separare nella mappa punti che erano vicini nei dati.
+
+Per \(i\ne j\) definiamo la probabilità condizionata \[p_{j\mid i}=\frac{\exp\left(-\frac{\|x_i-x_j\|^2}{2\sigma_i^2}\right)}{\sum_{k\ne i}\exp\left(-\frac{\|x_i-x_k\|^2}{2\sigma_i^2}\right)} \]con \(p_{i\mid i}=0\). Qui \(\sigma_i>0\) è la deviazione standard della gaussiana centrata su \(x_i\), non la varianza, la varianza è \(\sigma_i^2\).
+Per una gaussiana isotropa centrata in \(x_i\) la densità in \(x_j\) è proporzionale a
+\[\exp(-\|x_i-x_j\|^2/(2\sigma_i^2))\]Quando normalizziamo rispetto a tutti i candidati \(j\ne i\), il fattore comune \((2\pi\sigma_i^2)^{-D/2}\) si cancella. Otteniamo quindi una distribuzione discreta sulle possibili scelte del vicino.
+
+\begin{itemize}
+\tightlist
+\item
+  Se \(x_j\) è vicino a \(x_i\), il numeratore è relativamente grande.
+\item
+  Se è lontano, il numeratore tende a zero.
+\item
+  La somma su \(j\ne i\) vale 1: \(\sum_{j\ne i}p_{j\mid i}=1\).
+\end{itemize}
+
+In generale \(p_{j\mid i}\ne p_{i\mid j}\), perché la normalizzazione e \(\sigma_i\) cambiano con il punto centrale.
+Nella pratica non si imposta direttamente \(\sigma_i\); si sceglie la perplexity e si cerca per ogni punto una scala \(\sigma_i\) compatibile con essa.
+
+L'entropia di Shannon, in bit, della distribuzione condizionata è \[H(P_i)=-\sum_{j\ne i}p_{j\mid i}\log_2 p_{j\mid i}\]La perplexity è definita da \[\operatorname{Perp}(P_i)=2^{H(P_i)}\]Per esempio, se quattro vicini hanno probabilità \(1/4\) ciascuno, allora \(H=2\) bit e \(\operatorname{Perp}=4\). Se un solo vicino riceve quasi tutta la massa, l'entropia è vicina a zero e la perplexity è vicina a 1.
+
+\begin{remark}[{Significato rigoroso}]
+
+La perplexity è il ``numero efficace di vicini'', non il numero esatto di punti che vengono selezionati. Tutti gli altri punti possono avere probabilità non nulla.
+
+\end{remark}
+
+Notiamo che aumentando \(\sigma_i\) aumenta la perplexity: basta porre \(d_j^2=\|x_i-x_j\|^2\) e \(\beta=1/(2\sigma_i^2)\). La distribuzione diventa \[p_j(\beta)=\frac{e^{-\beta d_j^2}}{Z(\beta)},\qquad Z(\beta)=\sum_{k\ne i}e^{\beta d_k^2}\]La sua entropia in nat è \[H_e(\beta)=-\sum_jp_j\ln p_j=\beta\,\mathbb E_\beta[d^2]+\ln Z(\beta)\]Poiché \(\frac{d}{d\beta}\ln Z=-\mathbb E_\beta[d^2]\) e \(\frac{d}{d\beta}\mathbb E_\beta[d^2]=-\operatorname{Var}_\beta(d^2)\), segue \[\frac{dH_e}{d\beta}=-\beta\operatorname{Var}_\beta(d^2)\le0\]Dunque aumentando \(\sigma_i\) (ossia diminuendo \(\beta\)), l'entropia non diminuisce e la perplexity non diminuisce. Se le distanze sono tutte uguali, la distribuzione è uniforme a ogni scala: in questo caso la monotonia non è stretta.
+
+Per trovare \(\sigma_i\) si usa tipicamente una ricerca binaria su \(\beta_i=1/(2\sigma_i^2)\):
+
+\begin{enumerate}
+\tightlist
+\item
+  Si sceglie un valore iniziale di \(\beta_i\).
+\item
+  Si calcolano \(p_{j\mid i}\) ed entropia.
+\item
+  Si confronta \(H_e\) con \(\ln(\text{perplexity desiderata})\).
+\item
+  Se l'entropia è troppo alta, si aumenta \(\beta_i\) (distribuzione più concentrata); se è troppo bassa, la si diminuisce.
+\item
+  Si ripete fino a una tolleranza numerica.
+\end{enumerate}
+
+La scala adattiva è utile quando i dati hanno densità molto diverse: punti in zone dense e punti in zone rade possono usare raggi di vicinato differenti.
+
+Per la versione simmetrica di t-SNE si definisce \[p_{ij}=\frac{p_{j\mid i}+p_{i\mid j}}{2n},\qquad i\ne j;\qquad p_{ii}=0\]Verifichiamo la normalizzazione: \[\sum_{i\ne j}p_{ij}=\frac1{2n}\left(\sum_i\sum_{j\ne i}p_{j\mid i}+\sum_j\sum_{i\ne j}p_{i\mid j}\right)=\frac{n+n}{2n}=1\]
+Quindi \(P=(p_{ij})\) è una distribuzione sulle coppie ordinate di indici distinti, con \(p_{ij}=p_{ji}\).
+La simmetrizzazione rende più semplice l'ottimizzazione e attenua il problema delle affinità direzionali.
+
+Scegliamo \(y_i\in\mathbb R^d\) (solitamente \(d=2\)). Le affinità nella mappa sono \[q_{ij}=\frac{(1+\|y_i-y_j\|^2)^{-1}}{\sum_{k\ne l}(1+\|y_ky_l\|^2)^{-1}},\qquad i\ne j,\quad q_{ii}=0\]Questa forma usa il kernel di una distribuzione t di Student con un grado di libertà(distribuzione di Cauchy). Le \(q_{ij}\) sono già simmetriche: \(q_{ij}=q_{ji}\), e sommano a 1. Non serve una seconda simmetrizzazione delle \(q_{ij}\).
+
+Quando molte osservazioni ad alta dimensione devono essere sistemate in 2D, i punti che non sono vicini rischiano di affollarsi in una regione relativamente piccola (crowding problem). Le code pesanti di Student diminuiscono più lentamente: \[\text{Gaussiana: }e^{-r^2/2}\quad\text{contro}\quad\text{Student: }\frac1{1+r^2}\]Per \(r\) grande, il secondo peso rimane relativamente più elevato. In combinazione con la normalizzazione e la funzione obiettivo, ciò consente alla mappa di collocare punti non vicini più lontano, contrastando l'affollamento. Non significa che t-SNE preservi le distanze metriche originali.
+
+La funzione da minimizzare è \[C(Y)=D_{\mathrm{KL}}(P\|Q)=\sum_{i\ne j}p_{ij}\log\frac{p_{ij}}{q_{ij}}\]Il logaritmo è naturale. Si assume \(p_{ij}>0\) e \(q_{ij}>0\) per le coppie considerate; numericamente possono essere necessarie precauzioni contro l'underflow.
+
+\subsection{Interpretazione}
+
+\(D_{\mathrm{KL}}(P\|Q)\ge0\) e vale zero se \(P=Q\) (per distribuzioni sullo stesso supporto). Non è una distanza metrica: generalmente \(D_{\mathrm{KL}}(P\|Q)\ne D_{\mathrm{KL}}(Q\|P)\) e non vale la disuguaglianza triangolare.
+
+Se \(p_{ij}\) è grande e \(q_{ij}\) è piccola, il contributo \(p_{ij}\log(p_{ij}/q_{ij})\) è fortemente penalizzante: la mappa ha separato una coppia che nello spazio originale era vicina. L'asimmetria della KL spiega perché t-SNE tende a enfatizzare la conservazione dei vicinati locali più che delle separazioni globali.
+
+La mappa ha solo \(nd\) coordinate, mentre le affinità tra coppie sono dell'ordine di \(n^2\). Generalmente non esiste una configurazione 2D che riproduca esattamente tutte le relazioni dello spazio originale. La minimizzazione produce quindi un compromesso e può avere diversi minimi locali.
+
+Definiamo \[w_{ij}=\frac1{1+\|y_i-y_j\|^2},\qquad Z=\sum_{k\ne l}w_{kl},\qquad q_{ij}=\frac{w_{ij}}Z\]Siccome \(P\) è fissata dai dati, possiamo scrivere \[C(Y)=\underbrace{\sum_{i\ne j}p_{ij}\log p_{ij}}_{\text{costante}}-\sum_{i\ne j}p_{ij}\log w_{ij}+\log Z\]perché \(\sum_{i\ne j}p_{ij}=1\).
+
+Dato che \(-\log w_{ij}=\log(1+\|y_i-y_j\|^2)\), \[\nabla_{y_i}\log(1+\|y_i-y_j\|^2)=\frac{2(y_i-y_j)}{1+\|y_i-y_j\|^2}=2w_{ij}(y_i y_j)\]Ogni coppia compare due volte nella somma ordinata, come \((i,j)\) e \((j,i)\). Quindi \[\nabla_{y_i}\left[-\sum_{k\ne l}p_{kl}\log w_{kl}\right]=4\sum_{j\ne i}p_{ij}w_{ij}(y_i-y_j)\]
+
+Poiché \(\nabla_{y_i}w_{ij}=-2w_{ij}^2(y_i-y_j)\) e di nuovo contiamo entrambe le direzioni, \[\nabla_{y_i}Z=-4\sum_{j\ne i}w_{ij}^2(y_i-y_j)\]Pertanto \[\nabla_{y_i}\log Z=\frac{\nabla_{y_i}Z}{Z}=-4\sum_{j\ne i}q_{ij}w_{ij}(y_i-y_j)\]Sommando i due contributi otteniamo la formula fondamentale: \[\frac{\partial C}{\partial y_i}=4\sum_{j\ne i}(p_{ij}-q_{ij})\frac{y_i-y_j}{1+\|y_i-y_j\|^2}\]
+
+\section{Stocasticità, inizializzazione e stabilità}
+
+Il t-SNE è un approccio ``non indeterministico''. In pratica il risultato può cambiare con l'inizializzazione casuale, con il processo di ottimizzazione e con alcune approssimazioni.
+
+L'obiettivo è non convesso: configurazioni diverse possono avere costi diversi. Inoltre traslare, ruotare o riflettere una soluzione non cambia le distanze interne e quindi non cambia il costo: non esiste una posizione o un orientamento assoluto privilegiato.
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261111135024.png}\end{center}
+
+\subsection{Cosa NON si deve dedurre da un grafico t-SNE}
+
+\begin{enumerate}
+\tightlist
+\item
+  Due isole lontane non implicano due classi molto distanti nello spazio originale.
+\item
+  La grandezza visiva delle isole non misura necessariamente la dispersione reale dei gruppi.
+\item
+  Il numero di isole non determina automaticamente il numero di cluster: la mappa dipende da perplexity, inizializzazione e ottimizzazione.
+\item
+  Un disegno suggestivo non dimostra una separazione statistica o una relazione causale.
+\item
+  t-SNE non è un algoritmo di clustering: può aiutare a esplorare gruppi, ma non sostituisce la validazione di un algoritmo di clustering sui dati appropriati.
+\end{enumerate}
+
+\subsection{Considerazioni da fare}
+
+\textbf{Preprocessing:} Se le variabili hanno scale eterogenee, la distanza euclidea può essere dominata dalle variabili numericamente più grandi: valutare standardizzazione o una metrica adeguata. Non standardizzare automaticamente se le scale originali hanno già un significato fisico intenzionale.
+
+\textbf{Riduzione preliminare:} Per dati molto dimensionali, spesso si usa PCA per passare a qualche decina di componenti prima di t-SNE, così da ridurre rumore e costo computazionale. La scelta deve essere giustificata dai dati.
+
+\textbf{Costo:} La versione esatta richiede di trattare \(O(n^2)\) coppie; implementazioni accelerate approssimano i contributi e possono scalare meglio, con compromessi di accuratezza.
+
+\textbf{Robustezza:} Ripetere l'analisi con diverse perplexity e inizializzazioni; confrontare con PCA e, quando opportuno, con UMAP. Verificare quantitativamente la conservazione dei vicinati, per esempio con metriche di trustworthiness.
+
+\textbf{Valutazione:} Se lo scopo è classificare o raggruppare, valutare le prestazioni sul compito pertinente e prevenire data leakage: non utilizzare una visualizzazione costruita su tutti i dati come prova di generalizzazione a dati mai osservati.
+
+\subsection{Algoritmo}
+
+\begin{enumerate}
+\tightlist
+\item
+  \textbf{Input:} \(X\in\mathbb R^{n\times D}\), perplexity, dimensione \(d\) e parametri di ottimizzazione.
+\item
+  \textbf{Affinità originali:} calcolare \(p_{j\mid i}\) con kernel gaussiano e scala \(\sigma_i\) adattata alla perplexity.
+\item
+  \textbf{Simmetrizzare:} \(p_{ij}=(p_{j\mid i}+p_{i\mid j})/(2n)\).
+\item
+  \textbf{Inizializzare:} scegliere le coordinate \(Y\in\mathbb R^{n\times d}\).
+\item
+  \textbf{Affinità nella mappa:} calcolare \(q_{ij}\) mediante kernel t di Student con un grado di libertà.
+\item
+  \textbf{Costo:} \(C=D_{\mathrm{KL}}(P\|Q)\).
+\item
+  \textbf{Ottimizzare:} aggiornare \(Y\) tramite il gradiente \(4\sum_{j\ne i}(p_{ij}-q_{ij})(y_i-y_j)/(1+\|y_i-y_j\|^2)\), fino al criterio d'arresto.
+\item
+  \textbf{Interpretare con cautela:} la mappa è soprattutto uno strumento di esplorazione delle relazioni locali.
+\end{enumerate}

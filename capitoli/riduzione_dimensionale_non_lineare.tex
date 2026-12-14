@@ -1,0 +1,232 @@
+% !TeX root = ../main.tex
+Le tecniche di riduzione dimensionale lineare, come PCA e FDA, cercano di rappresentare i dati utilizzando combinazioni lineari delle feature originali.
+
+Tuttavia, non tutte le strutture presenti nei dataset possono essere rappresentate adeguatamente attraverso una trasformazione lineare.
+
+Immaginiamo un dataset contenente punti distribuiti lungo una circonferenza.
+Una proiezione lineare potrebbe non riuscire a preservare correttamente la struttura dei dati.
+In questi casi possiamo utilizzare tecniche di~riduzione dimensionale non lineare.
+
+Queste tecniche permettono di individuare strutture più complesse e relazioni che non possono essere descritte adeguatamente attraverso una semplice trasformazione lineare.
+
+L'obiettivo rimane quello di trasformare un dataset ad alta dimensionalità in una rappresentazione più semplice, mantenendo alcune proprietà importanti dei dati originali.
+
+Esistono numerosi algoritmi che affrontano questo problema.
+
+\subsection{t-SNE}
+
+Il~t-Distributed Stochastic Neighbor Embedding~è una tecnica utilizzata principalmente per visualizzare dataset ad alta dimensionalità in uno spazio bidimensionale o tridimensionale.
+
+Il suo obiettivo principale è preservare le relazioni di vicinanza tra i campioni.
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261203144914.png}\end{center}
+
+\subsection{UMAP}
+
+L' Uniform Manifold Approximation and Projection~è una tecnica di riduzione dimensionale che cerca di preservare la struttura locale dei dati e, in determinate condizioni, anche parte della struttura globale.
+
+È spesso utilizzata per visualizzare dataset complessi.
+
+\subsection{Autoencoder}
+
+Gli autoencoder sono modelli basati sulle reti neurali.
+
+Il loro obiettivo consiste nell'apprendere una rappresentazione compressa dei dati, dalla quale sia possibile ricostruire l'input originale.
+
+Sono costituiti principalmente da due componenti:
+
+\begin{itemize}
+\tightlist
+\item
+  Encoder: comprime i dati in una rappresentazione a dimensionalità inferiore.
+\item
+  Decoder: utilizza la rappresentazione compressa per ricostruire i dati originali.
+\end{itemize}
+
+\subsection{Analisi Fattoriale}
+
+L'analisi fattoriale è una tecnica statistica che cerca di spiegare le relazioni tra variabili osservate attraverso un insieme di fattori latenti.
+
+Si assume che le variabili osservate siano generate da combinazioni di fattori sottostanti e da un termine di errore.
+
+\subsection{Isomap}
+
+L'Isometric Mapping~è una tecnica che cerca di preservare le distanze geodetiche tra i campioni.
+
+Una distanza geodetica rappresenta la lunghezza del percorso più breve che collega due punti lungo una superficie o una struttura curva.
+
+A differenza della distanza euclidea, questa misura tiene conto della geometria della struttura dei dati.
+
+\subsection{Locally Linear Embedding}
+
+Il~Locally Linear Embedding (LLE)~cerca di preservare le relazioni locali tra i punti.
+
+L'idea è che ogni campione possa essere approssimato attraverso una combinazione lineare dei propri vicini.
+La rappresentazione a bassa dimensionalità cerca di mantenere queste stesse relazioni.
+
+\subsection{Kernel PCA}
+
+La Kernel PCA estende la PCA tradizionale utilizzando il concetto di kernel.
+
+Il kernel trick permette di rappresentare implicitamente i dati in uno spazio di dimensione superiore, dove alcune relazioni non lineari possono diventare più semplici da descrivere.
+
+\subsection{Random Projection}
+
+La Random Projection è una tecnica computazionalmente efficiente che riduce la dimensionalità proiettando i dati attraverso una matrice generata casualmente.
+
+Non cerca necessariamente di individuare le direzioni ottimali come la PCA, ma sfrutta proprietà matematiche che permettono di preservare approssimativamente le distanze tra i punti.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section{Algoritmo t-SNE}
+
+Il~t-SNE~è un algoritmo non lineare di riduzione dimensionale, particolarmente utilizzato per visualizzare dataset complessi.
+
+Il suo obiettivo consiste nel trasformare dati appartenenti a uno spazio ad alta dimensionalità in una rappresentazione a bassa dimensionalità, tipicamente: \[\mathbb{R}^D\longrightarrow\mathbb{R}^2\]Oppure: \[\mathbb{R}^D\longrightarrow\mathbb{R}^3\]La caratteristica fondamentale del t-SNE è che cerca di preservare le relazioni locali tra i campioni.
+
+In altre parole, se due punti sono molto vicini nello spazio originale, l'algoritmo cerca di mantenerli vicini anche nello spazio ridotto.
+
+Questo comportamento permette di individuare gruppi e strutture che potrebbero essere difficili da osservare direttamente in uno spazio con molte dimensioni.
+
+Il t-SNE appartiene alla famiglia dei metodi chiamati~Neighbor Embedding.
+
+L'idea consiste nel rappresentare la vicinanza tra i campioni attraverso probabilità.
+Supponiamo di avere un dataset: \[X={x_1,x_2,\ldots,x_n}\]Dove ogni campione appartiene a uno spazio con \(D\) dimensioni: \[x_i\in\mathbb{R}^D\]Vogliamo ottenere una nuova rappresentazione: \[Y={y_1,y_2,\ldots,y_n}\]Dove: \[y_i\in\mathbb{R}^d\]Con: \[d\ll D\]Il problema consiste nel trovare le coordinate \(y_i\) in modo che la vicinanza tra i punti nello spazio originale sia rappresentata adeguatamente nello spazio ridotto.
+
+Il t-SNE non cerca di preservare tutte le distanze originali.
+Si concentra soprattutto sulle relazioni tra i punti vicini.
+
+Questa caratteristica è importante perché permette di individuare strutture locali anche quando i dati sono distribuiti su superfici molto complesse.
+
+Il t-SNE è un algoritmo stocastico.
+
+Questo significa che il risultato può dipendere da inizializzazioni casuali e da altri aspetti dell'ottimizzazione.
+
+Applicando l'algoritmo più volte allo stesso dataset, possiamo ottenere rappresentazioni leggermente differenti.
+
+Un'altra caratteristica importante riguarda il cosiddetto effetto farfalla globale.
+
+Il t-SNE preserva soprattutto le relazioni locali, ma non garantisce che le distanze tra gruppi differenti siano rappresentative delle distanze originali.
+
+Pertanto:
+
+\begin{itemize}
+\tightlist
+\item
+  Due punti molto vicini nella rappresentazione possono essere realmente simili.
+\item
+  Due gruppi lontani nel grafico non necessariamente sono altrettanto distanti nello spazio originale.
+\item
+  Le dimensioni e le distanze tra cluster non devono essere interpretate come misure quantitative affidabili senza ulteriori verifiche.
+\end{itemize}
+
+Il primo passaggio dell'algoritmo consiste nel calcolare quanto due campioni siano simili nello spazio originale.
+
+Per farlo vengono utilizzate distribuzioni di probabilità gaussiane condizionali.
+
+Consideriamo due campioni: \[x_i,\ x_j\]
+La distanza euclidea quadratica tra questi campioni è: \[|x_i-x_j|^2\]Il t-SNE utilizza questa distanza per determinare quanto un punto sia probabilmente vicino a un altro.
+La probabilità condizionale che il punto \(x_j\) sia un vicino di \(x_i\) è definita come: \[p_{j|i}= \frac{ \exp\left(-\frac{|x_i-x_j|^2}{2\sigma_i^2}\right) }{  \sum_{k\neq i}  \exp\left(-\frac{|x_i-x_k|^2}{2\sigma_i^2}\right)}\]Dove:
+
+\begin{itemize}
+\tightlist
+\item
+  \(x_i\) è il punto di riferimento.
+\item
+  \(x_j\) è il possibile vicino.
+\item
+  \(\sigma_i\) controlla la larghezza della distribuzione gaussiana.
+\item
+  Il denominatore serve a normalizzare le probabilità.
+\end{itemize}
+
+Il risultato è una distribuzione di probabilità: \[\sum_{j\neq i}p_{j|i}=1\]Questo significa che, fissato un punto \(x_i\), le probabilità di tutti i suoi possibili vicini sommano a uno.
+
+Se \(x_j\) è molto vicino a \(x_i\), la distanza sarà piccola e il valore dell'esponenziale sarà relativamente elevato.
+
+Di conseguenza \(p_{j|i}\) sarà generalmente elevata.
+
+Al contrario, se i due punti sono molto distanti, la probabilità sarà generalmente piccola.
+Il t-SNE trasforma quindi le distanze geometriche in relazioni probabilistiche.
+
+Nella pratica non viene solitamente impostata direttamente la varianza \(\sigma_i\).
+
+Si utilizza invece un parametro chiamato~perplexity.
+La perplexity rappresenta, in maniera intuitiva, il numero effettivo di vicini che l'algoritmo considera per ogni punto.
+
+Una perplexity elevata indica che si vuole considerare un vicinato più ampio.
+Una perplexity bassa indica invece che si vuole dare maggiore importanza ai vicini più immediati.
+La perplexity è collegata all'entropia della distribuzione condizionale: \[Perplexity(P_i)=2^{H(P_i)} \]Dove: \[H(P_i)=-\sum_j p_{j|i}\log_2 p_{j|i}\]L'algoritmo cerca un valore di \(\sigma_i\) tale da ottenere la perplexity desiderata.
+
+Quindi la varianza viene adattata per ogni punto.
+
+Supponiamo di avere un dataset con molti punti concentrati in alcune regioni e altri punti molto isolati.
+
+Una distribuzione gaussiana con la stessa varianza per tutti i punti potrebbe non descrivere adeguatamente entrambe le situazioni.
+
+Il t-SNE utilizza quindi una varianza specifica per ciascun punto, permettendo di adattarsi alle differenti densità locali.
+
+Le probabilità condizionali non sono necessariamente simmetriche: \[p_{j|i}\neq p_{i|j}\]Questo accade perché la distribuzione gaussiana associata a un punto può avere una varianza differente rispetto a quella associata a un altro punto.
+
+Per semplificare l'ottimizzazione, il t-SNE costruisce una distribuzione congiunta simmetrica: \[p_{ij}=\frac{p_{j|i}+p_{i|j}}{2n}\]Dove \(n\) è il numero totale di campioni.
+
+Le probabilità risultanti soddisfano: \[p_{ij}=p_{ji} \]In questo modo otteniamo una rappresentazione probabilistica delle relazioni tra le coppie di punti nello spazio originale.
+
+Dopo aver calcolato le probabilità nello spazio originale, dobbiamo inizializzare una nuova rappresentazione dei dati nello spazio a bassa dimensionalità.
+
+Supponiamo di voler ottenere una rappresentazione bidimensionale: \[y_i= \begin{bmatrix}  y_{i1}\\ y_{i2} \end{bmatrix}\]Il t-SNE deve trovare le coordinate di tutti i punti in modo che le loro relazioni locali siano il più possibile simili a quelle originali.
+
+Per misurare la vicinanza nello spazio ridotto utilizza una distribuzione t di Student con un grado di libertà, equivalente alla distribuzione di Cauchy.
+
+La probabilità di somiglianza tra due punti è: \[q_{ij}= \frac{ (1+|y_i-y_j|^2)^{-1}  }{ \sum_{k\neq l} (1+|y_k-y_l|^2)^{-1} }\]Anche queste probabilità sono normalizzate: \[\sum_{i\neq j}q_{ij}=1\]
+La distribuzione t presenta code più pesanti rispetto a una distribuzione gaussiana.
+
+Questa caratteristica è fondamentale per il comportamento del t-SNE.
+
+Durante la riduzione dimensionale, molti punti che nello spazio originale erano distanti potrebbero finire vicini nello spazio ridotto.
+
+Questo fenomeno è conosciuto come~crowding problem.
+
+La distribuzione t permette di assegnare probabilità relativamente maggiori alle distanze più ampie rispetto a quanto farebbe una distribuzione gaussiana.
+
+In questo modo i punti possono essere distribuiti più liberamente nello spazio ridotto, riducendo il problema dell'affollamento.
+
+A questo punto abbiamo due distribuzioni di probabilità:
+
+\begin{itemize}
+\tightlist
+\item
+  \(P\): rappresenta le somiglianze nello spazio originale.
+\item
+  \(Q\): rappresenta le somiglianze nello spazio ridotto.
+\end{itemize}
+
+Il nostro obiettivo è rendere queste distribuzioni il più possibile simili.
+
+Per farlo utilizziamo la~divergenza di Kullback-Leibler (KL).
+
+La funzione obiettivo del t-SNE è: \[C= \sum_i\sum_{j\neq i}p_{ij}\log\left(\frac{p_{ij}}{q_{ij}}\right)\]
+La divergenza KL misura quanto due distribuzioni di probabilità differiscono tra loro.
+
+Un valore elevato indica una discrepanza significativa.
+Un valore vicino a zero indica invece che le distribuzioni sono molto simili.
+
+Il t-SNE cerca quindi di minimizzare: \[Y^*=\arg\min_Y C\]Dove \(Y\) rappresenta l'insieme delle coordinate dei punti nello spazio ridotto.
+
+Per minimizzare la funzione obiettivo viene utilizzata la discesa del gradiente.
+
+Durante l'ottimizzazione le coordinate dei punti vengono aggiornate iterativamente, cercando di ridurre la divergenza KL.
+
+La divergenza KL non è simmetrica: \[KL(P|Q)\neq KL(Q|P)\]Nel caso del t-SNE questo significa che una distribuzione di vicinanza originale che assegna una probabilità elevata a una coppia di punti tende a essere preservata con particolare attenzione.
+
+Al contrario, alcune relazioni presenti nello spazio ridotto ma poco significative nello spazio originale possono essere penalizzate meno severamente.
+
+Questo contribuisce a spiegare perché il t-SNE tende a preservare soprattutto le strutture locali.
+
+PCA e t-SNE sono entrambe tecniche di riduzione dimensionale, ma presentano differenze sostanziali.
+
+Usiamo la PCA Quando vogliamo ridurre la dimensionalità conservando la maggior quantità possibile di varianza, invece, usiamo la t-SNE quando vogliamo visualizzare dataset complessi e individuare gruppi di punti che presentano relazioni locali.
+
+È importante ricordare che il t-SNE non dovrebbe essere utilizzato automaticamente come sostituto della PCA in qualsiasi problema di machine learning.
+
+È soprattutto uno strumento di esplorazione e visualizzazione.

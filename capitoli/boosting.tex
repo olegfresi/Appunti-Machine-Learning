@@ -1,0 +1,185 @@
+% !TeX root = ../main.tex
+Il Boosting è una famiglia di metodi ensemble in cui i modelli vengono costruiti sequenzialmente.
+
+Questa è la differenza più importante rispetto al Bagging.
+
+Nel Bagging, ciascun modello viene addestrato su un dataset bootstrap senza dover conoscere i risultati dei modelli precedenti.
+
+Nel Boosting, invece, il modello costruito a un determinato passo dipende, direttamente o indirettamente, da ciò che è stato appreso nei passi precedenti.
+
+L'idea è:
+
+\begin{quote}
+Se i modelli precedenti hanno avuto difficoltà a classificare alcuni campioni, il procedimento di apprendimento successivo deve prestare maggiore attenzione a quei campioni.
+\end{quote}
+
+Non tutti gli algoritmi di Boosting utilizzano esattamente questa strategia: per esempio, il Gradient Boosting costruisce nuovi modelli per ridurre una funzione di perdita, spesso attraverso l'approssimazione di gradienti o residui.
+
+\subsection{Differenza formale fra Bagging e Boosting}
+
+Nel Bagging abbiamo: \[f_1=A(D^{(1)})\]\[ f_2=A(D^{(2)})\]\[\vdots\]\[ f_T=A(D^{(T)})\]
+
+Ogni modello è costruito indipendentemente dagli altri, condizionatamente ai dati e alle estrazioni effettuate.
+
+Nel Boosting, possiamo invece rappresentare il processo come: \[ f_1=A(D,w^{(1)}) \]\[f_2=A(D,w^{(2)})\]\[\vdots\]\[f_T=A(D,w^{(T)})\]dove: \[w^{(t)}=(w_1^{(t)},\ldots,w_n^{(t)})\]è il vettore dei pesi dei campioni all'iterazione \(t\).
+
+Questi pesi cambiano durante l'addestramento in funzione delle prestazioni dei classificatori precedenti. Perciò: \[ w^{(t+1)} = U(w^{(t)},f_t,D)\]dove \(U\) rappresenta una regola di aggiornamento.
+
+Questa relazione esprime matematicamente la dipendenza sequenziale.
+
+Negli algoritmi di classificazione tradizionali, spesso consideriamo tutti i campioni ugualmente importanti.
+
+Per esempio, l'errore di classificazione empirico è: \[ E(f;D)= \frac1n\sum_{i=1}^{n} \mathbb 1[f(x_i)\neq y_i] \]Ogni errore contribuisce allo stesso modo.
+
+Possiamo però generalizzare questa funzione introducendo dei pesi: \[E_w(f;D)= \sum_{i=1}^{n}w_i \mathbb 1[f(x_i)\neq y_i]\]con: \[ w_i\geq0,\qquad\sum_{i=1}^{n}w_i=1\]Ora un errore su un campione con peso elevato contribuisce maggiormente all'errore complessivo.
+
+Questo significa che, durante l'addestramento, il classificatore viene incentivato a classificare correttamente i campioni con peso maggiore.
+
+Nel Boosting basato su AdaBoost, i pesi vengono aggiornati per attribuire maggiore importanza ai campioni classificati erroneamente.
+
+Il Boosting, tuttavia, può produrre un modello più complesso.
+
+Supponiamo che ciascun classificatore debole sia capace di rappresentare soltanto una relazione semplice.
+
+Un singolo decision stump, per esempio, può dividere lo spazio delle feature in due regioni.
+Ma se combiniamo numerosi stump attraverso una somma pesata: \[ F_T(x)=\sum_{t=1}^{T}\alpha_t h_t(x)\]otteniamo una funzione molto più articolata.
+
+La previsione complessiva dipende da numerose condizioni, ciascuna rappresentata da un classificatore.
+
+Nel caso binario, possiamo prendere il segno della somma: \[ H_T(x)=\operatorname{sign} \left(\sum_{t=1}^{T}\alpha_t h_t(x)\right)\]Quindi, anche se ogni singolo \(h_t\) è semplice, la loro combinazione può rappresentare una regola decisionale complessa.
+
+Questo è uno dei principi fondamentali del Boosting.
+
+\section{AdaBoost}
+
+AdaBoost significa Adaptive Boosting.
+
+È un algoritmo di Boosting in cui i pesi dei campioni vengono modificati progressivamente per adattare l'attenzione dei classificatori successivi agli errori commessi.
+
+Ci sono tre passaggi fondamentali:
+
+\begin{enumerate}
+\tightlist
+\item
+  Assegnare inizialmente lo stesso peso a tutti i campioni e addestrare un classificatore debole.
+\item
+  Aumentare l'importanza dei campioni classificati erroneamente.
+\item
+  Ripetere il procedimento fino a raggiungere un criterio di arresto.
+\end{enumerate}
+
+Consideriamo un problema di classificazione binaria.
+Per comodità matematica, rappresentiamo le classi con: \[\mathcal Y=\{-1,+1\}\]Il dataset è: \[D_n=\{(x_i,y_i)\}_{i=1}^{n}\]con: \[ y_i\in\{-1,+1\}\]Anche i classificatori deboli restituiscono: \[h_t(x)\in\{-1,+1\}\]L'algoritmo costruisce \(T\) classificatori: \[h_1,h_2,\ldots,h_T\]e assegna a ciascuno un coefficiente: \[ \alpha_1,\alpha_2,\ldots,\alpha_T \]La previsione finale è: \[H_T(x)=\operatorname{sign} \left(\sum_{t=1}^{T}\alpha_t h_t(x)\right)\]Il coefficiente \(\alpha_t\) misura il contributo del classificatore \(h_t\) alla decisione finale.
+
+All'inizio nessun campione ha ancora ricevuto un trattamento particolare.
+Perciò assegniamo pesi uniformi: \[w_i^{(1)}=\frac1n\]per ogni \(i=1,\ldots,n\)
+
+La somma dei pesi è: \[ \sum_{i=1}^{n}w_i^{(1)} = \sum_{i=1}^{n}\frac1n = 1\]Quindi i pesi formano una distribuzione di probabilità discreta sui campioni di training.
+
+All'iterazione \(t\), l'algoritmo addestra un classificatore: \[h_t:\mathcal X\rightarrow\{-1,+1\}\]utilizzando i pesi correnti: \[ w_1^{(t)},\ldots,w_n^{(t)}\]L'obiettivo è ottenere un classificatore con un errore pesato sufficientemente basso.
+
+Definiamo: \[ \varepsilon_t= \sum_{i=1}^{n}w_i^{(t)} \mathbb 1[h_t(x_i)\neq y_i]\]Questa formula misura la somma totale dei pesi associata ai campioni classificati erroneamente.
+
+Non conta semplicemente quanti campioni sono sbagliati.
+Tiene conto anche della loro importanza.
+
+Se i pesi sommano a 1, allora: \[ 0\leq\varepsilon_t\leq1\]Nella formulazione standard di AdaBoost binario, desideriamo un classificatore con: \[ \varepsilon_t<\frac12\]Un classificatore con errore esattamente pari a \(\frac{1}{2}\) non fornisce un contributo utile secondo la regola standard dei coefficienti.
+
+Dopo aver calcolato l'errore pesato, AdaBoost assegna al classificatore il coefficiente: \[\alpha_t= \frac12\ln\left(\frac{1-\varepsilon_t}{\varepsilon_t}\right)\]Questa formula è fondamentale.
+
+Vediamo il suo significato.
+
+Se: \[\varepsilon_t<0.5\]allora: \[ 1-\varepsilon_t>\varepsilon_t\]e quindi: \[\frac{1-\varepsilon_t}{\varepsilon_t}>1\]Il logaritmo di un numero maggiore di 1 è positivo: \[ \alpha_t>0 \]Più l'errore è piccolo, maggiore tende a essere il coefficiente.
+
+Questo significa che un classificatore più accurato, secondo l'errore pesato, riceve generalmente un peso maggiore nella combinazione finale.
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{AdaBoost image.png}\end{center}
+
+\subsection{Approfondimento}
+
+AdaBoost può essere interpretato come una procedura che minimizza progressivamente una funzione di perdita esponenziale.
+
+Definiamo una funzione di punteggio: \[F(x)=\sum_{s=1}^{t-1}\alpha_s h_s(x)\]Alla nuova iterazione aggiungiamo: \[ \alpha h_t(x)\]La funzione diventa: \[ F_{\text{new}}(x)=F(x)+\alpha h_t(x)\]Consideriamo la perdita esponenziale: \[ L(F)=\sum_{i=1}^{n}e^{-y_iF(x_i)}\]Vogliamo scegliere \(\alpha\) in modo da minimizzare: \[L(F+\alpha h_t)\]Sostituendo: \[ L= \sum_{i=1}^{n} e^{-y_iF(x_i)} e^{-\alpha y_ih_t(x_i)}\]I fattori: \[e^{-y_iF(x_i)}\]sono proporzionali ai pesi correnti dei campioni.
+
+Dopo la normalizzazione, possiamo scrivere il problema come: \[\min_\alpha \sum_{i=1}^{n} w_i^{(t)}e^{-\alpha y_ih_t(x_i)}\]Ora osserviamo che: \[ y_ih_t(x_i)= \begin{cases} +1 & \text{classificazione corretta}\\ -1 & \text{classificazione errata} \end{cases} \]Quindi, per i campioni classificati correttamente: \[ e^{-\alpha y_ih_t(x_i)}=e^{-\alpha}\]Per quelli classificati erroneamente: \[ e^{-\alpha y_ih_t(x_i)}=e^{+\alpha}\]La somma dei pesi dei campioni errati è \(\varepsilon_t\).
+Quella dei campioni corretti è: \(1-\varepsilon_t\).
+Pertanto il problema si riduce a minimizzare: \[ Z(\alpha)= (1-\varepsilon_t)e^{-\alpha} + \varepsilon_t e^\alpha\]Deriviamo rispetto ad \(\alpha\): \[ Z'(\alpha)= -(1-\varepsilon_t)e^{-\alpha} + \varepsilon_t e^\alpha\]Poniamo la derivata uguale a zero: \[ -(1-\varepsilon_t)e^{-\alpha} + \varepsilon_t e^\alpha=0 \]Portiamo il primo termine dall'altra parte: \[ \varepsilon_t e^\alpha = (1-\varepsilon_t)e^{-\alpha}\]Moltiplichiamo entrambi i membri per \(e^\alpha\): \[\varepsilon_t e^{2\alpha} = 1-\varepsilon_t\]Dividiamo per \(\varepsilon_t\): \[e^{2\alpha}= \frac{1-\varepsilon_t}{\varepsilon_t}\]Applichiamo il logaritmo naturale: \[2\alpha= \ln\left(\frac{1-\varepsilon_t}{\varepsilon_t}\right)\]Infine dividiamo per 2: \[ \alpha_t= \frac12\ln\left(\frac{1-\varepsilon_t}{\varepsilon_t}\right)\]Abbiamo quindi ricavato la formula direttamente dalla minimizzazione della perdita esponenziale.
+La derivata seconda di \(Z\) è positiva, perciò, quando \(0<\varepsilon_t<1\), il punto stazionario è un minimo.
+
+Una volta calcolato \(\alpha_t\), dobbiamo modificare i pesi.
+
+La formula standard è: \[ w_i^{(t+1)} = \frac{ w_i^{(t)} e^{-\alpha_t y_i h_t(x_i)} }{ Z_t } \]Dove: \[Z_t= \sum_{i=1}^{n} w_i^{(t)} e^{-\alpha_t y_i h_t(x_i)}\]è la costante di normalizzazione.
+
+Serve a garantire che: \[\sum_{i=1}^{n}w_i^{(t+1)}=1\]
+
+Ora, se
+
+\begin{itemize}
+\item
+  il campione è classificato correttamente, se
+  \[y_i=h_t(x_i)\]allora: \[ y_ih_t(x_i)=1\]
+
+  quindi: \[ w_i^{(t+1)} = \frac{w_i^{(t)}e^{-\alpha_t}}{Z_t}\]
+
+  \begin{itemize}
+  \tightlist
+  \item
+    se il campione non è classificato correttamente, se \[ y_i\neq h_t(x_i)\]
+  \end{itemize}
+
+  allora \[ y_ih_t(x_i)=-1 \]
+  quindi: \[w_i^{(t+1)} = \frac{w_i^{(t)}e^{+\alpha_t}}{Z_t}\]
+  Poiché \(\alpha_t>0\), il fattore \(e^{+\alpha_t}\) è maggiore del fattore \(e^{-\alpha_t}\).
+
+  Perciò il rapporto fra il nuovo peso di un campione errato e quello di un campione corretto, a parità di peso precedente, è: \[ \frac{e^{+\alpha_t}}{e^{-\alpha_t}} = e^{2\alpha_t} \]
+  Questo spiega matematicamente perché gli esempi classificati erroneamente ricevono maggiore importanza relativa.
+
+  Non si tratta di un aumento casuale dei pesi: è la conseguenza della regola di aggiornamento derivata dalla perdita esponenziale.
+\end{itemize}
+
+\subsection{Algoritmo AdaBoost}
+
+Possiamo ora descrivere il procedimento in maniera formale.
+
+\begin{tip}[{Algoritmo AdaBoost}]
+
+\textbf{INPUT:}
+
+Dataset \(D_n\),
+Algoritmo di apprendimento debole \(A\),
+numero massimo di iterazioni \(T\).
+
+\end{tip}
+
+\textbf{INIZIALIZZAZIONE}:
+\[ w_i^{(1)}=\frac1n\]
+Per ogni iterazione \(t=1,\ldots,T\):
+
+\begin{quote}
+\begin{enumerate}
+\tightlist
+\item
+  Addestriamo il classificatore \(h_t\) utilizzando i pesi \(w_i^{(t)}\).
+\item
+  Calcoliamo l'errore pesato \(\varepsilon_t\).
+\item
+  Calcoliamo il coefficiente \(\alpha_t\).
+\item
+  Aggiorniamo i pesi dei campioni.
+\item
+  Normalizziamo i pesi.
+\end{enumerate}
+
+\textbf{OUTPUT}
+\[H_T(x)= \operatorname{sign} \left(\sum_{t=1}^{T}\alpha_t h_t(x)\right)\]
+\end{quote}
+
+Se un classificatore ha errore nullo, l'algoritmo può fermarsi perché la formula di \(\alpha_t\) tenderebbe all'infinito.
+
+Se l'errore non è sufficientemente inferiore a \(\frac{1}{2}\), la procedura standard deve gestire questa condizione, per esempio interrompendo il training o scegliendo un altro classificatore.
+
+AdaBoost può essere efficace quando i classificatori deboli riescono progressivamente a correggere gli errori precedenti.
+
+Tuttavia, i campioni difficili possono includere anche osservazioni rumorose o etichette sbagliate. Attribuire loro pesi elevati può quindi essere problematico.
+
+Inoltre, a differenza del Bagging, la dipendenza sequenziale rende meno immediata la parallelizzazione delle iterazioni.

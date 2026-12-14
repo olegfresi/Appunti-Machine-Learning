@@ -1,0 +1,278 @@
+% !TeX root = ../main.tex
+Supponiamo di avere un dataset di training composto da~\(N\)~osservazioni: \[ D=\{(x_i,y_i)\}_{i=1}^{N}\]Ogni osservazione è rappresentata da una coppia~\((x_i,y_i)\), dove:
+
+\begin{itemize}
+\tightlist
+\item
+  \(x_i \in \mathbb{R}^d\)~è il vettore delle feature dell'osservazione.
+\item
+  \(y_i \in \{-1,+1\}\)~è l'etichetta che identifica la classe di appartenenza.
+\end{itemize}
+
+In particolare:
+
+\begin{itemize}
+\tightlist
+\item
+  \(y_i=+1\): l'osservazione appartiene alla classe positiva.
+\item
+  \(y_i=-1\): l'osservazione appartiene alla classe negativa.
+\end{itemize}
+
+Il parametro~\(d\)~indica il numero di caratteristiche utilizzate per descrivere ogni osservazione.
+
+L'obiettivo del problema è imparare un classificatore, ovvero trovare una funzione matematica: \[f:\mathbb{R}^d\rightarrow\mathbb{R}\]Tale funzione riceve in ingresso un'osservazione~\(x_i\)~e restituisce un valore numerico.
+La classificazione viene effettuata osservando il segno del risultato: \[\hat{y}_i= \begin{cases} +1 & \text{se } f(x_i)\geq 0\\ -1 & \text{se } f(x_i)<0 \end{cases}\]Quindi:
+
+\begin{itemize}
+\tightlist
+\item
+  Se~\(f(x_i)\)~è positivo o nullo, il classificatore assegna l'etichetta~\(+1\).
+\item
+  Se~\(f(x_i)\)~è negativo, il classificatore assegna l'etichetta~\(-1\).
+\end{itemize}
+
+L'obiettivo è trovare una funzione che assegni correttamente a ogni osservazione la propria classe.
+
+Per verificare se un'osservazione è stata classificata correttamente, possiamo utilizzare la seguente condizione: \[{y_i\cdot f(x_i)>0}\]
+Pertanto:
+
+\begin{itemize}
+\tightlist
+\item
+  Se~\({y_i\cdot f(x_i)>0}\), la classificazione è corretta.
+\item
+  Se~\({y_i\cdot f(x_i)<0}\), la classificazione è errata.
+\item
+  Se~\({y_i\cdot f(x_i)=0}\), l'osservazione si trova sul confine decisionale.
+\end{itemize}
+
+Questa espressione verifica che il segno della previsione del classificatore coincida con quello dell'etichetta reale.
+
+Una~Support Vector Machine~è un algoritmo di Machine Learning utilizzato per risolvere problemi di classificazione.
+Nel caso di una SVM lineare, assumiamo che i dati siano separabili linearmente, ovvero che sia possibile individuare un iperpiano capace di separare le osservazioni appartenenti alle due classi.
+
+A seconda del numero di caratteristiche:
+
+\begin{itemize}
+\tightlist
+\item
+  Con~\(d=2\), l'iperpiano è una retta.
+\item
+  Con~\(d=3\), l'iperpiano è un piano.
+\item
+  Con~\(d>3\), si parla genericamente di iperpiano.
+\end{itemize}
+
+La particolarità delle SVM è che non si limitano a trovare un iperpiano che separi le due classi, ma cercano l'iperpiano che massimizza il margine, ovvero la distanza tra il confine decisionale e le osservazioni più vicine appartenenti alle due classi.
+Queste osservazioni più vicine sono chiamate~Support Vector.
+
+Per una SVM lineare, la funzione di classificazione assume la forma: \[f(x)=w\cdot x+b\]Dove:
+
+\begin{itemize}
+\tightlist
+\item
+  \(x\)~è il vettore delle caratteristiche dell'osservazione.
+\item
+  \(w\)~è il vettore dei pesi.
+\item
+  \(b\)~è il bias.
+\item
+  \(w\cdot x\)~rappresenta il prodotto scalare tra i vettori~\(w\)~e~\(x\).
+\end{itemize}
+
+I parametri~\(w\)~e~\(b\)~determinano la posizione e l'orientamento dell'iperpiano che separa le due classi.
+L'iperpiano decisionale è definito dalla condizione: \[w\cdot x+b=0\]Il classificatore assegna quindi: \[f(x)= \begin{cases} \geq 0 & \text{classe positiva}\\ <0 & \text{classe negativa} \end{cases}\]
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261202150821.png}\end{center}
+
+Tuttavia abbiamo sempre il problema di determinare quale iperpiano sia quello
+ottimale:
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261202150850.png}\end{center}
+
+Il vettore~\(w\)~determina l'orientamento dell'iperpiano, mentre il termine~\(b\)~ne influenza la posizione.
+
+La SVM non cerca semplicemente un iperpiano che separi le due classi, ma vuole individuare quello che garantisce la maggiore distanza possibile dalle osservazioni più vicine.
+Questo ci porta a introdurre il concetto di~\textbf{margine}.
+
+Il margine di un classificatore rappresenta la distanza tra il confine decisionale e i campioni più vicini appartenenti alle due classi.
+
+Indicando con:
+
+\begin{itemize}
+\tightlist
+\item
+  \(d^+\)~la distanza minima tra l'iperpiano e i campioni della classe positiva;
+\item
+  \(d^-\)~la distanza minima tra l'iperpiano e i campioni della classe negativa;
+\end{itemize}
+
+il margine complessivo è: \[d=d^++d^-\]I classificatori ad ampio margine cercano di massimizzare questa distanza.
+Le SVM seguono proprio questo principio: tra tutti gli iperpiani che separano correttamente le classi, selezionano quello che massimizza il margine.
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261202180847.png}\end{center}
+
+Per calcolare il margine, consideriamo l'iperpiano decisionale: \[w\cdot x+b=0\]La distanza di un punto~\(x\)~da questo iperpiano è: \[d(x,H)=\frac{|w\cdot x+b|}{\|w\|}\]
+Dove~\(\|w\|\)~rappresenta la norma euclidea del vettore dei pesi: \[\|w\|=\sqrt{w_1^2+w_2^2+\ldots+w_d^2}\]Nella formulazione standard della SVM, i due margini vengono normalizzati in modo da essere individuati dagli iperpiani: \[ H_1:w\cdot x+b=1\]\[H_2:w\cdot x+b=-1\]La distanza tra questi due iperpiani è: \[d=\frac{2}{\|w\|}\]Questa formula evidenzia un'importante proprietà:~il margine è inversamente proporzionale alla norma del vettore dei pesi.
+
+Di conseguenza:
+
+\begin{itemize}
+\tightlist
+\item
+  Se~\(\|w\|\)~diminuisce, il margine aumenta.
+\item
+  Se~\(\|w\|\)~aumenta, il margine diminuisce.
+\end{itemize}
+
+Massimizzare il margine equivale quindi a minimizzare la norma di~\(w\).
+
+I Support Vector, sono i campioni del dataset che si trovano più vicini all'iperpiano decisionale e che contribuiscono direttamente alla sua determinazione.
+
+Nel caso della SVM lineare a margine rigido, questi punti si trovano esattamente sui due iperpiani che delimitano il margine: \[H_1:w\cdot x_i+b=1\]\[H_2:w\cdot x_j+b=-1\]
+I Support Vector sono quindi i punti che determinano la distanza minima tra le due classi e, di conseguenza, l'ampiezza del margine.
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261202181334.png}\end{center}
+
+Una proprietà fondamentale delle SVM è che~la posizione dell'iperpiano ottimale dipende direttamente dai Support Vector, mentre i punti che si trovano sufficientemente lontani dal margine non influenzano direttamente la soluzione.
+
+Questo significa che non tutti i campioni del dataset hanno la stessa importanza nella definizione del classificatore.
+
+È importante precisare che il numero di Support Vector non è necessariamente fisso: può variare in base alla distribuzione dei dati. In particolare, per un iperpiano in uno spazio di dimensione~\(d\), in una configurazione generica sono sufficienti almeno~\(d+1\)~punti per determinarne un supporto geometrico, ma non esiste un limite generale che imponga esattamente~\(d+1\)~Support Vector.
+
+Come visto, l'obiettivo della SVM consiste nel trovare l'iperpiano che massimizza il margine.
+Per fare questo, bisogna introdurre un vincolo che garantisca che ogni campione sia classificato correttamente e si trovi al di fuori del margine.
+
+Il vincolo è: \[y_i(w\cdot x_i+b)\geq1 \qquad \forall i=1,\ldots,N\]
+
+Analizziamo i due casi.
+
+\textbf{Classe positiva:}~se~\(y_i=+1\), otteniamo: \[ w\cdot x_i+b\geq1\]
+
+\textbf{Classe negativa:}~se~\(y_i=-1\), otteniamo: \[w\cdot x_i+b\leq-1\]
+In questo modo garantiamo che i campioni positivi si trovino oltre il margine positivo e quelli negativi oltre il margine negativo.
+Il problema di ottimizzazione può quindi essere espresso come: \[\max_{w,b}\frac{2}{\|w\|}\]soggetto a: \[y_i(w\cdot x_i+b)\geq1 \qquad \forall i\]Poiché massimizzare~\(\frac{2}{|w\|}\)~equivale a minimizzare~\(\|w\|\), possiamo riscrivere il problema come: \[\min_{w,b}\|w\|\]soggetto a: \[ y_i(w\cdot x_i+b)\geq1 \qquad \forall i\]
+Per comodità matematica, invece di minimizzare direttamente la norma, si utilizza il suo quadrato: \[\begin{aligned} \min_{w,b}\quad &\frac{1}{2}\|w\|^2\\ \text{soggetto a}\quad &y_i(w\cdot x_i+b)\geq1\\ &i=1,\ldots,N \end{aligned}\]Il fattore~\(\frac{1}{2}\)~non modifica la soluzione del problema, ma semplifica i calcoli delle derivate.
+
+Questa formulazione prende il nome di~Hard Margin SVM, ovvero SVM a margine rigido.
+
+Il termine~Hard Margin~indica che tutti i campioni devono rispettare rigorosamente il vincolo di separazione. Questo approccio funziona quindi solamente quando i dati sono linearmente separabili.
+
+Inoltre, il vincolo utilizza sia le caratteristiche~\(x_i\), sia le etichette reali~\(y_i\). Si tratta pertanto di un algoritmo di apprendimento supervisionato.
+
+Nelle applicazioni reali, i dataset non sono sempre perfettamente separabili.
+Potrebbero esserci osservazioni sovrapposte, rumore nei dati oppure campioni appartenenti a una classe che si trovano nella regione occupata prevalentemente dall'altra classe.
+
+In queste situazioni, la Hard Margin SVM non riesce a soddisfare tutti i vincoli contemporaneamente.
+
+Per risolvere questo problema viene introdotta la~Soft Margin SVM, che permette ad alcune osservazioni di violare il margine e, in alcuni casi, anche di essere classificate erroneamente.
+
+Per consentire queste violazioni vengono introdotte delle variabili aggiuntive, chiamate~slack variables e indicate con~\(\xi_i\).
+
+A ogni osservazione viene associata una variabile: \[ \xi_i\geq0 \]Il vincolo della Hard Margin SVM: \[y_i(w\cdot x_i+b)\geq1\]viene sostituito dal seguente: \[y_i(w\cdot x_i+b)\geq1-\xi_i\]La variabile~\(\xi_i\)~determina quanto il campione viola il vincolo originale.
+
+In particolare:
+
+\begin{itemize}
+\tightlist
+\item
+  \(\xi_i=0\): il campione rispetta completamente il margine.
+\item
+  \(0<\xi_i<1\): il campione è classificato correttamente, ma si trova all'interno del margine.
+\item
+  \(\xi_i=1\): il campione si trova sul confine decisionale.
+\item
+  \(\xi_i>1\): il campione è classificato erroneamente.
+\end{itemize}
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261202182318.png}\end{center}
+
+L'introduzione delle variabili di slack permette di gestire dataset non perfettamente separabili.
+
+Tuttavia, non vogliamo che tutte le osservazioni possano violare liberamente i vincoli, perché questo potrebbe portare a un classificatore poco efficace.
+
+Per questo motivo viene introdotto un parametro di regolarizzazione chiamato~\(C\), che controlla quanto penalizzare le violazioni.
+
+Il problema di ottimizzazione diventa: \[\begin{aligned} \min_{w,b,\xi}\quad& \frac{1}{2}\|w\|^2+C\sum_{i=1}^{N}\xi_i\\ \text{soggetto a}\quad& y_i(w\cdot x_i+b)\geq1-\xi_i\\ &\xi_i\geq0 \end{aligned}\]
+La funzione obiettivo contiene due termini:
+
+\begin{enumerate}
+\tightlist
+\item
+  \(\frac{1}{2}\|w\|^2\): cerca di massimizzare il margine.
+\item
+  \(C\sum_i\xi_i\): penalizza le violazioni del margine.
+\end{enumerate}
+
+Il parametro~\(C\)~determina il compromesso tra questi due obiettivi.
+
+Quando~\(C\)~\textbf{è piccolo:}
+
+\begin{itemize}
+\tightlist
+\item
+  Le violazioni vengono penalizzate meno.
+\item
+  Il modello tollera un numero maggiore di punti all'interno del margine o classificati erroneamente.
+\item
+  Si tende a privilegiare un margine più ampio.
+\item
+  La regolarizzazione è più forte.
+\end{itemize}
+
+Quando~\(C\)~\textbf{è grande:}
+
+\begin{itemize}
+\tightlist
+\item
+  Le violazioni vengono penalizzate maggiormente.
+\item
+  Il modello cerca di classificare correttamente il maggior numero possibile di campioni.
+\item
+  Si tende a privilegiare un margine più stretto.
+\item
+  Aumenta il rischio di overfitting.
+\end{itemize}
+
+Nel limite~\(C\rightarrow+\infty\), le violazioni diventano estremamente costose e, se il dataset è separabile, si tende a recuperare la soluzione Hard Margin.
+
+Il parametro~\(C\)~viene scelto dall'utente, generalmente attraverso tecniche di validazione come la~Cross Validation.
+
+Le variabili di slack possono essere espresse direttamente attraverso il risultato del classificatore.
+
+Partiamo dal vincolo: \[y_i(w\cdot x_i+b)\geq1-\xi_i\]Portando i termini dall'altra parte: \[\xi_i\geq1-y_i(w\cdot x_i+b)\]Ricordando che~\(\xi_i\geq0\), il valore minimo che può assumere la variabile di slack è: \[\xi_i=\max(0,1-y_i(w\cdot x_i+b))\]Questa espressione prende il nome di~Hinge Loss.
+
+La funzione di perdita può quindi essere definita come: \[L(y_i,f(x_i))=\max(0,1-y_i f(x_i))\]La Hinge Loss misura quanto un campione viola il margine:
+
+\begin{itemize}
+\tightlist
+\item
+  Se~\(y_i f(x_i)\geq1\), la perdita è zero.
+\item
+  Se~\(0<y_i f(x_i)<1\), il campione è classificato correttamente, ma si trova all'interno del margine.
+\item
+  Se~\(y_i f(x_i)\leq0\), il campione è classificato erroneamente oppure si trova sul confine decisionale.
+\end{itemize}
+
+La Hinge Loss permette quindi di penalizzare non soltanto gli errori di classificazione, ma anche i campioni correttamente classificati che non rispettano il margine desiderato.
+
+Sostituendo le variabili di slack con la Hinge Loss, possiamo riscrivere il problema della Soft Margin SVM senza vincoli espliciti: \[\min_{w,b} \frac{1}{2}\|w\|^2+ C\sum_{i=1}^{N} \max(0,1-y_i(w\cdot x_i+b))\]
+Il primo termine cerca di mantenere il margine ampio, mentre il secondo penalizza le violazioni.
+
+Questa formulazione è particolarmente importante perché permette di interpretare la SVM come un modello che combina~regolarizzazione e funzione di perdita.
+
+Nel caso Soft Margin, i Support Vector possono trovarsi in diverse posizioni:
+
+\begin{itemize}
+\tightlist
+\item
+  Sui margini, quando~\(y_i f(x_i)=1\).
+\item
+  All'interno del margine, quando~\(0<y_i f(x_i)<1\).
+\item
+  Sul confine decisionale o dalla parte sbagliata, quando~\(y_i f(x_i)\leq0\).
+\end{itemize}
+
+I campioni che si trovano ben oltre il margine e hanno perdita nulla, invece, non contribuiscono direttamente alla soluzione.
+
+Più precisamente, nella formulazione standard, sono i campioni con perdita Hinge positiva oppure quelli sul margine a poter avere un ruolo diretto nella determinazione dell'iperpiano.

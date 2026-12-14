@@ -1,0 +1,11 @@
+% !TeX root = ../main.tex
+One-Hot Encoding e Label Encoding sono due tecniche comuni per convertire variabili categoriche, nel nostro caso feature, in numeriche, facilitando l'utilizzo di tali dati in modelli che richiedono input numerici.
+One-Hot Encoding crea una nuova variabile binaria per ciascuna categoria presente nella variabile categorica. Ogni categoria viene rappresentata da una colonna separata, e solo una di queste colonne avrà il valore 1, mentre le altre saranno 0. Questa tecnica è utile quando le categorie non hanno un ordine intrinseco, come ad esempio colori, città o giorni della settimana.
+
+La \textbf{One-Hot Encoding} evita di introdurre correlazioni numeriche artificiali tra feature, garantendo che il modello non interpreti erroneamente una gerarchia o una distanza tra le categorie. Tuttavia, uno svantaggio è che può generare un numero elevato di colonne in presenza di molte categorie, aumentando la complessità del data-set.
+
+La \textbf{Label Encoding}, invece, assegna un valore numerico a ciascuna feature.
+Sebbene sia una tecnica più semplice e conservi la struttura del data-set senza aumentarne le dimensioni, Label Encoding introduce un rischio di bias numerico.
+
+Assegnando valori consecutivi, il modello potrebbe interpretare le categorie come sequenze ordinate o con una distanza intrinseca tra loro. Nel caso dei giorni della settimana, per esempio, viene imposto un ordine che può portare il modello a pensare che il Lunedì e la Domenica siano più distanti di quanto lo siano realmente nel contesto di cicli settimanali, o che ci sia una correlazione tra i valori numerici che non esiste nella realtà.
+Quando si usano variabili categoriche prive di ordini logici, come i giorni della settimana, è preferibile utilizzare One-Hot Encoding per evitare di imporre una correlazione numerica o una distanza che non riflettono la natura dei dati.

@@ -1,0 +1,162 @@
+% !TeX root = ../main.tex
+Esistono diverse funzioni Kernel che possono essere utilizzate nelle Support Vector Machine.
+Ognuna presenta caratteristiche specifiche e può risultare più o meno adatta in base alla natura del problema da risolvere.
+
+I principali Kernel standard sono:~lineare, polinomiale, a base radiale (RBF) e sigmoide.
+
+\section{Kernel Lineare}
+
+Il Kernel lineare è la funzione Kernel più semplice. Il suo funzionamento consiste nel calcolare direttamente il prodotto scalare tra due vettori nello spazio originale: \[K(x_i,x_j)=\langle x_i,x_j\rangle=x_i^Tx_j\]Questo Kernel è particolarmente utile quando lo spazio delle feature è già molto ampio, come avviene, ad esempio, nella classificazione dei testi. In questo contesto, ogni parola del vocabolario può essere rappresentata come una feature distinta.
+
+Il Kernel lineare presenta alcuni vantaggi:
+
+\begin{itemize}
+\tightlist
+\item
+  Non richiede parametri aggiuntivi da configurare.
+\item
+  È semplice da implementare.
+\item
+  Può essere particolarmente efficiente quando il numero di feature è elevato.
+\end{itemize}
+
+Inoltre, il Kernel lineare può essere considerato un caso particolare del Kernel RBF, quando il parametro~\(\gamma\)~tende a zero, a parità di altre condizioni e a meno di una costante additiva.
+
+\section{Kernel Polinomiale}
+
+Il Kernel polinomiale permette di modellare relazioni non lineari tra le caratteristiche, considerando anche le interazioni tra di esse.
+
+La sua definizione è: \[K(x_i,x_j)=(\langle x_i,x_j\rangle+1)^p\]dove~\(p\)~rappresenta il~grado del polinomio~e determina la complessità delle relazioni che il modello può apprendere.
+
+Ad esempio:
+
+\begin{itemize}
+\tightlist
+\item
+  Con~\(p=1\), il Kernel è equivalente a un Kernel lineare.
+\item
+  Con~\(p=2\), vengono considerate anche interazioni quadratiche tra le feature.
+\item
+  Con valori di~\(p\)~più elevati, il modello può rappresentare relazioni progressivamente più complesse.
+\end{itemize}
+
+Questo Kernel può risultare una buona scelta quando si conosce la struttura del problema e si ritiene che le relazioni tra le caratteristiche siano descrivibili attraverso combinazioni polinomiali.
+
+Tuttavia, aumentando il grado~\(p\), possono crescere la complessità del modello e il rischio di overfitting. Inoltre, valori molto grandi del prodotto scalare possono generare valori numericamente molto elevati, causando problemi di stabilità computazionale.
+
+\section{Kernel a Base Radiale (RBF)}
+
+Il Kernel a base radiale, chiamato anche~Radial Basis Function (RBF)~o Kernel gaussiano, è uno dei Kernel più utilizzati nelle SVM.
+La sua definizione è: \[K(x_i,x_j)= \exp\left( -\frac{\|x_i-x_j\|^2}{2\sigma^2} \right)\]dove:
+
+\begin{itemize}
+\tightlist
+\item
+  \(\|x_i-x_j\|^2\)~rappresenta la distanza euclidea al quadrato tra i due punti.
+\item
+  \(\sigma\)~è un parametro che determina la larghezza dell'influenza di ciascun punto.
+\end{itemize}
+
+Il principio alla base di questo Kernel è che due punti vicini tra loro avranno un valore di Kernel prossimo a 1, mentre due punti molto distanti avranno un valore prossimo a 0.
+
+Il parametro~\(\sigma\)~controlla quanto rapidamente diminuisce l'influenza di un punto all'aumentare della distanza:
+
+\begin{itemize}
+\tightlist
+\item
+  Valori piccoli di~\(\sigma\):~l'influenza di ciascun punto è molto localizzata. Il modello può diventare più complesso e rischiare l'overfitting.
+\item
+  Valori grandi di~\(\sigma\):~l'influenza di ciascun punto si estende a una regione più ampia. Il modello produce generalmente confini decisionali più regolari, ma può rischiare l'underfitting.
+\end{itemize}
+
+Il Kernel RBF è particolarmente apprezzato per la sua flessibilità, perché permette di costruire confini decisionali non lineari anche quando non si conosce in anticipo la forma della relazione tra le caratteristiche.
+
+Una formulazione equivalente utilizza il parametro~\(\gamma\): \[K(x_i,x_j)= \exp(-\gamma\|x_i-x_j\|^2)\]I due parametri sono legati dalla relazione: \[\gamma=\frac{1}{2\sigma^2}\]Di conseguenza, un valore elevato di~\(\gamma\)~corrisponde a un valore piccolo di~\(\sigma\), e viceversa.
+
+\section{Kernel Sigmoide}
+
+Il Kernel sigmoide deriva dal contesto delle reti neurali artificiali e utilizza la funzione tangente iperbolica: \[K(x_i,x_j)= \tanh(a\langle x_i,x_j\rangle+b)\]dove:
+
+\begin{itemize}
+\tightlist
+\item
+  \(a\)~controlla la pendenza della funzione.
+\item
+  \(b\)~determina uno spostamento della funzione.
+\end{itemize}
+
+Questo Kernel presenta una certa analogia con le funzioni di attivazione utilizzate nei neuroni artificiali delle reti neurali.
+
+Nonostante questa interessante proprietà, il Kernel sigmoide è generalmente meno utilizzato rispetto al Kernel RBF e a quello polinomiale. Inoltre, non è valido come Kernel per qualsiasi combinazione dei parametri~\(a\)~e~\(b\): per essere utilizzabile in una SVM deve soddisfare specifiche condizioni di validità matematica.
+
+La scelta del Kernel e la regolazione dei suoi parametri sono aspetti fondamentali per ottenere buone prestazioni di classificazione.
+
+Un modello troppo semplice potrebbe non riuscire a individuare correttamente le relazioni presenti nei dati (underfitting), mentre un modello eccessivamente complesso potrebbe adattarsi troppo ai dati di addestramento, perdendo capacità di generalizzazione (overfitting).
+
+Alcune considerazioni utili sono:
+
+\begin{itemize}
+\tightlist
+\item
+  Nei Kernel polinomiali, ridurre il grado~\(p\)~può limitare la complessità del modello e ridurre il rischio di overfitting.
+\item
+  Nei Kernel RBF, aumentare~\(\sigma\), oppure diminuire~\(\gamma\), produce generalmente confini decisionali più regolari.
+\item
+  Il numero di vettori di supporto può fornire un'indicazione sulla complessità del modello: un numero molto elevato può suggerire che il modello dipenda da molti campioni. Tuttavia, non è da solo una misura sufficiente per stabilire se il modello soffra di overfitting.
+\end{itemize}
+
+L'implementazione di un modello SVM basato su Kernel segue generalmente una procedura composta da diversi passaggi.
+
+\textbf{1. Normalizzazione o scalatura dei dati}
+
+Prima di addestrare il modello, è importante portare le feature su scale comparabili.
+
+Questo passaggio è particolarmente importante per il Kernel RBF, perché utilizza la distanza euclidea tra i punti. Se una feature presenta valori molto più grandi rispetto alle altre, potrebbe influenzare eccessivamente il calcolo della distanza.
+
+\textbf{2. Scelta del Kernel}
+
+Si seleziona il Kernel più adatto al problema. Una scelta comune è il Kernel RBF, perché offre una buona flessibilità e può essere applicato a numerosi problemi di classificazione.
+
+\textbf{3. Cross-validation e ricerca dei parametri}
+
+Per il Kernel RBF, i parametri principali da ottimizzare sono~\(C\)~e~\(\gamma\)~(oppure, in alternativa,~\(\sigma\)).
+
+\begin{itemize}
+\tightlist
+\item
+  \(C\)~controlla il compromesso tra ampiezza del margine e penalizzazione degli errori di classificazione.
+\item
+  \(\gamma\)~controlla quanto è localizzata l'influenza dei singoli punti.
+\end{itemize}
+
+Attraverso la~cross-validation~si provano diverse combinazioni di questi parametri, valutando quali producono le migliori prestazioni sui dati non utilizzati direttamente per l'addestramento.
+
+\textbf{4. Addestramento del modello}
+
+Una volta individuata la combinazione migliore dei parametri, si addestra nuovamente il modello utilizzando l'intero insieme dei dati di training.
+
+\textbf{5. Valutazione su dati non visti}
+
+Infine, il modello viene valutato su un insieme di dati mai utilizzato durante l'addestramento e la selezione dei parametri, generalmente il test set.
+
+Questo permette di stimare quanto il modello sia capace di generalizzare a nuove osservazioni.
+
+Nota: durante la cross-validation, anche la normalizzazione deve essere eseguita separatamente all'interno di ciascun insieme di training, per evitare di utilizzare informazioni provenienti dai dati di validazione.
+
+La ricerca della combinazione ottimale dei parametri può richiedere molto tempo, soprattutto quando si lavora con dataset di grandi dimensioni.
+
+Una strategia comune consiste nell'utilizzare una~Grid Search, ovvero definire un insieme di valori per ciascun parametro e provare tutte le combinazioni possibili attraverso la cross-validation.
+
+Ad esempio, per i parametri~\(C\)~e~\(\gamma\), si possono utilizzare valori che crescono esponenzialmente: \[C\in\{2^{-5},2^{-3},2^{-1},\ldots,2^{15}\}\]\[\gamma\in\{2^{-15},2^{-13},2^{-11},\ldots,2^5\}\]Questa strategia permette di esplorare un intervallo molto ampio di valori senza dover provare ogni possibile numero reale.
+
+Una volta individuata una combinazione promettente, è possibile restringere progressivamente gli intervalli di ricerca, concentrandosi sui valori vicini a quelli che hanno prodotto i risultati migliori.
+
+In questo modo si riduce il numero di combinazioni da analizzare e, di conseguenza, il costo computazionale della ricerca.
+
+L'utilizzo dei Kernel può comportare costi computazionali significativi, soprattutto quando il dataset contiene molti campioni o quando si devono confrontare numerose configurazioni.
+
+Inoltre, se si desidera selezionare un sottoinsieme delle feature più significative, la ricerca dei parametri ottimali potrebbe dover essere ripetuta per ciascun sottoinsieme considerato. Questo può aumentare notevolmente il tempo necessario per completare gli esperimenti.
+
+Una possibile strategia per ridurre i costi consiste nell'effettuare una prima analisi utilizzando un sottoinsieme casuale dei campioni del dataset.
+
+Questo permette di confrontare le caratteristiche e individuare configurazioni promettenti con un costo computazionale inferiore. Le soluzioni selezionate potranno poi essere verificate utilizzando un insieme di dati più ampio.

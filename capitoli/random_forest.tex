@@ -1,0 +1,165 @@
+% !TeX root = ../main.tex
+Ricordiamo che un albero decisionale è un modello predittivo che suddivide ricorsivamente lo spazio delle feature.
+
+Dato un dataset: \[ D_n=\{(x_i,y_i)\}_{i=1}^{n}\]dove: \[ x_i=(x_{i1},x_{i2},\ldots,x_{id})\in\mathbb R^d\]e \(y_i\) rappresenta la classe o il valore da prevedere, l'algoritmo costruisce un albero \(t\).
+
+L'albero definisce una funzione: \[f_t:\mathcal X\rightarrow\mathcal Y\]Durante l'inferenza, un nuovo input \(x\) attraversa i nodi dell'albero fino a raggiungere una foglia, che produce la previsione.
+
+Il problema è che un singolo albero può essere molto sensibile ai dati di training.
+
+Se modifichiamo alcuni campioni, potrebbe cambiare lo split scelto alla radice e, di conseguenza, buona parte dell'albero.
+
+Una Random Forest cerca di attenuare questa instabilità costruendo molti alberi differenti e combinandone le predizioni.
+
+Formalmente, una foresta è un insieme: \[ Q=\{t_1,t_2,\ldots,t_T\} \]dove \(T\) è il numero degli alberi.
+Ogni albero rappresenta una funzione: \[ f_{t_j}(x)\]e la previsione finale deriva dall'aggregazione di queste funzioni.
+
+Si potrebbe pensare di costruire tanti alberi identici, ma vedremo che non è l'approccio corretto.
+
+Supponiamo di prendere un dataset \(D_n\) e addestrare dieci volte lo stesso algoritmo deterministico, utilizzando esattamente gli stessi dati e le stesse impostazioni.
+
+Otterremmo dieci volte lo stesso albero: \[ t_1=t_2=\cdots=t_{10}\]E quindi: \[f_{t_1}(x)=f_{t_2}(x)=\cdots=f_{t_{10}}(x)\]Se calcolassimo la media: \[F(x)=\frac1{10}\sum_{j=1}^{10}f_{t_j}(x)\]otterremmo semplicemente: \[F(x)=f_{t_1}(x)\]Non avremmo ottenuto alcun vantaggio.
+
+Il punto fondamentale delle Random Forest è quindi produrre alberi differenti, ma sufficientemente accurati.
+
+Per ottenere questa diversità vengono introdotti due meccanismi:
+
+\begin{enumerate}
+\tightlist
+\item
+  \textbf{Bootstrap}: ciascun albero viene generalmente addestrato su un campione differente del dataset.
+\item
+  \textbf{Random Feature Selection}: a ogni nodo, l'albero considera soltanto un sottoinsieme casuale delle feature disponibili.
+\end{enumerate}
+
+Questi due meccanismi costituiscono il cuore dell'algoritmo.
+
+\section{Bootstrap}
+
+Supponiamo che il dataset originale contenga \(n\) campioni: \[D_n=\{z_1,z_2,\ldots,z_n\}\]con \(z_i=(x_i,y_i)\)
+
+Per costruire il primo albero, generiamo un nuovo dataset \(D_n^{(1)}\) estraendo \(n\) campioni casualmente con ripetizione dal dataset originale.
+
+Per il secondo albero generiamo \(D_n^{(2)}\)
+Per il terzo: \(D_n^{(3)}\)
+E così via.
+
+In generale: \[D_n^{(j)} = \{z_{I_1^{(j)}},\ldots,z_{I_n^{(j)}}\}\]dove ogni indice \(I_k^{(j)}\) viene estratto casualmente da \(\{1,\ldots,n\}\)
+
+Il bootstrap è quindi un primo modo per introdurre diversità.
+Ma da solo non sempre basta.
+
+\subsection{Selezione casuale delle feature}
+
+Questo è probabilmente l'aspetto più importante per distinguere una Random Forest da un semplice Bagging di alberi decisionali.
+
+Supponiamo di avere \(d\) feature: \[ X_1,X_2,\ldots,X_d\]In un albero CART, per ogni nodo, l'algoritmo cerca la divisione che minimizza una misura di impurità.
+
+Per una feature numerica \(X_k\), uno split può essere: \[X_k\leq\theta\]dove \(\theta\) è una soglia.
+
+Definiamo: \[S_L(k,\theta)=\{(x_i,y_i)\in S:x_{ik}\leq\theta\}\]\[ S_R(k,\theta)=\{(x_i,y_i)\in S:x_{ik}>\theta\}\]
+dove \(S\) è il sottoinsieme di training arrivato al nodo.
+
+Per la classificazione possiamo utilizzare l'impurità di Gini: \[Gini(S)=1-\sum_{c=1}^{C}p_c^2\]L'impurità della divisione è: \[ J(k,\theta)= \frac{|S_L|}{|S|}Gini(S_L) + \frac{|S_R|}{|S|}Gini(S_R)\]L'albero tradizionale sceglie: \[ (k^*,\theta^*)= \arg\min_{k,\theta}J(k,\theta)\]Il significato è:
+
+\begin{quote}
+Fra tutte le feature e tutte le soglie candidate, scegli la combinazione che produce la divisione con impurità minima.
+\end{quote}
+
+Nella Random Forest non consideriamo necessariamente tutte le feature.
+A ogni nodo \(v\), estraiamo casualmente un sottoinsieme: \[M_v\subseteq\{1,\ldots,d\}\]di dimensione: \[ |M_v|=m_{\text{try}}\]A questo punto cerchiamo lo split migliore soltanto fra le feature appartenenti a \(M_v\).
+
+La formula diventa: \[(k^*,\theta^*)= \arg\min_{\substack{k\in M_v\\\theta\in\Theta_k}} J(k,\theta)\]La differenza è il vincolo: \[ k\in M_v\]Significa che l'algoritmo non può scegliere una feature che non sia stata estratta per quel nodo.
+
+Questa scelta è molto utile. Supponiamo che una feature \(X_1\) sia molto informativa.
+
+Se tutti gli alberi considerassero sempre tutte le feature, molti potrebbero scegliere \(X_1\) come prima divisione.
+Questo renderebbe le strutture simili.
+
+Se invece in alcuni nodi \(X_1\) non viene selezionata, l'algoritmo deve cercare una buona divisione utilizzando altre feature.
+
+Potrebbe quindi utilizzare \(X_2\), \(X_4\) oppure \(X_7\).
+
+La foresta esplora così diverse modalità di suddivisione dei dati.
+
+\begin{warningbox}[{Attenzione!}]
+
+Le feature non vengono necessariamente selezionate una sola volta per l'intero albero. Nella Random Forest standard viene estratto un nuovo sottoinsieme casuale a ogni nodo.
+
+\end{warningbox}
+
+Possiamo descrivere l'intero training della Random Forest.
+
+Sia: \[ D_n=\{(x_i,y_i)\}_{i=1}^{n}\]e siano:
+
+\begin{itemize}
+\tightlist
+\item
+  \(T\): numero di alberi da costruire;
+\item
+  \(d\): numero totale delle feature;
+\item
+  \(m_{\text{try}}\): numero di feature candidate per ogni nodo.
+\end{itemize}
+
+Per ogni albero \(j=1,\ldots,T\):
+
+Generiamo un campione bootstrap: \(D_n^{(j)}\)
+
+Partiamo dalla radice dell'albero che vogliamo costruire.
+
+Per ogni nodo \(v\):
+
+\begin{enumerate}
+\tightlist
+\item
+  Consideriamo i campioni \(S_v\) che raggiungono il nodo.
+\item
+  Estraiamo casualmente \(m_{\text{try}}\) feature.
+\item
+  Per quelle feature valutiamo le divisioni candidate.
+\item
+  Scegliamo la divisione che minimizza l'impurità.
+\item
+  Suddividiamo i campioni nei nodi figli.
+\item
+  Ripetiamo ricorsivamente fino al raggiungimento di un criterio di arresto.
+\end{enumerate}
+
+Il risultato è un albero \(t_j\)
+
+Ripetendo il procedimento \(T\) volte otteniamo: \[ Q=\{t_1,\ldots,t_T\}\]A questo punto la fase di training è conclusa.
+
+Notiamo che ciascun albero viene costruito con un procedimento simile a quello di CART, ma utilizzando dati bootstrap e feature candidate randomizzate.
+
+Una volta addestrata la foresta, vogliamo effettuare una previsione per un nuovo input \(x^*\)
+
+Il campione viene passato a tutti gli alberi: \[f_{t_1}(x^*),\ldots,f_{t_T}(x^*)\]Ogni albero produce una previsione indipendentemente dagli altri durante l'inferenza.
+La foresta deve quindi aggregare i risultati.
+
+Per la regressione, ciascun albero restituisce un valore numerico.
+La foresta utilizza la media: \[F_Q(x^*)= \frac1T\sum_{j=1}^{T}f_{t_j}(x^*)\]
+Per la classificazione, ciascun albero può restituire una classe.
+La foresta può utilizzare la votazione di maggioranza: \[F_Q(x^*)= \arg\max_{c\in\mathcal Y} \sum_{j=1}^{T} \mathbb 1[f_{t_j}(x^*)=c]\]
+In alcune implementazioni si utilizzano invece le probabilità stimate dagli alberi, aggregandole tramite una media.
+
+La distinzione è importante: fare la media dei valori numerici delle etichette non è, in generale, il modo corretto per classificare.
+
+Adesso possiamo capire matematicamente il motivo per cui la Random Forest può funzionare meglio di un singolo albero.
+
+Supponiamo di avere \(T\) alberi, ciascuno con una varianza delle predizioni pari a \(\sigma_f^2\)
+
+Supponiamo inoltre che la correlazione fra le predizioni di due alberi differenti sia \(\rho\)
+
+Per la media delle loro predizioni, sotto queste ipotesi, abbiamo: \[Var(F_Q(x)) = \sigma_f^2 \left( \rho+\frac{1-\rho}{T} \right)\]Ora, se gli alberi fossero indipendenti averemmo \[\rho=0\]e quindi \[Var(F_Q(x))=\frac{\sigma_f^2}{T}\]Quindi, aumentando il numero degli alberi, la varianza diminuirebbe.
+
+Se invece gli alberi fossero perfettamente correlati \[\rho=1\]otterremmo: \[Var(F_Q(x))=\sigma_f^2\]
+In questo caso aggiungere altri alberi non produrrebbe alcuna riduzione della varianza.
+
+Ecco perché il secondo meccanismo della Random Forest, la selezione casuale delle feature, è così importante.
+
+Il bootstrap rende differenti i dati.
+La selezione casuale delle feature rende differenti le decisioni di split.
+Entrambi i meccanismi cercano di ridurre la somiglianza fra gli alberi, permettendo all'aggregazione di essere più efficace.
+
+Naturalmente, la formula non garantisce che ogni Random Forest sia migliore di qualsiasi singolo albero: dipende anche dalla qualità individuale degli alberi e dalla struttura del problema.

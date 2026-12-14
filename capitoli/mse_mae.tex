@@ -1,0 +1,38 @@
+% !TeX root = ../main.tex
+\section{MSE}
+
+Nella regressione il problema non è soltanto contare previsioni esatte: una previsione può sbagliare di poco o di molto.
+
+Definiamo il residuo: \[e_i=\hat y_i-y_i=f(x_i)-y_i\]La Mean Squared Error è: \[\mathrm{MSE} = \frac1n\sum_{i=1}^{n}e_i^2\]Il quadrato:
+
+\begin{itemize}
+\tightlist
+\item
+  rende ogni contributo non negativo;
+\item
+  impedisce che errori positivi e negativi si cancellino;
+\item
+  penalizza maggiormente gli errori grandi.
+\end{itemize}
+
+Un errore di \(10\) contribuisce \(100\), mentre uno di \(1\) contribuisce \(1\).
+
+Fatto importante: la MSE porta a prevedere la media! Per dimostrarlo, prendiamo, un dato \(x\), e cerchiamo il numero \(a\) che minimizza: \[\mathbb E[(Y-a)^2\mid X=x]\]Poniamo: \[\mu(x)=\mathbb E[Y\mid X=x]\]Scriviamo: \[Y-a=(Y-\mu)+(\mu-a)\]Elevando al quadrato e prendendo l'attesa condizionata: \[ \mathbb E[(Y-a)^2\mid X=x] = \operatorname{Var}(Y\mid X=x) + (\mu(x)-a)^2\]Il termine misto scompare perché: \[\mathbb E[Y-\mu(x)\mid X=x]=0\]La varianza non dipende da \(a\). Il minimo si raggiunge quindi per: \[a^*(x)=\mathbb E[Y\mid X=x]\]La MSE è dunque coerente con la stima della media condizionata.
+
+Se \(Y\) è espresso in una certa unità di misura \(\mathcal U\), la MSE è espressa in \(\mathcal U^2\). Per tornare all'unità originale si usa: \[\mathrm{RMSE}=\sqrt{\mathrm{MSE}}\]
+
+\section{MAE}
+
+La Mean Absolute Error è: \[\mathrm{MAE} = \frac1n\sum_{i=1}^{n}|e_i|\]Un errore di \(10\) pesa dieci volte un errore di \(1\), anziché cento volte come nella MSE.
+
+La MAE è espressa nella stessa unità della variabile prevista ed è meno sensibile ai residui estremi.
+
+La MAE, a differenza della MSE, porta alla mediana!
+
+Per semplicità consideriamo una distribuzione continua e minimizziamo: \[g(a)=\mathbb E[|Y-a|]\]La derivata rispetto ad \(a\) vale \(+1\) quando \(Y<a\), e \(-1\) quando \(Y>a\). Quindi: \[g'(a)=P(Y<a)-P(Y>a)\]Il minimo si ha quando queste due probabilità si bilanciano: \[P(Y<a)=P(Y>a)=\frac12\]Dunque \(a\) è una mediana.
+
+Condizionando su \(X=x\): \[a^*(x)=\operatorname{mediana}(Y\mid X=x)\]Per distribuzioni con masse discrete, la condizione generale è: \[ P(Y\le a)\ge\frac12, \qquad P(Y\ge a)\ge\frac12\]
+Il valore assoluto non è derivabile \textbf{in zero}, ma è derivabile altrove: \[\frac{d|e|}{de} = \begin{cases} -1,&e<0,\\ 1,&e>0. \end{cases}\]
+In zero possiede il sottodifferenziale: \[ \partial|e|\big|_{e=0}=[-1,1]\]Possiamo quindi minimizzare la MAE con metodi per funzioni non lisce o tramite programmazione lineare. La mancata derivabilità in zero non impedisce l'addestramento.
+
+Inoltre, sia MAE sia MSE perdono il segno dell'errore. Per capire se il modello sovrastima sistematicamente possiamo osservare anche: \[ \mathrm{MeanError} = \frac1n\sum_i(\hat y_i-y_i)\]

@@ -1,0 +1,35 @@
+% !TeX root = ../main.tex
+A differenza della classificazione, nella regressione il modello deve prevedere un valore continuo. Il modello di regressione lineare ipotizza che ci sia una relazione di tipo lineare tra le variabili esplicative (gli input) e la variabile target. L'obiettivo dell'addestramento è trovare la retta (o in generale, l'iperpiano) che si adatta meglio ai punti osservati, minimizzando l'errore complessivo. Con una variabile esplicativa: \[ Y=\beta_0+\beta_1X+\varepsilon\]Con \(p\) variabili esplicative: \[ Y=\beta_0+\sum_{j=1}^{p}\beta_jX_j+\varepsilon\]Qui:
+
+\begin{itemize}
+\tightlist
+\item
+  \(\beta_0\) è l'intercetta;
+\item
+  \(\beta_j\) misura la variazione della previsione quando \(X_j\) aumenta di un'unità, mantenendo fisse le altre variabili;
+\item
+  \(\varepsilon\) rappresenta la parte non spiegata dal modello.
+\end{itemize}
+
+Se: \[ \mathbb E[\varepsilon\mid X]=0\]allora: \[\mathbb E[Y\mid X] = \beta_0+\sum_j\beta_jX_j\]La previsione stima quindi la media condizionata.
+
+Vogliamo ora trovare la retta (o il piano) che passa il più vicino possibile a tutti i punti dei nostri dati, rendendo complessivamente più piccoli possibili gli errori. Lo facciamo usando i minimi quadrati
+
+Scegliamo i coefficienti minimizzando: \[RSS(\beta_0,\beta) = \sum_{i=1}^{n} \left(y_i-\beta_0-\sum_{j=1}^{p}\beta_jx_{ij}\right)^2\]Minimizzare RSS oppure MSE dà lo stesso risultato, perché differiscono per il fattore positivo \(1/n\)
+
+Inseriamo una colonna di uno nella matrice \(X\), includendo così l'intercetta nel vettore \(\beta\): \[y=X\beta+\varepsilon\]L'obiettivo è: \[J(\beta)=\|y-X\beta\|_2^2\]Sviluppando: \[ J(\beta) = y^\top y-2\beta^\top X^\top y+\beta^\top X^\top X\beta\]Il gradiente è: \[\nabla J(\beta) = -2X^\top y+2X^\top X\beta\]Ponendolo uguale a zero: \[X^\top X\hat\beta=X^\top y\]Sono le equazioni normali. Se \(X\) ha colonne linearmente indipendenti: \[\hat\beta=(X^\top X)^{-1}X^\top y\]L'Hessiana è: \[\nabla^2J=2X^\top X\]Per qualsiasi vettore \(v\): \[v^\top X^\top Xv=\|Xv\|_2^2\ge0\]
+L'obiettivo è quindi convesso; se \(X\) ha rango massimo, il minimo è unico. Se il rango non è massimo, si può usare una pseudoinversa, ma i coefficienti possono non essere identificati univocamente.
+
+Con una sola variabile, dalla derivata rispetto all'intercetta: \[\sum_i(y_i-\hat\beta_0-\hat\beta_1x_i)=0\]otteniamo: \[\hat\beta_0=\bar y-\hat\beta_1\bar x\]Sostituendo nell'altra equazione normale: \[\hat\beta_1 = \frac{\sum_i(x_i-\bar x)(y_i-\bar y)} {\sum_i(x_i-\bar x)^2}\]Il coefficiente confronta la variazione congiunta di \(X,Y\) con la variabilità di \(X\).
+
+\begin{warningbox}[{Attenzione}]
+
+La quasi-collinearità crea problemi!
+
+\end{warningbox}
+
+Se due colonne di \(X\) sono quasi combinazioni lineari l'una dell'altra, \(X^\top X\) è quasi singolare.
+
+Sotto le ipotesi: \[ \mathbb E[\varepsilon\mid X]=0, \qquad \operatorname{Var}(\varepsilon\mid X)=\sigma^2I\]vale: \[\operatorname{Var}(\hat\beta\mid X) = \sigma^2(X^\top X)^{-1}\]Autovalori molto piccoli di \(X^\top X\) diventano molto grandi nell'inversa: piccole variazioni dei dati possono provocare grandi variazioni dei coefficienti.
+
+La collinearità danneggia quindi soprattutto la stabilità e l'interpretazione dei singoli coefficienti; non implica sempre previsioni pessime nella regione osservata.

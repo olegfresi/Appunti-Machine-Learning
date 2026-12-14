@@ -1,0 +1,102 @@
+% !TeX root = ../main.tex
+Il problema principale con il classificatore bayesiano è che si basa su probabilità a
+priori e condizionate, che spesso sono sconosciute e devono essere stimate dai
+dati. Esistono diversi metodi per stimare queste densità:
+
+\begin{itemize}
+\item
+  \textbf{Metodi parametrici}, in cui si assume una forma specifica per la distribuzione di
+  probabilità, ad esempio una distribuzione gaussiana, ed i parametri di tale
+  distribuzione vengono stimati dai dati.
+\item
+  \textbf{Metodi non parametrici}, che non fanno nessuna assunzione sulla forma della
+  distribuzione, e quindi è interamente stimata dai dati. In questo caso, dato un
+  insieme di esempi, si modella la funzione di densità dei dati senza fare ipotesi
+  sulla forma della distribuzione. La stima della funzione di densità di probabilità
+  viene eseguita direttamente dai campioni osservati.
+\end{itemize}
+
+La forma più semplice di stima della densità non parametrica è l'istogramma, che
+utilizza i dati disponibili per costruire una rappresentazione diretta della distribuzione
+di probabilità senza assumere alcuna struttura predefinita.
+
+\section{Istogramma}
+
+Questa tecnica consiste nel dividere lo spazio campionario in un certo numero di
+bin e approssimare la densità al centro di ciascun bin con la frazione di punti nei
+dati di training che rientrano nel bin corrispondente. Ovvero:
+\[p_H(x)=\frac{1}{N}\Longrightarrow\frac{\left[\#\mathrm{~di~}x^{(n)}\text{ nello stesso bin di }x\right]}{\left[\text{larghezza del bin}\right]}\]
+L'istogramma quindi richiede la definizione di due ``parametri'', ovvero larghezza del
+bin e posizione iniziale del primo bin. Graficamente:
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Istogramma.png}\end{center}
+
+L'istogramma, pur essendo una delle forme più semplici di stima della densità non
+parametrica, presenta diversi svantaggi:
+
+\begin{enumerate}
+\item
+  La stima della densità dipende dalla posizione di partenza dei bin, e, nei dati multivariati, anche dall'orientamento dei bin stessi. Questa dipendenza porta a discontinuità nella stima che non derivano dalla densità efettiva, ma sono un artefatto delle posizioni scelte per i bin, complicando notevolmente la comprensione della struttura reale dei dati.
+\item
+  Problema della \emph{curse of dimensionality}, ovvero la ``maledizione della dimensionalità''. Questo problema fa si che, all'aumentare delle dimensioni, quindi le feature del nostro data-set, il numero di bin necessari cresce esponenzialmente, e, per dati ad alta dimensionalità, servirebbe un numero di campioni estremamente elevato per coprire adeguatamente lo spazio delle feature. In caso contrario, la maggior parte dei bin risulterebbe vuota.
+\end{enumerate}
+
+Per mitigare la maledizione della dimensionalità si ricorre a varie tecniche, come la selezione delle feature, la riduzione della dimensionalità, ad esempio con l'analisi delle componenti principali, e metodi di regolarizzazione, che riducono la dimensionalità dei dati preservandone però le feature principali.
+
+Dato un vettore \(x\) campionato da una distribuzione di probabilità \(p(x)\), la probabilità che appartenga alla regione \(\mathcal{R}\) dello spazio campionario è
+
+\[P=\int_{x^{\prime}\in\mathcal{R}}p(x^{\prime})dx^{\prime}\]
+Supponendo di avere \(N\) vettori \(\displaystyle x_1, x_2, ....., x_n\) campionati dalla stessa distribuzione di probabilità, identicamente e indipendentemente distribuiti, la probabilità che \(k\) di questi \(N\) vettori si trovino nella regione \(\mathcal{R}\) è data dalla distribuzione binomiale \[P(k)= \begin{pmatrix}N \\k\end{pmatrix}P^k(1-P)^{N-k}\]dove \[\binom{N}{k}=\frac{N!}{k!\cdot(N-k)!}\]
+è il coefficiente binomiale e il valore atteso per \textbf{\emph{k}} è \(E[K] = NP\)
+
+Ora consideriamo il rapporto \(\frac{k}{N}\) per capire se possiamo stimare la probabilità \(P\), dato che non conosciamo \(p(x)\), infatti \(E[\frac{k}{N}] = P\). Ora procediamo a calcolare la varianza, sapendo che per una distribuzione binomiale con parametri \(P\) ed \(N\) e la varianza è data da
+\[Var(S_n) = NP(1-P) \tag{6}\]
+dove con \(S_n\) si indica la variabile aleatoria definita come la somma di \emph{n} variabili aleatorie indipendenti \(X_i\) di uguale legge di Bernoulli. Ricordando la proprietà sulla varianza:
+\[Var(aX) = a^2Var(X) \tag{7}\]
+quindi,
+\[Var\left(\frac{k}{N}\right)=\frac{1}{N^2}Var(k) = \frac{NP(1-P)}{N^2} = \frac{P(1-P)}{N}\]
+
+da cui si osserva che all'aumentare di \(N\) la varianza diminuisce, quindi per \(N \to \infty\) la stima diventa progressivamente più stabile.
+
+Riassumendo, Il rapporto \(\frac{k}{N}\) ha valore atteso uguale alla probabilità reale \(P\) e la sua varianza tende a zero all'aumentare del numero di osservazioni.
+
+Ora, sappiamo che
+\[P=\int_{x^{\prime}\in\mathcal{R}}p(x^{\prime})dx^{\prime}\]
+se la regione \(\mathcal{R}\) è sufficientemente piccola, possiamo approssimare la densità come costante al suo interno: \[p(x^{\prime})\approx p(x)\]quindi
+\[P \approx p(x)V\]
+dove \(V\) è il volume della regione \(\mathcal{R}\).
+Cosi possiamo ricavare \(p(x)\): \[p(x) \approx \frac{P}{V}\] ma abbiamo appena visto che possiamo stimare \(P\) attraverso \[\hat{P}=\frac{k}{N}\]
+e sostituendo otteniamo: \[\hat{p}(x)=\frac{k}{NV}\]
+che è la stima di densità della probabilità attorno ad un punto, che migliora all'aumentare dei punti campionari \(N\) e alla diminuzione del volume \(V\).
+
+Tuttavia, l'ultima formula contiene un problema: la scelta del volume \(V\)
+
+\begin{itemize}
+\item
+  Se scegliamo un volume troppo grande, la regione conterrà molte osservazioni.
+  La stima è relativamente stabile, ma rischiamo di considerare costante una densità che in realtà varia sensibilmente.
+\item
+  Se scegliamo un volume troppo piccolo, la regione è molto localizzata, potrebbe contenere pochissimi punti, oppure nessuno. In questo caso la stima diventa instabile.
+\end{itemize}
+
+Quindi dobbiamo trovare un compromesso tra:
+
+\begin{itemize}
+\tightlist
+\item
+  Una regione sufficientemente piccola per rappresentare la densità locale.
+\item
+  Una regione sufficientemente grande per contenere abbastanza osservazioni.
+\end{itemize}
+
+Solitamente, si applicano due approcci:
+
+\begin{enumerate}
+\tightlist
+\item
+  \textbf{Kernel Density Estimation}: si fissa un valore per \(V\) e si determina \(k\) dai dati di training
+\item
+  \textbf{K-Nearest Neighbour}: si fissa \(k\) e si determina \(V\) dai dati di training
+\end{enumerate}
+
+Entrambi gli approcci convergono alla stessa densità di probabilità per \(N \to \infty\)

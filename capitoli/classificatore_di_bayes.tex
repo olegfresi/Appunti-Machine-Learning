@@ -1,0 +1,342 @@
+% !TeX root = ../main.tex
+Il classificatore di Bayes è un approccio probabilistico alla classificazione. Si basa principalmente sue due ipotesi:
+
+\begin{enumerate}
+\tightlist
+\item
+  il problema deve essere modellato in termini probabilistici, ovvero l'incertezza legata alla classificazione e la distribuzione delle feature vengono espresse attraverso concetti e distribuzioni di probabilità.
+\item
+  Tutte le probabilità in gioco devono essere note
+\end{enumerate}
+
+\begin{definition}[{Probabilità a priori}]
+
+La \textbf{probabilità a priori} è la probabilità che attribuiamo a un evento prima di considerare nuove informazioni o osservazioni. Si basa sulle conoscenze già disponibili.
+
+\end{definition}
+
+Il nostro obiettivo è quello di classificare, dato un dataset e un insieme discreto di etichette \(\alpha_1, \alpha_2, ...., \alpha_n\), quali elementi appartengono ad una classe \(\alpha_i\).
+
+Abbiamo a disposizione delle probabilità a priori, dobbiamo decidere come classificare, ma non avendo altre informazioni, la scelta più ragionevole è selezionare la classe con probabilità maggiore. Formalmente: \[\hat{y}=\arg\max_{y_j}P(y_j)\]
+Qui, \(argmax\) significa che dobbiamo trovare un parametro che massimizza una determinata funzione di probabilità \(P\), ovvero nel nostro caso trovare una classe \(y_i\) che rende massima la funzione di probabilità, ovvero che possiede probabilità maggiore.
+
+Il problema è che non è molto intelligente, infatti classifica solo sulla base delle probabilità note a priori e non sul contenuto del dato, questo perché le probabilità a priori ci permettono di prendere una decisione anche senza osservare alcuna caratteristica.
+
+Introduciamo ora la seguente definizione:
+
+\begin{definition}[{Likelihood}]
+
+La likelihood, o verosimiglianza, indica quanto i dati osservati sono compatibili con una certa ipotesi o con determinati parametri di un modello.
+
+Si indica con \(P(x\mid y_j)\), ovvero la probabilità di osservare il dato \(x\) supponendo che appartenga alla classe \(y_j\).
+
+\end{definition}
+
+\emph{Esempio:} lanci una moneta 10 volte e ottieni 8 teste. Confronti due ipotesi:
+
+\begin{quote}
+\begin{itemize}
+\tightlist
+\item
+  La moneta è equilibrata: la probabilità di testa è \textbf{50\%}.
+\item
+  La moneta è sbilanciata: la probabilità di testa è \textbf{80\%}.
+\end{itemize}
+
+Il risultato osservato, 8 teste su 10, ha una likelihood maggiore con la seconda ipotesi.
+\end{quote}
+
+\begin{warningbox}[{Attenzione!}]
+
+La likelihood non è la probabilità che l'ipotesi sia vera. Indica quanto è probabile osservare quei dati assumendo che l'ipotesi sia vera.
+
+\end{warningbox}
+
+\section{Teorema di Bayes}
+
+Consideriamo due eventi \(A\) e \(B\), allora la probabilità congiunta è \(P(A,B)\).
+Essa rappresenta la probabilità che entrambi gli eventi si verifichino.
+Per definizione di probabilità condizionata: \[P(A\mid B)=\frac{P(A,B)}{P(B)}\]da cui: \[P(A,B)=P(A\mid B)P(B)\]
+Ma possiamo anche invertire i ruoli dei due eventi:
+
+\[ P(A,B)=P(B\mid A)P(A)\]
+
+Poiché entrambe le espressioni descrivono la stessa probabilità congiunta:
+
+\[P(A\mid B)P(B)=P(B\mid A)P(A)\]
+
+Dividendo entrambi i membri per \(P(B)\) si ottiene:
+
+\[P(A\mid B)= \frac{P(B\mid A)P(A)}{P(B)}\]
+La formula ottenuta è nota come teorema di Bayes.
+
+Nella formulazione classica è espresso nel seguente modo:
+
+\begin{definition}[{Teorema di Bayes}]
+
+\end{definition}
+
+\[P(y_j\mid x)=\frac{p(x\mid y_j)P(y_j)}{p(x)}\]
+dove
+
+\begin{quote}
+\begin{itemize}
+\tightlist
+\item
+  \(P(y_j)\) è la probabilità nota a priori
+\item
+  \(P(x\mid y_j)\) è la likelihood
+\item
+  \(P(y_i \mid x)\) è la probabilità a posteriori, ovvero la predizione finale
+\item
+  \(p(x)=\sum_{j=1}^Jp(x\mid y_j)P(y_j)\), dove \(J\) è il numero delle classi, è l'evidenza e rappresenta la densità complessiva dell'osservazione, considerando tutte le classi possibili. Questo serve da fattore normalizzante.
+\end{itemize}
+\end{quote}
+
+Ora che sappiamo calcolare le probabilità posteriori, dobbiamo decidere quale classe assegnare.
+La regola è: \[\hat y=\arg\max_{y_j}P(y_j\mid x)\]ovvero: assegna all'osservazione la classe con probabilità a posteriori maggiore.
+
+Ma possiamo semplificare ulteriormente.
+Ricordiamo che \[P(y_j\mid x)= \frac{p(x\mid y_j)P(y_j)}{p(x)}\]Supponiamo di confrontare due classi: \[ P(y_1\mid x)>P(y_2\mid x)\]Sostituendo Bayes: \[\frac{p(x\mid y_1)P(y_1)}{p(x)} > \frac{p(x\mid y_2)P(y_2)}{p(x)}\]
+semplificando si ottiene: \[{p(x\mid y_1)P(y_1)} > {p(x\mid y_2)P(y_2)}\]
+di conseguenza: \[\hat y= \arg\max_{y_j} p(x\mid y_j)P(y_j)\]
+Questo è estremamente utile.
+
+Quindi, per scegliere la classe più probabile non dobbiamo necessariamente calcolare l'evidence ma è sufficiente moltiplicare: \[\text{Likelihood}\times\text{Prior}\]e confrontare i risultati.
+
+Questa regola è ottimale quando l'obiettivo è minimizzare la probabilità di classificazione errata, assumendo lo stesso costo per tutti gli errori.
+Se invece errori diversi hanno costi differenti, occorre utilizzare una regola decisionale basata sul rischio atteso.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section{Naive Bayes}
+
+Finora abbiamo considerato un'unica caratteristica \(x\), ma nella realtà un classificatore utilizza molte caratteristiche, per esempio: \[x=(x_1,x_2,x_3,x_4)\]La formula di Bayes continua a funzionare: \[ P(y_j\mid x)= \frac{p(x\mid y_j)P(y_j)}{p(x)}\]Il problema è calcolare: \[p(x_1,x_2,x_3,x_4\mid y_j)\]Dovremmo conoscere la distribuzione congiunta delle quattro caratteristiche.
+Con tante feature, questo calcolo diventa difficile.
+
+Naive Bayes introduce un'ipotesi semplificativa:
+
+\emph{Le feature sono indipendenti tra loro, una volta conosciuta la classe.}
+
+Matematicamente questo significa che \[ p(x_1,x_2,\ldots,x_n\mid y) = \prod_{i=1}^{n}p(x_i\mid y)\]Tuttavia, l'ipotesi permette di semplificare enormemente il problema.
+La formula diventa: \[P(y_j\mid x)\propto P(y_j)\prod_{i=1}^{n}p(x_i\mid y_j)\]
+Questo classificatore ha sicuramente come vantaggio la velocità sia in fase di addestramento, sia in fase di predizione ed è efficace con dati ad alta dimensionalità, poiché il tempo di calcolo cresce linearmente con il numero di feature.
+
+Tuttavia, questa semplicità porta con sé alcune importanti limitazioni: l'assunzione di indipendenza tra le feature raramente rispecchia le relazioni reali nei dati, e questo può ridurre la precisione del modello.
+
+\subsection{Approfondimento}
+
+Nell'utilizzare il classificatore di Bayes, si può incorrere nel cosiddetto \textbf{problema della probabilità zero}. Questo accade, quando, stimando probabilità utilizzando una quantità ridotta di osservazioni, una combinazione mai osservata nel training set riceve probabilità zero e poiché Naive Bayes moltiplica le probabilità, basta un solo fattore nullo per annullare l'intero prodotto. Questo problema si può risolvere in vari modi.
+Una tecnica comunemente utilizzata consiste nell'aggiungere un piccolo valore ai conteggi.
+
+Per una caratteristica binaria, con Laplace smoothing: \[ P(x_i=v\mid y)= \frac{N_{v,y}+1}{N_y+2}\]dove:
+
+\begin{itemize}
+\tightlist
+\item
+  \(N_{v,y}\) è il numero di esempi della classe \(y\) che presentano il valore \(v\).
+\item
+  \(N_y\) è il numero totale di esempi della classe.
+\item
+  \(2\) è il numero dei valori possibili della caratteristica.
+\end{itemize}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+Finora abbiamo dato per scontato di conoscere \(P(y_j)\) e \(p(x\mid y_j)\), ma nella realtà non conosciamo queste probabilità. Dobbiamo stimarle utilizzando il dataset di training. Infatti, conoscere le probabilità a priori è spesso relativamente semplice, mentre stimare le distribuzioni condizionate può essere molto più complicato, soprattutto con tante caratteristiche.
+
+Per costruire un classificatore Bayesiano ottimale, sarebbe necessario conoscere alcune informazioni chiave, tra cui le probabilità a priori di ciascuna classe e le densità di probabilità condizionate per ogni classe.
+
+Nella pratica, queste informazioni non sono mai completamente disponibili.
+Più spesso, si dispone di una conoscenza approssimativa del problema, da cui si
+possono derivare solo probabilità a priori vaghe, e di alcuni pattern rappresentativi
+nei dati di training, spesso limitati in quantità. Stimare le probabilità a priori è in
+genere più semplice, ma la stima delle densità condizionate risulta più complessa.
+
+Una soluzione tra tante a questo problema è la seguente:
+
+\begin{definition}[{Maximum Likelihood Estimation}]
+
+La \textbf{Maximum Likelihood Estimation (MLE)}, o stima di massima verosimiglianza, è un metodo per stimare i parametri di un modello probabilistico a partire dai dati osservati.
+Indichiamo con:
+
+\begin{itemize}
+\tightlist
+\item
+  \(D\) l'insieme dei dati osservati;
+\item
+  \(\theta\) il parametro, o l'insieme dei parametri, del modello;
+\item
+  \(p(D\mid\theta)\) la probabilità dei dati secondo il modello, oppure la loro densità se i dati sono continui.
+\end{itemize}
+
+La funzione di likelihood è: \[L(\theta)=p(D\mid\theta)\]
+
+\end{definition}
+
+Qui i dati \(D\) sono fissi, perché li abbiamo già osservati. Ciò che facciamo variare è \(\theta\): confrontiamo diversi parametri per capire quali rendano i dati osservati più verosimili.
+
+La MLE sceglie il valore che massimizza questa funzione: \[\hat{\theta}_{\mathrm{MLE}} = \underset{\theta}{\arg\max}\;L(\theta)\]Se le osservazioni \(x_1,\ldots,x_n\) sono indipendenti, la likelihood si può scrivere come un prodotto: \[L(\theta)=\prod_{i=1}^{n}p(x_i\mid\theta)\]Spesso si massimizza la log-likelihood, cioè il logaritmo della likelihood: \[ \ell(\theta)=\log L(\theta) =\sum_{i=1}^{n}\log p(x_i\mid\theta)\]Il logaritmo trasforma il prodotto in una somma e, poiché è strettamente crescente, il valore di \(\theta\) che massimizza la funzione rimane lo stesso.
+
+La MLE cerca quindi i parametri che meglio spiegano i dati osservati secondo il modello scelto. Non calcola la probabilità che quei parametri siano veri e non utilizza una probabilità a priori sui parametri.
+
+Si possono stimare sia la likelihood con la MLE, sia la probabilità a priori con la MLE.
+
+\subsubsection{\texorpdfstring{Stima della probabilità a priori \(\hat{P}(y)=\frac{N_y}{N}\)}{Stima della probabilità a priori \textbackslash hat\{P\}(y)=\textbackslash frac\{N\_y\}\{N\}}}
+
+dove
+
+\begin{itemize}
+\tightlist
+\item
+  \(N_y\) è il numero di osservazioni della classe \(y\).
+\item
+  \(N\) è il numero totale di osservazioni.
+\end{itemize}
+
+\subsubsection{Stima della likelihood}
+
+\[\hat{P}(x_i=v_k\mid y)=\frac{N_{i,k,y}}{N_y}\]
+dove
+
+\begin{itemize}
+\tightlist
+\item
+  \(x_i\) è una determinata caratteristica.
+\item
+  \(v_k\) è uno dei valori che può assumere.
+\item
+  \(N_{i,k,y}\) è il numero di esempi della classe \(y\) in cui \(x_i=v_k\).
+\item
+  \(N_y\) è il numero di esempi appartenenti alla classe \(y\).
+\end{itemize}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+Per adesso abbiamo lavorato con caratteristiche discrete, ovvero elementi di \(\mathbb{N}\).
+Consideriamo adesso cosa succede con caratteristiche continue, ovvero oggetti di \(\mathbb{R}\).
+
+Non possiamo stimare efficacemente la densità contando quante volte compare ciascun valore esatto. Per questo si introduce un'ipotesi:
+
+\emph{supponiamo che il dato che ci interessa, all'interno di ogni classe, segua una distribuzione gaussiana}.
+
+La distribuzione gaussiana è descritta dalla funzione: \[ p(x\mid y)= \frac{1}{\sqrt{2\pi\sigma_y^2}} \exp\left( -\frac{(x-\mu_y)^2}{2\sigma_y^2} \right) \]Vediamo i termini.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Media} : \(\mu_y\) rappresenta il valore centrale della distribuzione.
+\item
+  \textbf{Varianza}: \(\sigma_y^2\) misura quanto i dati siano dispersi attorno alla media.
+\item
+  \textbf{Esponenziale}: \(\exp(z)=e^z\) fa diminuire la densità quando ci allontaniamo dalla media.
+\end{itemize}
+
+Infatti, se: \[x=\mu_y\]allora \[(x-\mu_y)^2=0\]ed essendo \[e^0=1\]la densità raggiunge il massimo.
+
+Quando \(x\) si allontana da \(\mu_y\), il termine \[ -\frac{(x-\mu_y)^2}{2\sigma_y^2}\]diventa sempre più piccolo (in negativo). Di conseguenza la densità diminuisce.
+Assumendo una distribuzione Gaussiana, si ottengono media e varianza campionarie:
+\[\hat\mu_y=\frac1{N_y}\sum_{i:y_i=y}x_i\]
+\[\hat\sigma_y^2= \frac1{N_y}\sum_{i:y_i=y}(x_i-\hat\mu_y)^2\]
+ovvero, la stima MLE della media della gaussiana coincide con la media dei dati, detta media campionaria e la stima MLE della varianza coincide con la media dei quadrati degli scarti dalla media campionaria.
+
+Per capire il perché di questi risultati, consideriamo \(n\) osservazioni indipendenti: \(x_1,x_2,\ldots,x_n\) e assumiamo: \[x_i\sim\mathcal N(\mu,\sigma^2)\]La likelihood è il prodotto delle densità gaussiane: \[ L(\mu,\sigma^2)= \prod_{i=1}^{n} \frac1{\sqrt{2\pi\sigma^2}} \exp\left(-\frac{(x_i-\mu)^2}{2\sigma^2}\right)\]Ricordiamo che \[\ell(\mu,\sigma^2)=\log L(\mu,\sigma^2)\]
+Partiamo da:\[ L(\mu,\sigma^2)= \prod_{i=1}^{n} \frac{1}{\sqrt{2\pi\sigma^2}} \exp\left(-\frac{(x_i-\mu)^2}{2\sigma^2}\right) \]Applicando il logaritmo, il prodotto di un logaritmo si trasforma in somme di logaritmi: \[ \ell(\mu,\sigma^2)= \sum_{i=1}^{n} \log\left[ \frac{1}{\sqrt{2\pi\sigma^2}} \exp\left(-\frac{(x_i-\mu)^2}{2\sigma^2}\right) \right]\]
+Separiamo i due fattori dentro il logaritmo, usando la proprietà di prima: \[\ell(\mu,\sigma^2)= \sum_{i=1}^{n} \left[ \log\left(\frac{1}{\sqrt{2\pi\sigma^2}}\right) + \log\left( \exp\left(-\frac{(x_i-\mu)^2}{2\sigma^2}\right) \right) \right]\]
+Il primo termine diventa: \[ \log\left((2\pi\sigma^2)^{-1/2}\right) = -\frac12\log(2\pi\sigma^2) = -\frac12\log(2\pi)-\frac12\log(\sigma^2) \]Nel secondo, logaritmo ed esponenziale si annullano: \[\log\left( \exp\left(-\frac{(x_i-\mu)^2}{2\sigma^2}\right) \right) = -\frac{(x_i-\mu)^2}{2\sigma^2} \]Raccogliamo i termini che non dipendono da \(i\):
+
+I primi due termini sono identici per ogni osservazione: sommarli \(n\) volte equivale a moltiplicarli per \(n\). Nell'ultimo termine, invece, possiamo portare fuori dalla somma il fattore \[\frac{1}{(2\sigma^2)}\]
+Otteniamo così: \[\ell(\mu,\sigma^2)= -\frac n2\log(2\pi) -\frac n2\log(\sigma^2) -\frac{1}{2\sigma^2} \sum_{i=1}^{n}(x_i-\mu)^2\]Ora deriviamo rispetto alla media: \[ \frac{\partial\ell}{\partial\mu} = \frac1{\sigma^2}\sum_{i=1}^{n}(x_i-\mu) \]Poniamo la derivata uguale a zero: \[\sum_{i=1}^{n}(x_i-\mu)=0 \]Sviluppiamo: \[\sum_{i=1}^{n}x_i-n\mu=0 \]Da cui: \[ \hat\mu=\frac1n\sum_{i=1}^{n}x_i \]La media campionaria emerge quindi direttamente dalla massimizzazione della likelihood.
+
+Derivando invece rispetto a \(\sigma^2\) e sostituendo \(\hat\mu\), otteniamo:
+
+\[\hat\sigma^2= \frac1n\sum_{i=1}^{n}(x_i-\hat\mu)^2\]
+
+\section{Esempio di Applicazione: Problema di Monty Hall}
+
+\subsection{Enunciato del problema}
+
+Un concorrente partecipa a un gioco televisivo nel quale gli vengono presentate tre porte, numerate \(1,2,3\)
+
+Dietro una delle tre porte si trova un'automobile, mentre dietro ciascuna delle altre due si trova una capra.
+
+Il concorrente non conosce la posizione dell'automobile e deve scegliere una delle tre porte.
+
+Il gioco si svolge nel seguente modo:
+
+\begin{enumerate}
+\tightlist
+\item
+  Il concorrente sceglie una porta, senza aprirla.
+\item
+  Il presentatore, che conosce la posizione dell'automobile, apre una delle due porte non scelte dal concorrente, mostrando una capra.
+\item
+  Il presentatore offre al concorrente la possibilità di mantenere la scelta iniziale oppure di cambiarla, scegliendo l'unica altra porta ancora chiusa.
+\end{enumerate}
+
+Si suppone che:
+
+\begin{itemize}
+\tightlist
+\item
+  L'automobile sia collocata con probabilità uniforme dietro una delle tre porte.
+\item
+  Il presentatore sappia sempre dove si trova l'automobile.
+\item
+  Il presentatore apra sempre una porta contenente una capra, diversa da quella scelta dal concorrente.
+\item
+  Il presentatore offra sempre la possibilità di cambiare porta.
+\item
+  Se il presentatore può scegliere tra due porte contenenti una capra, scelga ciascuna con probabilità \(\frac{1}{2}\)
+\end{itemize}
+
+Domanda: al concorrente conviene mantenere la porta inizialmente scelta oppure cambiarla?
+
+\subsection{Formalizzazione matematica}
+
+Senza perdita di generalità, supponiamo che il concorrente scelga inizialmente la porta \(1\).
+
+Definiamo gli eventi:
+
+\begin{itemize}
+\tightlist
+\item
+  \(A_i\): l'automobile si trova dietro la porta \(i\), con \(i\in\{1,2,3\}\).
+\item
+  \(B_2\): il presentatore apre la porta \(2\).
+\item
+  \(B_3\): il presentatore apre la porta \(3\).
+\end{itemize}
+
+Poiché la posizione dell'automobile è equiprobabile, abbiamo: \[P(A_1)=P(A_2)=P(A_3)=\frac{1}{3}\]Supponiamo ora di osservare che il presentatore apre la porta \(3\), mostrando una capra.
+Le due porte rimaste chiuse sono dunque la \(1\) e la \(2\).
+Vogliamo calcolare: \[P(A_1\mid B_3)\]e \[P(A_2\mid B_3)\]ossia le probabilità che l'automobile si trovi rispettivamente dietro la porta \(1\) e dietro la porta \(2\), sapendo che il presentatore ha aperto la porta \(3\).
+
+\subsection{Applicazione del teorema di Bayes}
+
+Il teorema di Bayes permette di calcolare una probabilità condizionata a partire dalle probabilità a priori e dalla probabilità dell'osservazione.
+Nel nostro problema, per ciascun evento \(A_i\), possiamo scrivere: \[P(A_i\mid B_3)= \frac{P(B_3\mid A_i)P(A_i)}{P(B_3)}\]Dobbiamo quindi determinare le probabilità \(P(B_3\mid A_i)\).
+
+\subsection{Calcolo delle probabilità condizionate}
+
+Consideriamo i tre possibili casi.
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261109181841.png}\end{center}
+
+Pertanto: \[\begin{aligned} P(B_3\mid A_1)&=\frac12\\[5pt] P(B_3\mid A_2)&=1\\[5pt] P(B_3\mid A_3)&=0 \end{aligned}\]
+
+\subsection{Calcolo della probabilità dell'osservazione}
+
+Per applicare Bayes dobbiamo calcolare \(P(B_3)\), cioè la probabilità che il presentatore apra la porta \(3\). Utilizziamo il teorema della probabilità totale: \[ P(B_3)=\sum_{i=1}^{3}P(B_3\mid A_i)P(A_i)\]Sostituendo i valori: \[P(B_3)= \frac12\cdot\frac13+ 1\cdot\frac13+ 0\cdot\frac{1}{3}\]Quindi: \[P(B_3)=\frac12\]
+
+\subsection{Probabilità che l'automobile sia dietro la porta 1}
+
+Applicando il teorema di Bayes: \[P(A_1\mid B_3)= \frac{P(B_3\mid A_1)P(A_1)}{P(B_3)}\]Sostituendo: \[P(A_1\mid B_3)= \frac{\frac12\cdot\frac13}{\frac12}\]Otteniamo: \[P(A_1\mid B_3)=\frac13\]Dunque, anche dopo che il presentatore ha aperto la porta \(3\), la probabilità che l'automobile si trovi dietro la porta inizialmente scelta rimane \(\frac13\).
+
+\subsection{Probabilità che l'automobile sia dietro la porta 2}
+
+Analogamente: \[P(A_2\mid B_3)= \frac{P(B_3\mid A_2)P(A_2)}{P(B_3)}\]Sostituendo: \[P(A_2\mid B_3)= \frac{1\cdot\frac13}{\frac12}\]Otteniamo: \[P(A_2\mid B_3)=\frac23\]La probabilità che l'automobile si trovi dietro la porta \(2\) è dunque doppia rispetto a quella della porta \(1\).
+
+La strategia ottimale consiste nel cambiare porta, poiché la probabilità di vincere passa da \(\frac{1}{3}\) a \(\frac{2}{3}\)
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261109182343.png}\end{center}

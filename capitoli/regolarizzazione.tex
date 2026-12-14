@@ -1,0 +1,269 @@
+% !TeX root = ../main.tex
+La regolarizzazione consiste in tecniche utilizzate per calibrare i modelli al fine di minimizzare la nuova funzione d'errore e quindi prevenire l'overfitting o l'underfitting. Si tratta quindi di una modifica della funzione d'errore in fase di addestramento con l'aggiunta di un termine che in genere penalizza le soluzioni complesse.
+Si affrontano due tecniche di regolarizzazione: la ridge e la lasso.
+
+\subsection{Ridge Regolarizzazione}
+
+Nella ridge regolarizzazione(L2), la funzione obiettivo viene modificata per
+includere un termine di penalità proporzionale al quadrato dei coeﬃcienti:
+\[\sum_{i=1}^N\left(y_i-\beta_0 \sum_{j=1}^P\beta_jx_{ij}\right)^2+\alpha\sum_{j=1}^P\beta_j^2\]
+
+Dove:
+
+\begin{itemize}
+\tightlist
+\item
+  \(y\) è la variabile dipendente, ovvero la variabile obiettivo da predire
+\item
+  \(x\) sono le features
+\item
+  \(\beta_0\) è l'intercetta
+\item
+  \(\beta_j\) è il parametro associato ad ogni feature
+\item
+  \(\alpha\) è il termine di regolarizzazione
+\end{itemize}
+
+Se \(\alpha\) è pari a zero ci si riconduce alla regressione lineare, mentre se è molto
+grande, tutti i pesi finiscono per essere molto vicini allo zero, dando luogo a un
+modello aﬀetto da underfitting.
+
+Questo approccio è particolarmente utile in contesti di alta dimensionalità, dove
+l'aumento del numero di feature può portare a overfitting. Grazie alla penalizzazione sui coeﬃcienti, questa tecnica riduce la complessità del modello, migliorandone la capacità di generalizzarsi su nuovi dati. È inoltre eﬃcace in presenza di variabili predittive altamente correlate, stabilizzando i coeﬃcienti e rendendo il modello più robusto.
+Infine, aiuta ad identificare features importanti attraverso il valore assoluto dei coeﬃcienti.
+
+Tuttavia, presenta anche alcune limitazioni. La regressione ridge rende più diﬃcile
+interpretare i coeﬃcienti, poiché riduce l'entità di tutti i coeﬃcienti, complicando la
+valutazione dell'importanza delle singole caratteristiche rispetto alla regressione
+lineare standard. È sensibile alla ``scala delle features'', ovvero per evitare che le
+variabili con scale diverse dominino il processo di penalizzazione, è necessaria la
+standardizzazione o normalizzazione delle variabili, attraverso un pre-process
+dell'intero data-set.
+
+La regressione ridge, inoltre, presuppone ancora una relazione
+lineare tra variabili indipendenti e dipendenti: se la relazione sottostante è non
+lineare, il modello avrà prestazioni limitate. In tal caso, è preferibile utilizzare altri tipi
+di regressione, come la regressione polinomiale.
+Le prestazioni di questa tecnica dipendono inoltre dal parametro \(\alpha\) , che deve essere
+calibrato tramite cross validazione. Infine, non è adatta a dati scarsi e può essere
+sensibile alla presenza di valori outlier.
+
+La regolarizzazione ridge stabilizza la collinearità: consideriamo la decomposizione ai valori singolari: \[ X=U\Sigma V^\top.\]Lungo una direzione con valore singolare \(s_j\), i minimi quadrati usano il fattore: \[\frac1{s_j}\]che può esplodere se \(s_j\) è piccolo.
+
+Ridge lo sostituisce con: \[\frac{s_j}{s_j^2+\alpha}\]Il rapporto rispetto al coefficiente dei minimi quadrati lungo quella direzione è: \[\frac{s_j^2}{s_j^2+\alpha}\le1\]Le direzioni più instabili vengono quindi ridotte maggiormente.
+
+Variando \(\alpha\):
+
+\begin{itemize}
+\tightlist
+\item
+  Se \(\alpha=0\), ritroviamo i minimi quadrati.
+\item
+  Se \(\alpha\) aumenta, i coefficienti vengono ridotti.
+\item
+  Se \(\alpha\to\infty\), i coefficienti delle caratteristiche tendono a zero.
+\end{itemize}
+
+Con intercetta non penalizzata, il modello limite predice la media del training: \[\hat y\to\bar y\]Questo può causare underfitting se esiste una relazione utile con le caratteristiche.
+
+Quando i minimi quadrati non sono unici, il limite per \(\alpha\to0^+\) seleziona la soluzione di minima norma.
+
+Ridge introduce una distorsione deliberata nei coefficienti, ma può ridurne molto la variabilità.
+
+Per la previsione di una media vera \(\mu(x)\): \[\mathbb E_D[(\hat f_D(x)-\mu(x))^2] = \operatorname{Var}_D(\hat f_D(x)) + \bigl(\mathbb E_D[\hat f_D(x)]-\mu(x)\bigr)^2\]Il secondo termine è il bias al quadrato. Ridge può migliorare la previsione se la diminuzione della varianza supera l'aumento del bias.
+
+Bisogna anche standardizzare.
+Se cambiamo unità di misura: \[x_j'=c\,x_j\]per mantenere identiche le previsioni dobbiamo usare: \[\beta_j'=\frac{\beta_j}{c}\]Ma allora la penalità diventa: \[(\beta_j')^2=\frac{\beta_j^2}{c^2}\]La regolarizzazione dipenderebbe dalle unità scelte. Per evitarlo si usa spesso: \[ z_{ij}=\frac{x_{ij}-\mu_j}{s_j}\]Media e deviazione standard vanno stimate soltanto sul training, anche all'interno di ogni fold.
+
+Ridge normalmente non produce zeri esatti e quindi non effettua selezione esplicita delle variabili. Un coefficiente piccolo, però, non dimostra da solo che una caratteristica sia inutile, soprattutto in presenza di correlazioni.
+
+Ridge può essere applicato a matrici di input sparse. Inoltre, la penalità \(L_2\) non rende robusta agli outlier la perdita quadratica.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{Lasso regolarizzazione}
+
+Questa tecnica di regressione è simile alla precedente, ma sfrutta il valore assoluto
+dei coeﬃcienti: \[J_{\mathrm{Lasso}}(\beta_0,\beta) = \sum_i(y_i-\beta_0-x_i^\top\beta)^2 + \alpha\sum_{j=1}^{p}|\beta_j|\]La differenza decisiva è che può produrre \(\hat\beta_j=0\)
+
+Questa tecnica ha la tendenza a ridurre a zero alcuni coeﬃcienti, eseguendo in modo eﬃcace la selezione delle feature, risultando in coeﬃcienti più radi rispetto a Ridge.
+
+Questa tecnica è particolarmente vantaggiosa nei data-set ad alta dimensionalità, soprattutto quando il numero di feature è superiore al numero di campioni.
+I principali vantaggi della regolarizzazione lasso(L1) includono la capacità di selezionare le
+caratteristiche eliminando quelle poco rilevanti, il che aiuta a prevenire l'overfitting.
+Questo porta a una migliore interpretabilità del modello ed a una generalizzazione più eﬃcace su nuovi dati.
+
+Tuttavia la lasso, in presenza di feature altamente correlate, potrebbe selezionarne una in modo arbitrario e ridurre i coeﬃcienti delle altre a zero. Inoltre, tende a introdurre più bias rispetto alla regressione ridge, specialmente se il modello reale contiene molti coeﬃcienti piccoli ma diversi da zero.
+
+La lasso potrebbe inoltre semplificare eccessivamente il modello e non cogliere relazioni sottili tra le variabili. La performance della lasso, similmente alla Ridge, dipende dal parametro di regolarizzazione \(\alpha\) , che va definito tramite cross validazione.
+
+Come la regolarizzazione ridge, la lasso non oﬀre buoni risultati su data-set non lineari a meno che non vengano eﬀettuate trasformazioni. Infine, richiede che le variabili siano normalizzate o standardizzate per garantire risultati aﬃdabili.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{Elastic Net}
+
+Questa tecnica combina il fattore di regolarizzazione di L2 ed L1, ovvero: \[\sum_{i=1}^N\left(y_i-\beta_0 \sum_{j=1}^P\beta_jx_{ij}\right)^2+\left(\alpha\cdot\rho\right)\sum_{j=1}^P\left|\ eta_j\right|+\left(\alpha\cdot\frac{1-\rho}{2}\right)\sum_{j=1}^P\beta_j^2\]
+L'Elastic Net è una tecnica di regolarizzazione che combina i vantaggi della regolarizzazione ridge e della lasso, risultando utile quando esiste la possibilità che solo poche feature siano eﬀettivamente rilevanti per il modello.
+Mentre la regolarizzazione ridge tende a ridurre i coeﬃcienti verso zero senza azzerarli, la regolarizzazione lasso riduce i coeﬃcienti inutili a zero, selezionando in pratica un sottoinsieme di caratteristiche rilevanti.
+
+Elastic Net è particolarmente indicato quando ci sono più feature che istanze di
+training o quando molte feature sono fortemente correlate. In pratica, se tutte le
+feature sembrano importanti per il target, è preferibile partire dalla regolarizzazione
+ridge, poiché distribuisce i pesi in modo più equilibrato.
+
+Tuttavia, se si sospetta che solo alcune feature siano rilevanti, lasso o elastic net sono alternative più eﬃcaci, poiché tendono a ridurre il peso delle caratteristiche meno importanti fino ad azzerarlo. Combinando le penalità di L2 ed L1, che possono essere anche equivalenti, si ottiene un elastic net che ha migliori valori di entrambe le tecniche.
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261105102005.png}\end{center}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\subsection{Regressione Polinomiale}
+
+La regressione polinomiale usa: \[ Y=\beta_0+\beta_1X+\beta_2X^2+\cdots+\beta_dX^d+\varepsilon\]È non lineare rispetto a \(X\), ma lineare rispetto ai coefficienti.
+
+Definendo: \[\phi(x)=(x,x^2,\ldots,x^d)\]possiamo scrivere: \[f_\beta(x)=\beta_0+\phi(x)^\top\beta\]Possiamo quindi applicare minimi quadrati, Ridge, Lasso o Elastic Net alle caratteristiche trasformate.
+
+Con più variabili possiamo includere anche interazioni: \[f(x_1,x_2) = \beta_0+\beta_1x_1+\beta_2x_2 +\beta_3x_1^2+\beta_4x_1x_2+\beta_5x_2^2\]
+Cosi però aumenta il rischio di overfitting, infatti aumentando il grado allarghiamo l'insieme delle funzioni disponibili. Poiché un polinomio di grado inferiore è anche un caso particolare di uno di grado superiore, il minimo errore di training non può aumentare.
+
+Con \(n\) ascisse distinte possiamo perfino interpolare qualsiasi insieme di \(n\) valori con un polinomio di grado al più \(n-1\). Ma passare esattamente per i dati non garantisce una buona previsione su dati nuovi.
+
+Inoltre, le potenze possono essere molto correlate e avere scale molto diverse. Servono quindi scelta del grado, attenzione numerica e spesso regolarizzazione.
+
+\section{Dimostrazione delle formule Ridge e Lasso}
+
+Vogliamo capire come si ricavano le funzioni obiettivo di Ridge e Lasso.
+Distingueremo tre livelli:
+
+\begin{enumerate}
+\tightlist
+\item
+  La scelta della perdita quadratica per la regressione lineare.
+\item
+  L'introduzione di un vincolo sulla grandezza dei coefficienti e il passaggio alla formulazione penalizzata.
+\item
+  Le conseguenze matematiche: soluzione chiusa per Ridge, condizioni di ottimalità e sparsità per Lasso.
+\end{enumerate}
+
+Consideriamo un dataset di \(N\) osservazioni e \(P\) variabili esplicative. Per l'osservazione \(i\), indichiamo con \(x_{ij}\) il valore della feature \(j\) e con \(y_i\) la risposta osservata. Il modello lineare è \[ \hat y_i=\beta_0+\sum_{j=1}^{P}\beta_jx_{ij}\]Il residuo è \[e_i=y_i-\hat y_i \]In forma matriciale, poniamo \[ X=\begin{pmatrix} 1&x_{11}&\cdots&x_{1P}\\ \vdots&\vdots&&\vdots\\ 1&x_{N1}&\cdots&x_{NP} \end{pmatrix},\qquad \theta=\begin{pmatrix}\beta_0\\\beta_1\\\vdots\\\beta_P\end{pmatrix},\qquad
+y=\begin{pmatrix}y_1\\\vdots\\y_N\end{pmatrix}\]
+Allora il vettore delle predizioni è \(X\theta\) e quello dei residui è \[e=y-X\theta\]Convenzione importante: l'intercetta \(\beta_0\) non viene penalizzata. Nelle sezioni matriciali dedicate a Ridge e Lasso supporremo che le colonne delle feature e la risposta siano state centrate: l'intercetta ottimale è allora zero e potremo usare \(X\) per la sola matrice delle \(P\) feature e \[\beta=(\beta_1,\ldots,\beta_P)^T\]per i soli coefficienti penalizzati. In generale, una volta stimati i coefficienti sulle variabili centrate, \[\hat\beta_0=\bar y-\sum_{j=1}^{P}\hat\beta_j\bar x_j\] Perché la funzione dei minimi quadrati è una somma di quadrati?
+
+Una possibilità è definire come criterio di adattamento la somma dei residui quadratici: \[\operatorname{RSS}(\theta)=\sum_{i=1}^{N}(y_i-\hat y_i)^2\]
+Ma esiste anche una giustificazione probabilistica precisa. Supponiamo che, condizionatamente a \(X\), i valori osservati soddisfino \[y_i=\beta_0+\sum_{j=1}^{P}\beta_jx_{ij}+\varepsilon_i, \qquad \varepsilon_i\overset{\mathrm{iid}}{\sim}\mathcal N(0,\sigma^2)\]Qui \[\sigma^2>0\] è la varianza del rumore, assunta uguale per tutte le osservazioni. Di conseguenza, \[p(y_i\mid x_i,\theta,\sigma^2) =\frac{1}{\sqrt{2\pi\sigma^2}}
+\exp\!\left[-\frac{(y_i-\hat y_i)^2}{2\sigma^2}\right]\]Grazie all'indipendenza condizionale, la verosimiglianza dell'intero dataset è il prodotto: \[
+L(\theta)=\prod_{i=1}^{N}p(y_i\mid x_i,\theta,\sigma^2) =(2\pi\sigma^2)^{-N/2}
+\exp\!\left[-\frac{1}{2\sigma^2}\sum_{i=1}^{N}(y_i-\hat y_i)^2\right]\]Prendiamo il logaritmo: \[\log L(\theta)=-\frac N2\log(2\pi\sigma^2) -\frac{1}{2\sigma^2}\sum_{i=1}^{N}(y_i-\hat y_i)^2\]Per \(\sigma^2\) fissata, il primo termine è costante rispetto a \(\theta\) e il fattore \[1/(2\sigma^2)\]è positivo. Pertanto massimizzare la log-verosimiglianza equivale a minimizzare la somma dei quadrati: \[\hat\theta_{\mathrm{OLS}}=\arg\min_\theta\sum_{i=1}^{N}(y_i-\hat y_i)^2\]
+\textbf{Precisazione:} non è l'unica funzione di perdita possibile. L'assunzione di rumore gaussiano conduce ai quadrati; una distribuzione di Laplace per gli errori conduce invece a una perdita basata sui valori assoluti dei residui. Quest'ultima è diversa dalla penalità L1 sui coefficienti utilizzata dalla Lasso.
+
+\subsection{Dalla somma di quadrati alla forma matriciale}
+
+Il vettore dei residui è \[e=y-X\theta=\begin{pmatrix}y_1-\hat y_1\\\vdots\\y_N-\hat y_N\end{pmatrix}\]Per qualsiasi vettore reale \[v=(v_1,\ldots,v_N)^T\]il prodotto scalare con sé stesso è \[v^Tv=\sum_{i=1}^{N}v_i^2\]Applicandolo ai residui, \[\operatorname{RSS}(\theta)=(y-X\theta)^T(y-X\theta)=\|y-X\theta\|_2^2\]La trasposta non è un nuovo assunto statistico: serve a calcolare il prodotto scalare del vettore degli errori con sé stesso.
+
+Sviluppando il prodotto: \[
+\begin{aligned} \operatorname{RSS}(\theta) &=(y^T-\theta^TX^T)(y-X\theta)\\ &=y^Ty-y^TX\theta-\theta^TX^Ty+\theta^TX^TX\theta\\ &=y^Ty 2\theta^TX^Ty+\theta^TX^TX\theta \end{aligned}\]
+I due termini misti coincidono perché sono scalari e uno è la trasposta dell'altro.
+
+\subsection{Soluzione della regressione lineare ordinaria}
+
+Deriviamo rispetto al vettore \(\theta\): \[\nabla_\theta\operatorname{RSS}(\theta)=-2X^Ty+2X^TX\theta\]La condizione del primo ordine è \[X^TX\hat\theta=X^Ty\]Queste sono le \textbf{equazioni normali}. Se \(X\) ha rango colonnare pieno, \(X^TX\) è invertibile e \[\hat\theta_{\mathrm{OLS}}=(X^TX)^{-1}X^Ty\]Se \(X\) non ha rango pieno, la soluzione può non essere unica. Anche se è unica, la presenza di colonne quasi linearmente dipendenti può rendere i coefficienti molto instabili rispetto a piccole perturbazioni dei dati. Una soluzione OLS di norma minima può essere espressa con la pseudoinversa, ma questo non elimina in generale il problema della sensibilità numerica e statistica.
+
+La minimizzazione dell'errore sui dati di addestramento non garantisce il minimo errore su dati nuovi. Per limitare la variabilità dei coefficienti, possiamo chiedere di minimizzare RSS imponendo un vincolo sulla loro grandezza.
+
+È una scelta di modellazione, non una formula che discende inevitabilmente da OLS. Due scelte importanti sono:
+
+\begin{itemize}
+\tightlist
+\item
+  Vincolo L2: \[\sum_{j=1}^{P}\beta_j^2\le t\]
+\item
+  Vincolo L1: \[\sum_{j=1}^{P}|\beta_j|\le t\]Il parametro \(t\ge0\) definisce l'insieme delle soluzioni ammissibili. La scelta tra L1 e L2 modifica la geometria del vincolo e il comportamento della stima.
+\end{itemize}
+
+\subsection{Ridge: dal problema vincolato alla penalità L2}
+
+Consideriamo i dati centrati e la funzione \[f(\beta)=\|y-X\beta\|_2^2\]La formulazione vincolata della Ridge è
+
+\[
+\begin{aligned}
+\min_{\beta\in\mathbb R^P}\quad &\|y-X\beta\|_2^2\\
+\text{soggetto a}\quad &\|\beta\|_2^2\le t,
+\end{aligned}
+\]
+con \[\|\beta\|_2^2=\sum_{j=1}^{P}\beta_j^2\]Scriviamo il vincolo nella forma \[g(\beta)=\|\beta\|_2^2-t\le0\]La lagrangiana è \[ \mathcal L(\beta,\lambda) =\|y-X\beta\|_2^2+\lambda(\|\beta\|_2^2-t),\qquad\lambda\ge0\]
+Le condizioni di Karush--Kuhn--Tucker (KKT) sono:
+
+\[
+\begin{aligned}
+&\nabla_\beta f(\beta)+\lambda\nabla_\beta g(\beta)=0 &&\text{(stazionarietà)},\\
+&\|\beta\|_2^2-t\le0 &&\text{(ammissibilità primale)},\\
+&\lambda\ge0 &&\text{(ammissibilità duale)},\\
+&\lambda(\|\beta\|_2^2-t)=0 &&\text{(complementarità)}.
+\end{aligned}
+\]
+
+Poiché obiettivo e vincolo sono convessi, le condizioni KKT sono sufficienti per l'ottimalità; per \(t>0\) vale anche la condizione di Slater, che ne garantisce la necessità.
+
+Fissato il moltiplicatore ottimale \(\lambda\), il termine \(-\lambda t\) è costante rispetto a \(\beta\). La minimizzazione della lagrangiana rispetto a \(\beta\) equivale dunque a \[\min_\beta\left[\|y-X\beta\|_2^2+\lambda\|\beta\|_2^2\right]\]Chiamando \(\alpha=\lambda\), otteniamo la forma penalizzata: \[\hat\beta_{\mathrm{Ridge}}=\arg\min_\beta\left\{\sum_{i=1}^{N}(y_i-\hat y_i)^2+\alpha\sum_{j=1}^{P}\beta_j^2\right\}\]Significato del moltiplicatore: se il vincolo non è attivo, la complementarità permette \(\lambda=0\).
+Se è attivo, il moltiplicatore può essere positivo e quantifica il costo marginale dell'irrigidimento del vincolo. Per una data soluzione vincolata esiste un opportuno valore di \(\alpha\) che la realizza nella formulazione penalizzata; \textbf{non} bisogna identificare numericamente \(t\) con \(\alpha\). Il caso limite \(t=0\) forza \(\beta=0\) e può essere visto come limite per \(\alpha\to\infty\), non necessariamente come soluzione per un \(\alpha\) finito.
+
+\section{Regressione Ridge}
+
+Sviluppiamo: \[ J_{\mathrm R}(\beta)=y^Ty-2\beta^TX^Ty+\beta^TX^TX\beta+\alpha\beta^T\beta\]
+Calcoliamo il gradiente: \[\nabla_\beta J_{\mathrm R}=-2X^Ty+2X^TX\beta+2\alpha\beta\]
+Imponiamo la condizione di stazionarietà: \[-2X^Ty+2X^TX\beta+2\alpha\beta=0\]Dividendo per 2 e raccogliendo \(\beta\): \[(X^TX+\alpha I_P)\beta=X^Ty\]Per \(\alpha>0\), la matrice \[X^TX+\alpha I_P\]è definita positiva, poiché per ogni \(v\ne0\) \[v^T(X^TX+\alpha I_P)v=\|Xv\|_2^2+\alpha\|v\|_2^2>0\]Quindi è invertibile e la soluzione è unica: \[\hat\beta_{\mathrm{Ridge}}=(X^TX+\alpha I_P)^{-1}X^Ty\]Questa formula si riferisce ai dati centrati e ai soli coefficienti penalizzati; l'intercetta va ricostruita separatamente.
+
+\section{Regressione Lasso}
+
+Per la Lasso cambiamo il vincolo, non la perdita quadratica: \[\begin{aligned} \min_{\beta\in\mathbb R^P}\quad &\|y-X\beta\|_2^2\\ \text{soggetto a}\quad &\|\beta\|_1\le t, \end{aligned}\]in cui \[\|\beta\|_1=\sum_{j=1}^{P}|\beta_j|\]La lagrangiana è \[\mathcal L(\beta,\lambda) =\|y-X\beta\|_2^2+\lambda(\|\beta\|_1-t),\qquad\lambda\ge0\]
+Per un opportuno moltiplicatore \(\lambda\), eliminando il termine costante \(-\lambda t\) rispetto a \(\beta\) otteniamo \[\hat\beta_{\mathrm{Lasso}}=\arg\min_\beta\left\{\sum_{i=1}^{N}(y_i-\hat y_i)^2+\alpha\sum_{j=1}^{P}|\beta_j|\right\}\]Anche qui \[\alpha=\lambda\ge0\]è il peso della penalità. La Lasso è un problema convesso, ma \(|\beta_j|\) non è differenziabile in \(\beta_j=0\). Per questo non possiamo semplicemente ripetere il calcolo del gradiente di Ridge in tutti i punti.
+
+Per \[h(b)=|b|\]il sottodifferenziale è \[\partial |b|=\begin{cases}\{1\},&b>0,\\ [-1,1],&b=0,\\ \{-1\},&b<0. \end{cases}\]Una condizione necessaria e sufficiente di ottimalità per la funzione convessa Lasso è \[0\in-2X^T(y-X\hat\beta)+\alpha\,\partial\|\hat\beta\|_1\]Per ogni feature \(j\) questo significa che esiste \(z_j\in\partial|\hat\beta_j|\) tale che \[2x_j^T(y-X\hat\beta)=\alpha z_j\]
+In particolare:
+
+\begin{itemize}
+\tightlist
+\item
+  Se \(\hat\beta_j>0\), allora \(2x_j^T(y-X\hat\beta)=\alpha\)
+\item
+  Se \(\hat\beta_j<0\), allora \(2x_j^T(y-X\hat\beta)=-\alpha\)
+\item
+  Se \(\hat\beta_j=0\), allora \(|2x_j^T(y-X\hat\beta)|\le\alpha\)
+\end{itemize}
+
+La terza condizione spiega matematicamente come un coefficiente possa essere esattamente nullo: il sottogradiente in zero è un intero intervallo, non un singolo valore.
+
+\subsection{Derivazione esplicita in una dimensione: soft-thresholding}
+
+Supponiamo di avere una sola feature centrata \(x\in\mathbb R^N\), e definiamo \[a=x^Tx>0,\qquad c=x^Ty\]La funzione obiettivo, ignorando il termine costante \(y^Ty\), è \[q(b)=ab^2-2cb+\alpha|b|\]\textbf{Caso 1: \(b>0\).} Allora \(|b|=b\) e \(q'(b)=2ab-2c+\alpha\)
+
+Ponendo \(q'(b)=0\): \[b=\frac{c-\alpha/2}{a}\]che è positivo soltanto se \(c>\alpha/2\)
+
+\textbf{Caso 2: \(b<0\)} Allora \(|b|=-b\)
+
+\[
+q'(b)=2ab-2c-\alpha.
+\]
+
+Ponendo \[q'(b)=0\]\[b=\frac{c+\alpha/2}{a}\]che è negativo soltanto se \[c<-\alpha/2\]
+
+\textbf{Caso 3}: \(b=0\)
+La condizione di ottimalità con il sottogradiente è \[0\in-2c+\alpha[-1,1]\]ossia \[|c|\le\frac\alpha2\]Unendo i tre casi: \[ \hat b_{\mathrm{Lasso}}= \begin{cases} (c-\alpha/2)/a,&c>\alpha/2,\\ 0,&|c|\le\alpha/2,\\ (c+\alpha/2)/a,&c<-\alpha/2\end{cases}\]
+Definendo l'operatore di sogliatura morbida
+
+\[
+S(c,\gamma)=\operatorname{sign}(c)\max(|c|-\gamma,0),
+\]
+
+possiamo scrivere \[\hat b_{\mathrm{Lasso}}=\frac{S(c,\alpha/2)}{a} \]Questo è il soft-thresholding: se la correlazione non normalizzata \[|x^Ty|\]non supera la soglia \(\alpha/2\) il coefficiente viene posto esattamente a zero.
+
+Per confronto, nello stesso problema unidimensionale Ridge dà \[\hat b_{\mathrm{Ridge}}=\frac{c}{a+\alpha}\]Per \(c\ne0\) e \(\alpha\) finito, questo valore non è esattamente zero. Ridge tende a ridurre i coefficienti, Lasso può eliminarli.
+
+\subsection{Più feature: coordinate descent}
+
+Nel caso multidimensionale, fissiamo temporaneamente tutti i coefficienti tranne \(\beta_j\) e definiamo il residuo parziale \[r^{(j)}=y-\sum_{k\ne j}x_k\beta_k\]Minimizzare rispetto a \(\beta_j\) equivale a minimizzare \[\|r^{(j)}-x_j\beta_j\|_2^2+\alpha|\beta_j|\]
+È esattamente il problema unidimensionale precedente, con \[a_j=x_j^Tx_j\] e \[c_j=x_j^Tr^{(j)}\]L'aggiornamento di coordinate descent è quindi
+
+\[\beta_j\leftarrow\frac{S(x_j^Tr^{(j)},\alpha/2)}{x_j^Tx_j}\]
+Iterando sugli indici \(j\) si ottiene un algoritmo pratico per risolvere la Lasso. La soluzione globale non ha, in generale, una semplice formula matriciale chiusa analoga a quella di Ridge.

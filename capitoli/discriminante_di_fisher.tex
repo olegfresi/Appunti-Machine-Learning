@@ -1,0 +1,265 @@
+% !TeX root = ../main.tex
+Il~Discriminante Lineare di Fisher, è una tecnica di apprendimento supervisionato utilizzata per ridurre la dimensionalità dei dati mantenendo, per quanto possibile, la capacità di distinguere le diverse classi.
+
+È strettamente collegato alla~Linear Discriminant Analysis (LDA).
+
+L'idea fondamentale è trovare una proiezione dei dati su uno spazio di dimensione inferiore in modo che i campioni appartenenti a classi differenti risultino il più possibile separati.
+
+Immaginiamo di avere un dataset composto da due classi:
+
+\begin{itemize}
+\tightlist
+\item
+  Classe 1: rappresentata da punti rossi.
+\item
+  Classe 2: rappresentata da punti blu.
+\end{itemize}
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261203131901.png}\end{center}
+
+Supponiamo che i dati siano rappresentati da due feature, quindi ogni campione appartiene a uno spazio bidimensionale:
+
+\[ x_i = \begin{bmatrix} x_{i1}\\ x_{i2}  \end{bmatrix}\in \mathbb{R}^2\]
+Possiamo immaginare di proiettare tutti questi punti su una retta. In questo modo trasformiamo un problema bidimensionale in un problema unidimensionale.
+Tuttavia, non tutte le rette sono ugualmente efficaci.
+
+Una buona retta dovrebbe produrre due gruppi di punti ben separati dopo la proiezione. Una retta poco efficace, invece, potrebbe sovrapporre i punti delle due classi, rendendo difficile distinguerli.
+È importante distinguere immediatamente FDA da PCA.
+
+Entrambe sono tecniche di riduzione dimensionale, ma perseguono obiettivi differenti:
+
+\begin{itemize}
+\tightlist
+\item
+  PCA:~cerca le direzioni lungo le quali i dati presentano la massima varianza complessiva, senza considerare le etichette delle classi.
+\item
+  FDA:~cerca le direzioni che permettono di separare il più possibile i campioni appartenenti a classi differenti.
+\end{itemize}
+
+La PCA è quindi una tecnica non supervisionata, mentre la FDA utilizza le informazioni sulle classi ed è supervisionata.
+
+Una direzione che massimizza la varianza complessiva non necessariamente è quella che separa meglio le classi.
+
+Consideriamo un dataset formato da due classi distinte, contenenti rispettivamente \(N_1\) e \(N_2\) campioni.
+
+I campioni sono rappresentati da vettori appartenenti a uno spazio di dimensione \(d\): \(x_i \in \mathbb{R}^d\)
+Vogliamo proiettare questi campioni su una retta.
+Per rappresentare la direzione della retta utilizziamo un vettore: \(w \in \mathbb{R}^d\)
+
+Possiamo assumere che \(w\) sia un vettore unitario, ovvero: \(|w|=1\)
+La proiezione di un campione \(x_i\) sulla direzione \(w\) è data dal prodotto scalare: \(y_i=w^Tx_i\)
+
+Dove:
+
+\begin{itemize}
+\tightlist
+\item
+  \(x_i\) è il campione originale.
+\item
+  \(w\) rappresenta la direzione della proiezione.
+\item
+  \(w^T\) è il trasposto del vettore \(w\).
+\item
+  \(y_i\) è il valore scalare ottenuto dalla proiezione.
+\end{itemize}
+
+Il risultato appartiene a uno spazio unidimensionale: \(y_i \in \mathbb{R}\)
+
+Supponiamo di avere un campione: \(x_i=\begin{bmatrix}3\  4\end{bmatrix}\)
+
+E di volerlo proiettare lungo la direzione: \(w= \begin{bmatrix} 1\  0 \end{bmatrix}\)
+
+Otteniamo: \(\begin{bmatrix} 1&0 \end{bmatrix} \begin{bmatrix} 3\  4 \end{bmatrix} =3\)
+
+Il campione bidimensionale viene quindi rappresentato dal valore 3.
+
+Ripetendo questa operazione per tutti i campioni, otteniamo un nuovo dataset unidimensionale.
+
+Il problema della FDA consiste proprio nel trovare il vettore \(w\) che produce la migliore separazione possibile tra le classi.
+
+Per capire quanto una proiezione sia efficace, dobbiamo confrontare le posizioni dei campioni appartenenti alle diverse classi.
+
+Consideriamo le due classi: \(C_1={x_1^{(1)},\ldots,x_{N_1}^{(1)}}\qquad C_2={x_1^{(2)},\ldots,x_{N_2}^{(2)}}\)
+
+Calcoliamo innanzitutto le medie dei campioni nello spazio originale.
+
+Per la prima classe: \(m_1= \frac{1}{N_1} \sum_{i=1}^{N_1}x_i^{(1)}\)
+
+Per la seconda classe:
+
+\(m_2= \frac{1}{N_2} \sum_{i=1}^{N_2}x_i^{(2)}\)
+
+Le medie sono vettori appartenenti allo spazio originale: \(m_1,m_2\in\mathbb{R}^d\)
+
+Dopo aver proiettato i dati, anche le medie vengono proiettate sulla retta.
+
+Otteniamo: \[\widetilde m_1=w^Tm_1\]\[\widetilde m_2=w^Tm_2\]Queste sono le medie delle due classi nello spazio unidimensionale.
+
+Possiamo quindi valutare la separazione tra le classi attraverso la distanza tra le rispettive medie: \[|\widetilde m_1-\widetilde m_2|\]Una distanza elevata suggerisce che le classi sono ben separate.
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261203144837.png}\end{center}
+
+Utilizzare esclusivamente la distanza tra le medie non è sufficiente.
+
+Immaginiamo due situazioni:
+
+\textbf{Situazione A:}~le medie delle due classi sono lontane e i campioni sono molto concentrati intorno alle rispettive medie.
+
+\textbf{Situazione B:}~le medie sono altrettanto lontane, ma i campioni sono molto dispersi.
+
+Nella situazione A le classi saranno probabilmente ben distinguibili.
+
+Nella situazione B, invece, i campioni potrebbero sovrapporsi considerevolmente nonostante la distanza tra le medie sia elevata.
+Dobbiamo quindi considerare anche la dispersione interna delle classi.
+
+Per misurare quanto i campioni siano dispersi rispetto alla propria media utilizziamo una misura chiamata~\textbf{scatter}.
+
+Indichiamo con: \[y_j^{(i)}=w^Tx_j^{(i)}\]la proiezione del campione \(j\)-esimo appartenente alla classe \(i\).
+
+Lo scatter della classe \(i\) nello spazio proiettato è: \[\widetilde s_i^2=\sum_{j=1}^{N_i}(y_j^{(i)}-\widetilde m_i)^2\]Questa formula misura quanto i campioni siano distanti dalla media della propria classe.
+
+Uno scatter piccolo indica che i campioni sono concentrati vicino alla media.
+Uno scatter elevato indica invece che i campioni sono molto dispersi.
+
+Attenzione: lo scatter non coincide esattamente con la varianza campionaria, perché non viene diviso per il numero di campioni (né per \(N_i-1\)).
+
+Le due misure descrivono comunque lo stesso fenomeno: la dispersione dei dati.
+A questo punto possiamo definire una funzione che tenga contemporaneamente conto di:
+
+\begin{enumerate}
+\tightlist
+\item
+  Distanza tra le medie delle classi.
+\item
+  Dispersione interna delle classi.
+\end{enumerate}
+
+L'obiettivo è ottenere:
+
+\begin{itemize}
+\tightlist
+\item
+  Una distanza tra le medie il più grande possibile.
+\item
+  Una dispersione interna il più piccola possibile.
+\end{itemize}
+
+La funzione discriminante di Fisher è: \[J(w)=\frac{(\widetilde m_1-\widetilde m_2)^2} {\widetilde s_1^2+\widetilde s_2^2}\]Il numeratore rappresenta la separazione tra le classi.
+Il denominatore rappresenta la dispersione complessiva interna alle classi.
+
+Vogliamo quindi trovare: \[w^*=\arg\max_w J(w)\]In altre parole, cerchiamo la direzione che massimizza la separazione tra le classi rispetto alla loro dispersione interna.
+
+\begin{itemize}
+\tightlist
+\item
+  Se le medie sono molto distanti e la dispersione è piccola, \(J(w)\) sarà elevato.
+\item
+  Se le medie sono vicine e la dispersione è elevata, \(J(w)\) sarà piccolo.
+\end{itemize}
+
+Questa funzione costituisce il cuore della FDA.
+
+Per poter ottimizzare matematicamente la funzione di Fisher dobbiamo riscriverla utilizzando le matrici.
+
+Definiamo la matrice di scatter della classe \(i\): \[S_i=\sum_{j=1}^{N_i}(x_j^{(i)}-m_i)(x_j^{(i)}-m_i)^T\]Questa matrice descrive la dispersione dei campioni nello spazio originale.
+
+Per due classi definiamo la matrice di scatter interna: \[S_W=S_1+S_2\]Il pedice \(W\) deriva da~\emph{Within-Class Scatter}.
+
+Questa matrice rappresenta la dispersione complessiva dei campioni all'interno delle rispettive classi.
+Possiamo dimostrare che lo scatter dopo la proiezione è: \[\widetilde s_i^2=w^TS_iw\]Di conseguenza: \[w^TS_1w+w^TS_2w\]Raccogliendo i termini: \[\widetilde s_1^2+\widetilde s_2^2=w^TS_Ww\]Possiamo fare un'operazione analoga sul numeratore.
+
+Ricordiamo che: \[\widetilde m_1=w^Tm_1\]\[\widetilde m_2=w^Tm_2\]Pertanto: \[(w^Tm_1-w^Tm_2)^2\]Raccogliendo: \[w^T(m_1-m_2)^2\]
+Possiamo riscrivere il quadrato utilizzando il prodotto matriciale: \[w^T(m_1-m_2)(m_1-m_2)^Tw\]
+Definiamo quindi la matrice di scatter tra le classi: \[S_B=(m_1-m_2)(m_1-m_2)^T\]Il pedice \(B\) deriva da~\emph{Between-Class Scatter}.
+
+Otteniamo: \[(\widetilde m_1-\widetilde m_2)^2=w^TS_Bw\]
+Sostituendo le espressioni appena ricavate nella funzione obiettivo otteniamo: \[J(w)=\frac{w^TS_Bw}{w^TS_Ww}\]Questa funzione è chiamata~quoziente di Rayleigh generalizzato.
+
+Il nostro obiettivo rimane massimizzarla.
+Per il caso di due classi, assumendo che \(S_W\) sia invertibile, la soluzione ottimale è: \[w^*=S_W^{-1}(m_1-m_2)\]Questa soluzione è nota come~trasformata di Fisher.
+
+Il risultato è un vettore che indica la direzione lungo la quale proiettare i campioni.
+Una volta trovato \(w^*\), possiamo trasformare tutti i campioni: \[y_i=(w^*)^Tx_i\]Abbiamo così ridotto la dimensionalità dei dati a una dimensione, cercando di conservare la massima capacità discriminante.
+
+La formula: \[w^*=S_W^{-1}(m_1-m_2)\]non è casuale.
+
+Il termine: \[m_1-m_2\]indica la direzione che collega le medie delle due classi.
+
+Tuttavia, questa direzione da sola non considera la dispersione dei dati.
+L'inversa di \(S_W\) modifica la direzione tenendo conto della struttura della dispersione interna.
+In questo modo, le direzioni caratterizzate da un'elevata variabilità interna vengono penalizzate.
+
+La soluzione precedente richiede che \(S_W\) sia invertibile.
+
+In alcuni dataset, soprattutto quando il numero di feature è elevato rispetto al numero di campioni, la matrice può essere singolare.
+
+In questi casi si possono utilizzare:
+
+\begin{itemize}
+\tightlist
+\item
+  FDA regolarizzata.
+\item
+  Pseudoinversa di Moore-Penrose.
+\item
+  Riduzione preliminare della dimensionalità.
+\item
+  Metodi di ottimizzazione numerica, come la discesa del gradiente.
+\end{itemize}
+
+Una possibile regolarizzazione consiste nell'utilizzare: \[S_W+\lambda I\]dove:
+
+\begin{itemize}
+\tightlist
+\item
+  \(\lambda\) è un parametro positivo.
+\item
+  \(I\) è la matrice identità.
+\end{itemize}
+
+La soluzione diventa: \[w^*=(S_W+\lambda I)^{-1}(m_1-m_2)\]La regolarizzazione permette di migliorare la stabilità numerica del calcolo.
+
+La FDA presenta alcune limitazioni.
+
+\textbf{1. Riduzione dimensionale limitata}
+
+Nel caso di due classi, la FDA produce al massimo una direzione discriminante.
+Più in generale, con \(C\) classi si possono ottenere al massimo \(C-1\) dimensioni discriminanti indipendenti. Questo può essere limitante quando si lavora con dataset molto complessi.
+
+\textbf{2. Medie delle classi coincidenti}
+
+Se \(m_1=m_2\) allora \(m_1-m_2=0\)
+
+La funzione discriminante non riesce a trovare una direzione che separi le classi attraverso le rispettive medie.
+In questo caso, la FDA può fallire anche se le classi presentano strutture differenti.
+La PCA, invece, potrebbe comunque individuare direzioni caratterizzate da una varianza significativa.
+
+\textbf{3. Separabilità non garantita}
+
+La FDA cerca una buona proiezione lineare, ma non garantisce che le classi diventino perfettamente separabili.
+
+Se i dati presentano strutture particolarmente complesse e non lineari, una singola proiezione lineare potrebbe non essere sufficiente.
+
+In questi casi è possibile utilizzare varianti come la Kernel FDA.
+Tecniche come PCA e FDA sono utilizzate per diversi motivi:
+
+\begin{itemize}
+\tightlist
+\item
+  Visualizzare dataset ad alta dimensionalità.
+\item
+  Ridurre il costo computazionale.
+\item
+  Eliminare feature irrilevanti o ridondanti.
+\item
+  Semplificare gli algoritmi di apprendimento.
+\item
+  Ridurre problemi di multicollinearità.
+\item
+  Limitare il rischio di overfitting.
+\end{itemize}
+
+La multicollinearità si verifica quando alcune feature sono fortemente correlate tra loro.
+
+Questa condizione può rendere instabili alcuni modelli, soprattutto quelli basati su regressione.
+La riduzione dimensionale permette di rappresentare i dati attraverso un numero inferiore di variabili, spesso meno correlate tra loro.

@@ -1,0 +1,31 @@
+% !TeX root = ../main.tex
+Un classificatore con score produce una decisione soltanto dopo avere scelto una soglia: \[ \hat y_t(x)=\mathbf1\{s(x)\ge t\}\]Per ogni soglia calcoliamo: \[\mathrm{TPR}(t)=P(s(X)\ge t\mid Y=1)\]\[\mathrm{FPR}(t)=P(s(X)\ge t\mid Y=0)\]La curva ROC rappresenta i punti: \[\bigl(\mathrm{FPR}(t),\mathrm{TPR}(t)\bigr)\]Sull'asse orizzontale troviamo i falsi allarmi; su quello verticale i positivi riconosciuti.
+
+\begin{itemize}
+\tightlist
+\item
+  Con soglia altissima, nessun esempio è positivo: \((0,0)\).
+\item
+  Abbassando la soglia, aumentano le predizioni positive.
+\item
+  Con soglia bassissima, tutti sono positivi: \((1,1)\).
+\end{itemize}
+
+La posizione ideale è: \((0,1)\) cioè nessun falso allarme e tutti i positivi riconosciuti.
+
+La diagonale rappresenta un ordinamento casuale, infatti se lo score ha la stessa distribuzione tra positivi e negativi: \[ P(s\ge t\mid Y=1)=P(s\ge t\mid Y=0)\]Quindi: \[\mathrm{TPR}(t)=\mathrm{FPR}(t)\]I punti cadono sulla diagonale.
+
+La AUC rappresenta l'area sotto la curva \(TPR\) \[\mathrm{AUC} = \int_0^1\mathrm{TPR}(u)\,du\]dove \(u\) rappresenta l'FPR.
+
+Un'interpretazione particolarmente utile è: \[\mathrm{AUC} = P(S^+>S^-) + \frac12P(S^+=S^-)\]
+Cioè: scegliendo un positivo e un negativo a caso, qual è la probabilità che il positivo riceva uno score maggiore? I pareggi contano metà.
+
+Nel caso continuo, indichiamo con \(F_-\) la funzione di distribuzione degli score negativi.
+
+Alla soglia \(t\): \[ \mathrm{FPR}(t)=1-F_-(t)\]Se gli score negativi hanno densità \(f_-\), cambiando variabile nell'integrale dell'AUC otteniamo: \[\mathrm{AUC} = \int_{-\infty}^{+\infty} P(S^+\ge t)f_-(t)\,dt\]L'integrale media \(P(S^+\ge t)\) rispetto alla distribuzione dello score negativo: \[\mathrm{AUC}=P(S^+\ge S^-)\]Nel caso continuo i pareggi hanno probabilità zero; nel caso discreto si introduce il mezzo punto per i pareggi.
+
+Empiricamente: \[\widehat{\mathrm{AUC}} = \frac{1}{n_+n_-} \sum_{i:y_i=1}\sum_{j:y_j=0} \left[ \mathbf1\{s_i>s_j\} + \frac12\mathbf1\{s_i=s_j\} \right]\]
+
+L'AUC misura la qualità dell'ordinamento. Non sceglie la soglia e non garantisce probabilità calibrate.
+
+Un'AUC alta non implica automaticamente una buona precision alla soglia operativa. Con classi molto sbilanciate è utile affiancare anche la \textbf{curva precision-recall}, che mostra direttamente la qualità degli allarmi.

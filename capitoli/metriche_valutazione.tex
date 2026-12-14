@@ -1,0 +1,148 @@
+% !TeX root = ../main.tex
+Per decidere come un modello sta performando si utilizzano diverse metriche di misura, legate anche al tipo di task che il modello deve svolgere.
+Infatti:
+
+\begin{itemize}
+\tightlist
+\item
+  Task di Classificazione: una buona metrica per questo tipo di task è la misura di quante volte il modello classifica qualcosa di corretto o scorretto. Questo può essere fatto controllando la Ground-truth e vedendo quante volte il modello ha fatto un ``hit'' e quante un ``miss''.
+\item
+  Task di Regressione: come il nostro modello si avvicina alla ground-truth utilizzando la distanza o similarità.
+\item
+  Task di Clustering: come il nostro modello descrive i nostri dati, tipicamente molto diﬃcile da validare.
+\end{itemize}
+
+\section{Metriche per la Classificazione}
+
+Un modello di classificazione avrà come input un insieme di features e come output una o più classi. La classificazione può essere di diverse tipologie:
+
+\begin{itemize}
+\tightlist
+\item
+  Binaria: nel caso di due classi, rappresentate da uno \(0\) ed un \(1\), o una contro l'altra, per esempio con la classe ``mele'' contro ``altri frutti''.
+\item
+  Multiclasse: nel caso in cui ci siano \(N\) classi tra cui scegliere
+  Inoltre, un problema può essere multi-label nel caso in cui il nostro campione appartenesse a più classi contemporaneamente. Graficamente:
+\end{itemize}
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261104205601.png}\end{center}
+
+Per valutare nel dettaglio le prestazioni nei task di classificazione binaria, lo strumento fondamentale è la matrice di confusione: una tabella che mette a confronto le predizioni del modello con la realtà (ground-truth), permettendo di distinguere chiaramente tra previsioni corrette (True Positives e True Negatives) ed errori (False Positives e False Negatives).
+Per lavorare con quest'ultima, fissiamo una convenzione:
+
+\begin{itemize}
+\tightlist
+\item
+  righe = classi vere;
+\item
+  colonne = classi predette.
+\end{itemize}
+
+\begin{longtable}[]{@{}lll@{}}
+\toprule\noalign{}
+Predetto positivo & Predetto negativo & \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+True positive & \(TP\) & \(FN\) \\
+True negative & \(FP\) & \(TN\) \\
+\end{longtable}
+
+Le quattro quantità sono: \[ TP=\sum_i\mathbf1\{y_i=1,\hat y_i=1\}
+\]\[FN=\sum_i\mathbf1\{y_i=1,\hat y_i=0\}\]\[FP=\sum_i\mathbf1\{y_i=0,\hat y_i=1\}\]\[ TN=\sum_i\mathbf1\{y_i=0,\hat y_i=0\}\]Qui compare una nuova funzione: \[ \mathbb{1}[\cdot] \]chiamata funzione indicatrice. È definita come: \[\mathbb{1}[C]= \begin{cases} 1 & \text{se la condizione C è vera}\\ 0 & \text{altrimenti} \end{cases} \]
+
+Ogni esempio appartiene a una sola casella, quindi: \[ n=TP+FN+FP+TN\]Il significato è:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{TP:} positivo riconosciuto;
+\item
+  \textbf{FN:} positivo perso;
+\item
+  \textbf{FP:} falso allarme;
+\item
+  \textbf{TN:} negativo riconosciuto.
+\end{itemize}
+
+La perdita più semplice per la classificazione è quella \textbf{zero-one}:
+
+\[\ell_{0/1}(y,\hat y)=\mathbf1\{y\ne\hat y\}\]
+La sua media è la frazione di volte in cui il modello ha sbagliato: \[\mathrm{Error} = \frac1n\sum_i\mathbf1\{y_i\ne\hat y_i\} = \frac{FP+FN}{n}\]Analogamente, quando ha successo: \[ \mathrm{Accuracy} = \frac1n\sum_i\mathbf1\{y_i=\hat y_i\} = \frac{TP+TN}{n}\]Poiché una previsione è corretta oppure errata: \[\mathrm{Accuracy}=1-\mathrm{Error}\]
+Indichiamo con \[TPR = \frac{TP}{TP + FN}\]\[TNR = \frac{TN}{TN + FP}\]
+Il \(TPR\)(detto anche Recall) misura, tra tutti i casi che erano veramente positivi nella realtà, quanti il modello è riuscito a riconoscerne.
+
+Il \(TNR\) misura, tra tutti i casi che erano veramente negativi nella realtà, quanti il modello è riuscito a scartare correttamente.
+
+Inoltre, \[\mathrm{Recall}+\mathrm{FNR} = \frac{TP+FN}{TP+FN} =1\]Da cui: \[\mathrm{Recall}=1-\mathrm{FNR}\]
+La Precision indica, tra tutte le predizioni positive, quante sono corrette \[\mathrm{Precision}=\frac{TP}{TP+FP} \]
+
+\begin{warningbox}[{Attenzione}]
+
+L'accuracy può trarre in inganno.
+
+\end{warningbox}
+
+Supponiamo di avere: \[ 90 \text{ negativi},\qquad 10 \text{ positivi}\]Un modello che predice sempre negativo ottiene: \[ TN=90,\quad FN=10,\quad TP=FP=0\]Quindi: \[\mathrm{Accuracy}=90\%\]Il risultato sembra buono, ma il modello non riconosce nessun positivo.
+
+Possiamo formalizzare il problema introducendo la prevalenza: \[\pi=P(Y=1)\]che indica la frequenza con cui la classe positiva si presenta nel dataset.
+
+Per la legge della probabilità totale: \[ P(\hat Y=Y) = P(\hat Y=1\mid Y=1)\pi + P(\hat Y=0\mid Y=0)(1-\pi)\]Dunque: \[\mathrm{Accuracy} = \pi\,\mathrm{TPR} + (1-\pi)\,\mathrm{TNR}\]L'accuracy pesa il riconoscimento delle due classi in base alla loro frequenza. Quando i positivi sono rarissimi, conta moltissimo il risultato sui negativi.
+
+Una metrica aggiuntiva utile è la balanced accuracy: \[\mathrm{BalancedAccuracy} = \frac{\mathrm{TPR}+\mathrm{TNR}}{2}\]Qui le due classi ricevono lo stesso peso, indipendentemente dalla loro frequenza.
+
+L'accuracy tratta tutti gli errori allo stesso modo. In molte applicazioni questo è inadeguato.
+
+Indichiamo con:
+
+\begin{itemize}
+\tightlist
+\item
+  \(c_{\mathrm{FP}}\): costo di un falso positivo;
+\item
+  \(c_{\mathrm{FN}}\): costo di un falso negativo.
+\end{itemize}
+
+Se le decisioni corrette hanno costo zero: \[C=c_{\mathrm{FP}}FP+c_{\mathrm{FN}}FN\]Dividendo per \(n\) otteniamo il costo medio per esempio.
+
+In termini probabilistici: \[R_{\mathrm{costo}} = c_{\mathrm{FN}}\pi\,\mathrm{FNR} + c_{\mathrm{FP}}(1-\pi)\,\mathrm{FPR}\]La formula deriva direttamente da: \[P(FN)=P(Y=1)P(\hat Y=0\mid Y=1)\]e dall'analoga scomposizione per \(FP\).
+
+Possiamo però derivare una soglia ottimale.
+Supponiamo di conoscere una probabilità calibrata: \[ p(x)=P(Y=1\mid X=x)\]
+Se decidiamo ``positivo'', possiamo sbagliare quando il vero risultato è negativo. Il costo atteso è: \[ R(+\mid x)=c_{\mathrm{FP}}(1-p(x))\]Se decidiamo ``negativo'': \[R(-\mid x)=c_{\mathrm{FN}}p(x)\]Conviene scegliere positivo quando: \[c_{\mathrm{FP}}(1-p(x)) \le c_{\mathrm{FN}}p(x)\]Riordinando: \[ c_{\mathrm{FP}} \le (c_{\mathrm{FP}}+c_{\mathrm{FN}})p(x)\]Quindi: \[p(x)\ge \frac{c_{\mathrm{FP}}} {c_{\mathrm{FP}}+c_{\mathrm{FN}}}\]Se perdere un positivo costa molto, la soglia si abbassa.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section{F-Measure}
+
+Spesso, in un task di classificazione, ci troviamo a bilanciare due esigenze opposte: la Precision (essere sicuri che i positivi trovati siano veri) e la Recall (riuscire a trovare tutti i positivi esistenti).
+Per avere un'unica misura sintetica che valuti complessivamente le prestazioni del modello, si utilizza l'F-Measure (e in particolare l'F1-score), che rappresenta la media armonica tra Precision e Recall.\\
+A differenza di una normale media, la media armonica penalizza fortemente i modelli sbilanciati: se il modello ha una Precision eccellente ma una Recall disastrosa (o viceversa), l'F1-score crollerà drasticamente:
+\[F_1=\frac{2PR}{P+R}\]La media armonica di due numeri positivi è infatti: \[H(P,R) = \left(\frac12\left(\frac1P+\frac1R\right)\right)^{-1} = \frac{2PR}{P+R}\]
+Questa, infatti, penalizza fortemente il caso in cui una delle due quantità è piccola.
+
+Formalmente: \[\frac{P+R}{2}-\frac{2PR}{P+R} = \frac{(P-R)^2}{2(P+R)} \ge0\]La media armonica è quindi minore o uguale a quella aritmetica, con uguaglianza quando \(P=R\).
+
+Sostituendo: \[P=\frac{TP}{TP+FP}, \qquad R=\frac{TP}{TP+FN}\]otteniamo:
+
+\[F_1 = \frac{ 2\frac{TP}{TP+FP}\frac{TP}{TP+FN} }{ \frac{TP}{TP+FP}+\frac{TP}{TP+FN} } = \boxed{ \frac{2TP}{2TP+FP+FN}}\]
+
+Questa forma mostra che i veri negativi non contribuiscono direttamente.
+
+Un'altra metrica, è indice di Jaccard: \[\frac{TP}{TP+FP+FN}\]
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section{Classificazione multiclasse}
+
+Mentre nella classificazione \emph{binaria} abbiamo solo due opzioni , nella classificazione multiclasse le possibili classi di output sono più di due.
+
+Definiamo: \[n_{ij} = \#\{\text{esempi con classe vera }i \text{ e classe predetta }j\}\]Con righe vere e colonne predette, la diagonale contiene le classificazioni corrette.
+
+Per valutare una classe \(c\), la confrontiamo con tutte le altre: approccio one-versus-rest. \[TP_c=n_{cc}\]I falsi negativi sono gli esempi realmente di classe \(c\), ma assegnati altrove: sommiamo la riga, esclusa la diagonale. \[FN_c=\sum_{j\ne c}n_{cj}\]I falsi positivi sono gli esempi di altre classi assegnati alla classe \(c\): sommiamo la colonna, esclusa la diagonale. \[FP_c=\sum_{i\ne c}n_{ic}\]Infine: \[TN_c=n-TP_c-FP_c-FN_c\]
+Le metriche per classe sono: \[P_c=\frac{n_{cc}}{\sum_i n_{ic}}, \qquad R_c=\frac{n_{cc}}{\sum_j n_{cj}}\]L'accuracy complessiva è: \[\mathrm{Accuracy} = \frac{\sum_c n_{cc}} {\sum_i\sum_j n_{ij}}\]
+La media macro assegna lo stesso peso a ogni classe: \[F_{1,\mathrm{macro}} = \frac1C\sum_{c=1}^{C}F_{1,c}\]È utile quando vogliamo che anche le classi rare contino molto.
+
+La media weighted pesa ogni classe per il numero di esempi veri: \[F_{1,\mathrm{weighted}} = \sum_{c=1}^{C} \frac{n_c}{n}F_{1,c}\]La media micro aggrega prima i conteggi: \[ P_{\mathrm{micro}} = \frac{\sum_cTP_c}{\sum_cTP_c+\sum_cFP_c}\]\[R_{\mathrm{micro}} = \frac{\sum_cTP_c}{\sum_cTP_c+\sum_cFN_c}\]
+Nel multiclasse con una sola etichetta vera e una sola predetta per esempio, ogni errore genera un FP per la classe predetta e un FN per quella vera. Di conseguenza: \[P_{\mathrm{micro}} = R_{\mathrm{micro}} = F_{1,\mathrm{micro}} = \mathrm{Accuracy}\]Questa identità non vale in generale nel multilabel.

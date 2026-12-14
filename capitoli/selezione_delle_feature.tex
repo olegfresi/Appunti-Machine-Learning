@@ -1,0 +1,54 @@
+% !TeX root = ../main.tex
+La selezione delle feature è il processo di selezione delle variabili di input per il modello, utilizzando solo i dati rilevanti ed eliminando il ``rumore'' nei dati. Gli attributi irrilevanti, detti anche ``rumorosi'', possono fuorviare il modello e quindi ridurne le prestazioni. Graficamente:
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261106163008.png}\end{center}
+
+I dati ad alta dimensionalità soﬀrono della ``Curse of Dimensionality'', le osservazioni in uno spazio ad alta dimensionalità sono più rade e meno rappresentative di quelle in uno spazio a bassa dimensionalità.
+
+Utilizzando la selezione delle feature, possiamo ottimizzare il nostro modello evitando l'apprendimento dal rumore ovvero l'overfitting.
+Applicando feature selection possiamo inoltre migliorare le prestazioni, ad esempio l'accuratezza e ridurre il tempo di training, infatti un maggior numero di feature, in genere, significa un maggior tempo di addestramento.
+
+La tecnica di feature selection si divide principalmente in due metodi:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Supervisionati}
+\item
+  \textbf{Non Supervisionati}
+\end{itemize}
+
+Nei metodi non supervisionati, la selezione delle feature avviene senza l'uso delle etichette di classe, il che significa che il processo di selezione non tiene conto dei risultati associati ai dati. Questi metodi si basano su feature intrinseche dei dati, come la varianza, per identificare le feature più rilevanti.
+D'altro canto, i metodi supervisionati sfruttano le etichette di classe durante la selezione delle feature. Questi metodi si suddividono ulteriormente in:
+
+\begin{enumerate}
+\tightlist
+\item
+  Metodi Intrinseci: sono tecniche incorporate in algoritmi di ML, come gli alberi decisionali o la regolarizzazione Lasso, che automaticamente selezionano le feature più influenti durante la costruzione del modello.
+\item
+  Metodi Wrapper: questi metodi iterativi e ricorsivi utilizzano un algoritmo predittivo per valutare l'eﬃcacia di diﬀerenti subset di feature. Questi metodi tendono a fornire risultati accurati ma possono essere computazionalmente intensivi. Un esempio di tale metodo sono gli algoritmi genetici.
+\item
+  Metodi Filter: questi metodi applicano criteri statistici per selezionare le feature in modo indipendente dal modello predittivo. Sono semplici e veloci, ma potrebbero non catturare interazioni tra variabili. Alcuni esempi di tale metodo sono: il coeﬃciente di Pearson, il Chi Quadro o il coeﬃciente ANOVA.
+\end{enumerate}
+
+La riduzione della dimensionalità è una tecnica correlata ma distinta, che implica la
+trasformazione e proiezione delle feature su uno spazio con dimensioni minori,
+spesso utilizzando metodi come l'analisi delle componenti principali, denotata con
+PCA. Questa tecnica può usare o meno le etichette di classe, a seconda
+dell'approccio adottato. Mentre la selezione delle feature conserva le variabili
+originali e sceglie solo quelle più rilevanti, la riduzione dimensionale trasforma i dati
+in nuove rappresentazioni a bassa dimensione.
+
+\section{Selezione delle Feature Forward}
+
+La selezione delle feature Forward, detta anche Forward Feature Selection, è un metodo iterativo nel quale si inizia con una sola feature nel modello.
+In ogni iterazione, si continua ad aggiungere la feature che migliora maggiormente il nostro modello, finché l'aggiunta di una nuova variabile non migliora ulteriormente le prestazioni del modello. Graficamente:
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261106163438.png}\end{center}
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261106163500.png}\end{center}
+
+\section{Eliminazione delle Feature Backward}
+
+L'eliminazione delle feature Backward, detta anche Backward Feature Elimination, è un metodo iterativo nel quale si inizia l'algoritmo con tutte le feature e si rimuove la feature meno significativa ad ogni iterazione, in modo che la rimozione aumenti o tipicamente non cambi, le prestazioni del modello.
+Ripetiamo l'operazione fino a quando non si osserva alcun miglioramento con la rimozione delle feature.

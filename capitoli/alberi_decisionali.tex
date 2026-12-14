@@ -1,0 +1,496 @@
+% !TeX root = ../main.tex
+\begin{definition}[{Albero Decisionale}]
+
+Un albero decisionale, è un modello che effettua previsioni attraverso una sequenza di decisioni.
+
+\end{definition}
+
+È utilizzato principalmente per due tipologie di problemi:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Classificazione}: assegnare un'etichetta discreta a un oggetto.
+\item
+  \textbf{Regressione}: prevedere un valore numerico continuo.
+\end{itemize}
+
+Dal punto di vista matematico, un albero decisionale implementa una funzione: \[f_t:\mathcal X\rightarrow\mathcal Y\]dove:
+
+\begin{itemize}
+\tightlist
+\item
+  \(\mathcal X\) è lo spazio degli input, detto anche feature space
+\item
+  \(\mathcal Y\) è lo spazio degli output
+\item
+  \(t\) rappresenta la struttura dell'albero
+\item
+  \(f_t\) è la funzione implementata dall'albero \(t\)
+\end{itemize}
+
+La funzione riceve un input \(x\in\mathcal X\) e restituisce una previsione \(f_t(x)\in\mathcal Y\).
+
+Supponiamo che ogni oggetto sia rappresentato mediante \(d\) caratteristiche, dette feature.
+
+Allora possiamo rappresentare un generico input mediante un vettore: \[ x=(x_1,x_2,\ldots,x_d) \]Se tutte le caratteristiche sono numeriche, generalmente: \[\mathcal X\subseteq\mathbb R^d\]Questo significa che ogni oggetto corrisponde a un punto in uno spazio a \(d\) dimensioni.
+
+Se invece alcune caratteristiche sono categoriche, lo spazio degli input può essere il prodotto di insiemi numerici e categorici.
+
+L'albero decisionale ha il compito di costruire una funzione che associ a ogni vettore di caratteristiche un output.
+
+Nel caso della classificazione: \[\mathcal Y=\{c_1,c_2,\ldots,c_C\}\]dove \(C\) è il numero delle classi.
+
+Nel caso della regressione, per un singolo output numerico: \[ \mathcal Y=\mathbb R\]La struttura dell'albero può essere molto simile nei due casi. Ciò che cambia principalmente è il criterio utilizzato per costruirlo e la previsione restituita dalle foglie.
+
+Un albero decisionale è costituito da un insieme di nodi collegati da archi orientati.
+
+Distinguiamo tre elementi fondamentali.
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Nodo Radice}: è il primo nodo dell'albero. Non possiede un genitore e rappresenta il punto iniziale del processo decisionale. Ogni input attraversa necessariamente il nodo radice.
+\item
+  \textbf{Nodi Interni}: sono nodi che non costituiscono la fine di un percorso. Ciascun nodo interno implementa una funzione che determina quale ramo seguire. Questa funzione prende il nome di funzione di routing.
+\item
+  \textbf{Nodi Foglia}: sono i nodi terminali dell'albero. Non possiedono figli e contengono una funzione di predizione. Quando un input raggiunge una foglia, il processo decisionale termina e viene restituito un output.
+\end{itemize}
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Decision Tree Image.png}\end{center}
+
+Un albero decisionale è una struttura aciclica: non contiene percorsi che ritornano a un nodo già attraversato.
+
+Inoltre:
+
+\begin{itemize}
+\tightlist
+\item
+  Esiste un unico nodo radice.
+\item
+  Ogni nodo diverso dalla radice possiede esattamente un genitore.
+\item
+  Ogni foglia è raggiungibile dalla radice attraverso un unico percorso.
+\item
+  Ogni nodo interno possiede almeno due figli nella rappresentazione usuale degli alberi decisionali.
+\end{itemize}
+
+\subsubsection{Funzione di Routing}
+
+Un nodo interno viene rappresentato come: \[\operatorname{Node}(\phi,t_L,t_R)\]Analizziamo i tre elementi.
+
+\begin{itemize}
+\tightlist
+\item
+  \(\phi\) è la funzione di routing.
+\item
+  \(t_L\) è il sottoalbero sinistro.
+\item
+  \(t_R\) è il sottoalbero destro.
+\end{itemize}
+
+La funzione di routing viene definita come: \[\phi:\mathcal X\rightarrow\{L,R\}\]Questa scrittura significa che \(\phi\) è una funzione che riceve un input appartenente allo spazio \(\mathcal X\) e restituisce uno dei due simboli \(L\) oppure \(R\).
+
+I simboli rappresentano rispettivamente: \[L=\text{Left}\]\[ R=\text{Right}\]Perciò: \[\phi(x)=L \]significa che l'input \(x\) deve essere inviato al sottoalbero sinistro.
+
+Viceversa: \[\phi(x)=R\]significa che deve essere inviato al sottoalbero destro.
+
+Nel caso di caratteristiche numeriche, una funzione di routing molto comune è:
+
+\[ \phi_{j,\theta}(x)= \begin{cases} L & \text{se }x_j\leq\theta\\ R & \text{se }x_j>\theta \end{cases} \]
+Dove:
+
+\begin{itemize}
+\tightlist
+\item
+  \(x_j\) è la \(j\)-esima caratteristica del vettore \(x\).
+\item
+  \(j\) è l'indice della caratteristica utilizzata.
+\item
+  \(\theta\) è una soglia numerica.
+\item
+  \(\phi_{j,\theta}\) è la funzione di routing determinata dalla coppia \((j,\theta)\).
+\end{itemize}
+
+Questa funzione partiziona lo spazio degli input in due regioni: \[\mathcal X_L=\{x\in\mathcal X:x_j\leq\theta\}\]\[\mathcal X_R=\{x\in\mathcal X:x_j>\theta\}\]
+Le due regioni hanno due proprietà: \[\mathcal X_L\cap\mathcal X_R=\varnothing\]\[\mathcal X_L\cup\mathcal X_R=\mathcal X\]
+La prima proprietà afferma che nessun input può appartenere contemporaneamente a entrambe le regioni.
+La seconda afferma che ogni input appartiene necessariamente a una delle due.
+
+Di conseguenza, ogni input viene instradato verso uno e un solo figlio.
+Questa è precisamente la funzione matematica di uno split.
+
+Una foglia viene rappresentata mediante \[\operatorname{Leaf}(h)\]dove: \[h:\mathcal X\rightarrow\mathcal Y\]è la funzione di predizione associata alla foglia.
+
+Questa funzione è tipicamente costante.
+Significa che, una volta raggiunta una determinata foglia, tutti gli input che vi arrivano ricevono la stessa previsione.
+
+Formalmente: \[h(x)=c\]per una costante \(c\in\mathcal Y\).
+
+Nella classificazione, \(c\) può essere l'etichetta di una classe.
+Nella regressione, \(c\) può essere un valore numerico.
+
+Si utilizzano funzioni costanti perché l'albero ha già effettuato una sequenza di decisioni per identificare una regione dello spazio degli input.
+La foglia rappresenta quindi una regione in cui il modello ritiene appropriato utilizzare una determinata previsione.
+In questo modo, la complessità del modello risiede soprattutto nella struttura dei nodi e delle suddivisioni, non necessariamente nella funzione delle foglie.
+
+\subsubsection{Definizione ricorsiva della funzione dell'albero}
+
+\[ f_t(x)= \begin{cases} h(x) & \text{se }t=\operatorname{Leaf}(h)\\[4pt] f_{t_{\phi(x)}}(x) & \text{se }t=\operatorname{Node}(\phi,t_L,t_R) \end{cases}\]
+
+Questa formula definisce matematicamente l'intero funzionamento di un albero decisionale.
+
+\begin{itemize}
+\item
+  Se l'albero è una foglia
+  \[ t=\operatorname{Leaf}(h) \]
+  Allora: \[f_t(x)=h(x)\]Non è necessario effettuare altre decisioni: si applica direttamente la funzione di predizione.
+\item
+  Se l'albero è un nodo interno: \[ t=\operatorname{Node}(\phi,t_L,t_R)\] Allora: \[ f_t(x)=f_{t_{\phi(x)}}(x)\]La notazione \(t_{\phi(x)}\) indica il sottoalbero selezionato dalla funzione di routing, più precisamente:
+  \[ t_{\phi(x)}= \begin{cases} t_L & \text{se }\phi(x)=L\\ t_R & \text{se }\phi(x)=R \end{cases}\]
+\end{itemize}
+
+Il procedimento è ricorsivo perché, dopo aver scelto il sottoalbero, si applica nuovamente la stessa definizione. Questo continua finché non viene raggiunta una foglia.
+
+La formula descrive la fase di inferenza, cioè il funzionamento di un albero già costruito. Non descrive ancora come l'albero venga appreso dai dati.
+
+È fondamentale distinguere queste due operazioni:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Training}: costruire l'albero scegliendo nodi, split e previsioni.
+\item
+  \textbf{Inferenza}: utilizzare l'albero costruito per ottenere una previsione su un nuovo input.
+\end{itemize}
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+Ora bisogna affrontare il problema di costruire automaticamente un albero decisionale a partire da un dataset.
+
+Supponiamo di avere un dataset: \[D_n=\{(x_i,y_i)\}_{i=1}^{n}\]dove:
+
+\begin{itemize}
+\tightlist
+\item
+  \(n\) è il numero di campioni.
+\item
+  \(x_i\in\mathcal X\) è il vettore delle caratteristiche del campione \(i\)
+\item
+  \(y_i\in\mathcal Y\) è la sua etichetta reale.
+\end{itemize}
+
+L'obiettivo è trovare un albero capace di produrre previsioni corrette a partire dalle caratteristiche.
+
+Indichiamo con \(\mathcal T\) l'insieme degli alberi decisionali che possiamo costruire utilizzando le funzioni di routing e le funzioni di predizione consentite.
+Ogni elemento \(t\in\mathcal T\) rappresenta una possibile soluzione del nostro problema.
+
+Gli alberi possono differire per:
+
+\begin{itemize}
+\tightlist
+\item
+  Numero di nodi.
+\item
+  Profondità.
+\item
+  Caratteristiche utilizzate.
+\item
+  Soglie di divisione.
+\item
+  Organizzazione dei sottoalberi.
+\item
+  Previsioni associate alle foglie.
+\end{itemize}
+
+Per valutare un albero definiamo una funzione di errore: \[E(f_t;D_n)\]che misura quanto bene l'albero \(t\) riesce a prevedere le etichette dei campioni di training.
+
+Per una classificazione possiamo, per esempio, utilizzare l'errore empirico \(0–1\): \[E(f_t;D_n)= \frac1n\sum_{i=1}^{n} \mathbb 1[f_t(x_i)\neq y_i]\]La funzione indicatrice \(\mathbb 1[\cdot]\) vale: \[\mathbb 1[f_t(x_i)\neq y_i]= \begin{cases} 1 & \text{se la previsione è errata}\\ 0 & \text{se la previsione è corretta} \end{cases}\]La somma conta quindi quanti errori sono stati commessi, mentre la divisione per \(n\) restituisce la frazione di campioni classificati erroneamente.
+
+Procediamo ora alla formulazione del problema di ottimizzazione: \[ t^*\in\arg\min_{t\in\mathcal T}E(f_t;D_n)\]
+e passiamo ad interpretare formalmente ogni parte.
+
+\begin{itemize}
+\tightlist
+\item
+  \(t\in\mathcal T\): consideriamo gli alberi appartenenti allo spazio delle soluzioni ammissibili.
+\item
+  \(E(f_t;D_n)\): valutiamo l'errore dell'albero \(t\) sul dataset.
+\item
+  \(\arg\min\): individuiamo gli alberi che minimizzano tale errore.
+\item
+  \(t^*\): scegliamo uno degli alberi che raggiungono il valore minimo.
+\end{itemize}
+
+Qui viene utilizzato il simbolo \(\in\), anziché necessariamente \(=\), perché possono esistere più alberi con lo stesso errore minimo.
+L'insieme \(\arg\min\) può quindi contenere più soluzioni.
+
+Tuttavia, non basta minimizzare l'errore. Infatti un albero molto complesso potrebbe memorizzare quasi perfettamente il training set, ma generalizzare male su dati mai osservati.
+È il problema dell'overfitting.
+Possiamo quindi introdurre un termine che penalizzi la complessità: \[ t^*=\arg\min_{t\in\mathcal T} \left[E(f_t;D_n)+\lambda\Omega(t)\right]\]dove:
+
+\begin{itemize}
+\tightlist
+\item
+  \(E(f_t;D_n)\) misura l'errore.
+\item
+  \(\Omega(t)\) misura la complessità dell'albero.
+\item
+  \(\lambda\geq0\) controlla l'importanza attribuita alla complessità.
+\end{itemize}
+
+Ad esempio, \(\Omega(t)\) potrebbe essere il numero di foglie.
+
+Questo introduce un compromesso: vogliamo un albero che sia accurato, ma che non diventi inutilmente complesso.
+
+La criticità principale è che lo spazio degli alberi possibili è enorme e trovare un albero globalmente ottimale è, nelle formulazioni generali, un problema computazionalmente difficile.
+
+Per questo motivo si utilizzano algoritmi che costruiscono l'albero progressivamente.
+Indichiamo con: \[\mathcal H_{\text{leaf}}\subseteq\mathcal F_{\text{task}}\]l'insieme delle funzioni che possono essere assegnate alle foglie.
+
+Per esempio, nella classificazione possiamo limitarci alle funzioni costanti: \[\mathcal H_{\text{leaf}}=\{h_c:h_c(x)=c,\ c\in\mathcal Y\}\]Indichiamo con: \[\Phi\subseteq\{L,R\}^{\mathcal X}\]l'insieme delle funzioni di routing consentite.
+
+La notazione \(\{L,R\}^{\mathcal X}\) indica l'insieme di tutte le funzioni che mappano gli elementi di \(\mathcal X\) nei simboli \(L\) e \(R\).
+Dunque \(\Phi\) rappresenta l'insieme delle decisioni che il modello è autorizzato a effettuare.
+Per esempio, possiamo limitarci a confronti fra una singola feature numerica e una soglia.
+
+All'inizio tutti i campioni di training si trovano nel nodo radice.
+
+L'algoritmo deve scegliere fra due possibilità:
+
+\begin{enumerate}
+\tightlist
+\item
+  Terminare la crescita e trasformare il nodo corrente in una foglia.
+\item
+  Scegliere una funzione \(\phi\in\Phi\), dividere i campioni e costruire ricorsivamente i due sottoalberi.
+\end{enumerate}
+
+Nel secondo caso, il dataset del nodo \(S\) viene suddiviso in: \[ S_L=\{(x_i,y_i)\in S:\phi(x_i)=L\} \]\[ S_R=\{(x_i,y_i)\in S:\phi(x_i)=R\}\]Questa procedura viene ripetuta sui sottoinsiemi \(S_L\) e \(S_R\).
+
+La costruzione tradizionale è top-down: parte dalla radice e procede verso le foglie.
+
+Inoltre è greedy: prende decisioni localmente vantaggiose senza esaminare necessariamente tutte le possibili strutture future.
+La crescita greedy ordinaria non riconsidera gli split precedenti. Eventuali modifiche successive possono però essere effettuate attraverso tecniche di pruning.
+
+Per adesso abbiamo detto che l'algoritmo deve scegliere una funzione di routing, ma non abbiamo ancora stabilito come confrontare due funzioni candidate.
+Questo ci porta al concetto di impurità.
+
+Supponiamo che in un nodo siano presenti campioni appartenenti a \(C\) classi differenti.
+
+Definiamo: \[ p_c(S)=\frac{n_c(S)}{|S|}\]dove:
+
+\begin{itemize}
+\tightlist
+\item
+  \(S\) è l'insieme dei campioni presenti nel nodo.
+\item
+  \(|S|\) è il numero totale dei campioni.
+\item
+  \(n_c(S)\) è il numero di campioni appartenenti alla classe \(c\).
+\item
+  \(p_c(S)\) è la frequenza relativa della classe \(c\).
+\end{itemize}
+
+Vogliamo una funzione \(I(S)\) che misuri quanto siano mescolate le classi all'interno del nodo.
+
+Una buona misura di impurità dovrebbe essere minima quando tutti i campioni appartengono alla stessa classe.
+
+Nel caso binario, dovrebbe invece essere massima quando le due classi sono ugualmente rappresentate.
+
+Inoltre, la misura deve essere simmetrica rispetto allo scambio delle etichette: un nodo con soli positivi deve essere puro tanto quanto un nodo con soli negativi.
+
+Due misure molto importanti sono:
+
+\begin{itemize}
+\tightlist
+\item
+  L'entropia di Shannon.
+\item
+  L'impurità di Gini.
+\end{itemize}
+
+\subsection{Entropia di Shannon}
+
+L'entropia è una misura dell'incertezza associata a una distribuzione di probabilità.
+
+Per una variabile aleatoria discreta \(Y\), che può assumere \(C\) valori, si definisce: \[ H(Y)=-\sum_{c=1}^{C}P(Y=c)\log_2P(Y=c)\]Nel contesto di un nodo, utilizziamo le frequenze delle classi per stimare queste probabilità.
+Otteniamo: \[ H(S)=-\sum_{c=1}^{C}p_c(S)\log_2p_c(S)\]Per convenzione, quando \(p_c=0\), il termine \(p_c\log_2p_c\) viene considerato uguale a zero, coerentemente con il suo limite.
+
+\begin{remark}[{Approfondimento}]
+
+Nella teoria dell'informazione, l'informazione associata all'osservazione di un evento di probabilità \(p\) è: \[ I(p)=-\log_2p\]Un evento molto probabile è poco sorprendente e trasporta poca informazione.
+Un evento raro è più sorprendente e trasporta più informazione.
+
+L'entropia rappresenta il valore atteso di questa informazione: \[H(Y)=\mathbb E[-\log_2P(Y)]\]Espandendo il valore atteso per una variabile discreta, otteniamo: \[ H(Y)=\sum_{c=1}^{C}p_c(-\log_2p_c)\]da cui deriva esattamente la formula precedente.
+
+\end{remark}
+
+Tutto questo è utile negli alberi perché misura l'incertezza sull'etichetta di un campione estratto dal nodo, utilizzando la distribuzione empirica delle classi.
+
+Nel caso di due classi, poniamo: \[ p=P(Y=+)\]\[ 1-p=P(Y=-)\]La formula diventa: \[ H(p)=-p\log_2p-(1-p)\log_2(1-p)\]
+Ora possiamo studiarne matematicamente il comportamento.
+Derivando rispetto a \(p\): \[ H'(p)=\log_2\left(\frac{1-p}{p}\right)\]La derivata è nulla quando: \[\frac{1-p}{p}=1\]e quindi: \[ p=\frac12\]La derivata seconda è: \[ H''(p)=-\frac{1}{p(1-p)\ln2}\]Per \(0<p<1\), risulta: \[ H''(p)<0 \]
+Quindi l'entropia è una funzione strettamente concava e il punto \(p=\frac{1}{2}\) è il suo massimo.
+
+Agli estremi \(p=0\) e \(p=1\), invece, l'entropia vale zero.
+
+Tornando alla formulazione \(H(S)\), il massimo si verifica quando le due classi sono equiprobabili.
+Possiamo quindi concludere che: \[ H(S)=0\quad\text{se il nodo è puro}\]e, nel caso binario: \[ H(S)=1\quad\text{se le classi sono equiprobabili}\]
+Nel caso generale di \(C\) classi, il massimo è: \[ H_{\max}=\log_2C\]e si verifica quando tutte le classi hanno probabilità \(\frac{1}{C}\)
+
+Ora sappiamo misurare l'incertezza presente in un nodo.
+Il passo successivo consiste nel misurare quanto questa incertezza diminuisce dopo uno split.
+È qui che introduciamo il concetto di Information Gain.
+
+Sia \(S\) il dataset presente nel nodo corrente.
+L'entropia prima della divisione è \(H(S)\)
+
+Supponiamo che una feature categorica \(A\) possa assumere valori appartenenti all'insieme: \[Values(A)=\{v_1,\ldots,v_m\}\]Per ciascun valore \(v\), definiamo: \[S_v=\{(x_i,y_i)\in S:x_{i,A}=v\}\]
+Il dataset viene così suddiviso in \(m\) sottoinsiemi.
+Per misurare l'incertezza dopo lo split, dobbiamo considerare l'entropia di ogni sottoinsieme.
+
+Ma non possiamo limitarci a fare la media aritmetica delle entropie.
+Infatti, i sottoinsiemi possono contenere quantità differenti di campioni.
+
+Perciò introduciamo una media pesata: \[ H_{\text{after}}(S,A)= \sum_{v\in Values(A)} \frac{|S_v|}{|S|}H(S_v)\]Il termine: \[ \frac{|S_v|}{|S|}\]rappresenta la proporzione dei campioni che finiscono nel sottoinsieme \(S_v\).
+Il suo ruolo è dare maggiore importanza ai sottoinsiemi più numerosi.
+
+L'Information Gain è definito come: \[Gain(S,A)=H(S)- \sum_{v\in Values(A)} \frac{|S_v|}{|S|}H(S_v)\]È quindi la differenza fra:
+
+\begin{itemize}
+\tightlist
+\item
+  L'incertezza prima della divisione.
+\item
+  L'incertezza media dopo la divisione.
+\end{itemize}
+
+Se il Gain è elevato, significa che lo split ha ridotto notevolmente l'incertezza.
+Se è nullo, significa che lo split non ha fornito alcuna riduzione dell'incertezza sulle classi.
+
+Esiste un collegamento importante con la teoria dell'informazione.
+Se \(Y\) rappresenta l'etichetta e \(A\) la feature scelta, allora: \[Gain(S,A)=\widehat I(Y;A)\]dove \(\widehat I\) indica l'informazione mutua calcolata utilizzando le frequenze empiriche del nodo.
+L'informazione mutua misura quanto conoscere \(A\) riduca l'incertezza su \(Y\).
+Infatti: \[ I(Y;A)=H(Y)-H(Y\mid A)\]La quantità \(H(Y\mid A)\) è l'entropia condizionata.
+
+Questo chiarisce il significato teorico dell'Information Gain: stiamo cercando la caratteristica che fornisce più informazione sull'etichetta da prevedere.
+
+L'algoritmo ID3 seleziona la feature: \[ A^*=\arg\max_{A\in\mathcal A}(Gain(S,A))\]dove \(\mathcal A\) è l'insieme delle feature candidate.
+
+L'argmax restituisce la feature che massimizza il guadagno informativo.
+Questa operazione viene ripetuta ricorsivamente in ogni nodo.
+
+È importante notare che lo split migliore per un nodo non è necessariamente quello che conduce all'albero globalmente migliore.
+
+Inoltre, l'Information Gain tende a favorire caratteristiche che producono molti sottoinsiemi, specialmente quando ogni sottoinsieme contiene pochissimi campioni.
+
+Nel caso estremo, una feature che identifica univocamente ogni esempio del training set può produrre sottoinsiemi tutti puri.
+
+L'entropia dopo lo split sarebbe zero e l'Information Gain sarebbe massimo.
+Tuttavia, una feature di questo tipo potrebbe non avere alcuna utilità per classificare nuovi esempi.
+
+Per affrontare questo problema, si introduce una misura dell'entropia della suddivisione: \[SplitEntropy(S,A)= -\sum_{v\in Values(A)} \frac{|S_v|}{|S|} \log_2\frac{|S_v|}{|S|}\]Questa quantità misura quanto la feature \(A\) distribuisce i campioni fra i suoi diversi valori.
+Non considera direttamente le etichette di classe, ma le proporzioni dei sottoinsiemi generati.
+
+Il Gain Ratio viene definito come: \[ GainRatio(S,A)= \frac{Gain(S,A)}{SplitEntropy(S,A)} \]quando il denominatore è positivo.
+
+Normalizzando il guadagno rispetto all'entropia della suddivisione, si cerca di ridurre la preferenza per caratteristiche con molti valori distinti.
+
+Questo però non elimina automaticamente ogni problema: per esempio, quando la Split Entropy è molto piccola, il rapporto può diventare instabile. Per questo gli algoritmi pratici adottano ulteriori criteri di selezione.
+
+\subsection{Impurità di Gini}
+
+Un'altra misura fondamentale di impurità è l'impurità di Gini, utilizzato comunemente dall'algoritmo CART per la classificazione.
+
+Per un nodo \(S\) contenente \(C\) classi, si definisce: \[Gini(S)=1-\sum_{c=1}^{C}p_c(S)^2 \]La stessa formula può essere scritta come: \[ Gini(S)=\sum_{c=1}^{C}p_c(S)(1-p_c(S))\]Le due espressioni sono equivalenti perché: \[ \sum_{c=1}^{C}p_c=1 \]
+Supponiamo di estrarre casualmente un campione dal nodo.
+
+Assegniamogli poi un'etichetta generata indipendentemente secondo la distribuzione delle classi del nodo.
+
+La probabilità che l'etichetta generata coincida con quella reale è: \[ P(\text{corretto})=\sum_{c=1}^{C}p_c^2\]
+Di conseguenza, la probabilità di errore è: \[ P(\text{errore})=1-\sum_{c=1}^{C}p_c^2\]che coincide esattamente con l'impurità di Gini.
+
+Questa interpretazione permette di capire perché Gini sia una misura della mescolanza delle classi.
+
+Con due classi: \[ p_1=p,\qquad p_2=1-p \]otteniamo: \[ Gini(p)=1-p^2-(1-p)^2 \]Sviluppiamo il quadrato: \[ Gini(p)=1-p^2-(1-2p+p^2)\]e semplifichiamo: \[Gini(p)=2p(1-p)\]La derivata è: \[ Gini'(p)=2-4p \]Ponendola uguale a zero: \[ 2-4p=0\implies p=\frac12\]La derivata seconda è: \[Gini''(p)=-4<0\]Quindi il massimo si verifica per \(p=1/2\), esattamente come per l'entropia.
+
+Nel caso binario: \[0\leq Gini(p)\leq0.5\]
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Entropia-Gini image.png}\end{center}
+
+Per una funzione di routing \(\phi\), definiamo: \[Gini_{\text{split}}(S,\phi)= \frac{|S_L|}{|S|}Gini(S_L) + \frac{|S_R|}{|S|}Gini(S_R)\]Il criterio di selezione diventa: \[\phi^*=\arg\min_{\phi\in\Phi} Gini_{\text{split}}(S,\phi)\]Questa formula sceglie la funzione di routing che produce la minore impurità media pesata dopo la divisione.
+
+Possiamo anche definire la riduzione di impurità: \[\Delta Gini= Gini(S)-Gini_{\text{split}}(S,\phi)\]e scegliere lo split che la massimizza.
+
+Le due formulazioni sono equivalenti perché, nel nodo corrente, \(Gini(S)\) è costante rispetto alla scelta dello split.
+
+\begin{center}\rule{0.5\linewidth}{0.5pt}\end{center}
+
+\section{Alberi di Regressione}
+
+Finora abbiamo considerato soprattutto la classificazione.
+Ma un albero può essere utilizzato anche per prevedere una variabile continua, quindi occuparsi di regressione. In questo caso: \[ \mathcal Y=\mathbb R\]Le foglie non restituiscono classi, ma valori numerici.
+
+Supponiamo che una foglia contenga \(m\) campioni con valori reali: \[ y_1,y_2,\ldots,y_m\]Vogliamo scegliere una costante \(c\) che minimizzi l'errore quadratico: \[ L(c)=\frac1m\sum_{i=1}^{m}(y_i-c)^2\]Deriviamo rispetto a \(c\): \[\frac{dL}{dc}= -\frac2m\sum_{i=1}^{m}(y_i-c)\]Imponiamo la condizione di stazionarietà: \[\sum_{i=1}^{m}(y_i-c)=0\]Quindi: \[\sum_{i=1}^{m}y_i=mc\]Da cui: \[c^*=\frac1m\sum_{i=1}^{m}y_i\]
+dove \(c^*\) rappresenta la soluzione ottimale, ovvero il valore che minimizza l'errore.
+
+La media dei valori presenti nella foglia è dunque la previsione costante che minimizza l'errore quadratico.
+Questa non è una scelta arbitraria: deriva direttamente dal problema di ottimizzazione.
+
+Definiamo ora \[\bar y_S=\frac1{|S|}\sum_{i\in S}y_i \]La varianza empirica del nodo è: \[V(S)=\frac1{|S|} \sum_{i\in S}(y_i-\bar y_S)^2 \]Per uno split binario, possiamo minimizzare: \[ V_{\text{split}}= \frac{|S_L|}{|S|}V(S_L)+ \frac{|S_R|}{|S|}V(S_R)\]In questo modo l'algoritmo cerca suddivisioni che producano gruppi con valori numerici il più possibile omogenei.
+
+Se permettessimo a un albero di continuare a suddividere i campioni senza limitazioni, potremmo ottenere una struttura molto complessa.
+
+Perciò dobbiamo definire dei criteri di arresto.
+
+Fra quelli più comuni troviamo:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{Purezza del nodo}: tutti i campioni appartengono alla stessa classe.
+\item
+  \textbf{Profondità massima}: l'albero ha raggiunto un limite prefissato.
+\item
+  \textbf{Numero minimo di campioni}: non sono disponibili abbastanza esempi per effettuare ulteriori suddivisioni.
+\item
+  \textbf{Miglioramento insufficiente}: nessuno split candidato riduce abbastanza l'impurità.
+\item
+  \textbf{Assenza di split validi}: non è possibile produrre una divisione ammissibile e non vuota.
+\end{itemize}
+
+Queste condizioni controllano la complessità del modello.
+
+Se imponiamo vincoli troppo severi, l'albero potrebbe non riuscire a rappresentare relazioni importanti: underfitting.
+
+Se invece permettiamo una crescita eccessiva, potrebbe adattarsi anche alle particolarità e al rumore del training set: overfitting.
+
+Possiamo distinguere due approcci.
+
+\begin{itemize}
+\item
+  \textbf{Pre-pruning} : interviene durante la costruzione dell'albero e consiste nell'interrompere la crescita quando viene soddisfatto un criterio di arresto.
+  Ad esempio, possiamo imporre: \[depth(t)\leq d_{\max}\]oppure richiedere che ogni foglia contenga almeno un certo numero di campioni.
+\item
+  \textbf{Post-pruning}: interviene dopo aver costruito l'albero e consiste nel rimuovere alcuni sottoalberi e sostituirli con singole foglie.
+  Per esempio, un sottoalbero composto da molti nodi potrebbe produrre un miglioramento minimo sul training set, ma peggiorare le prestazioni sui dati di validazione. In questo caso, eliminarlo può migliorare la generalizzazione.
+\end{itemize}
+
+Una formulazione importante, utilizzata nell'algoritmo CART, è: \[ R_\alpha(t)=R(t)+\alpha|\widetilde T|\]dove:
+
+\begin{itemize}
+\tightlist
+\item
+  \(R(t)\) è l'errore complessivo dell'albero secondo il criterio adottato.
+\item
+  \(|\widetilde T|\) è il numero delle foglie.
+\item
+  \(\alpha\geq0\) è il parametro di penalizzazione.
+\end{itemize}
+
+Per \(\alpha=0\), non viene applicata alcuna penalizzazione aggiuntiva alla complessità.
+All'aumentare di \(\alpha\), vengono favorite strutture con meno foglie, a parità delle altre condizioni.
+
+Il procedimento di CART genera una sequenza di sottoalberi attraverso potature successive; un insieme di validazione o una cross-validation può essere utilizzato per selezionare il livello di potatura più appropriato.
+Il punto essenziale è che un albero più grande non è necessariamente un albero migliore.

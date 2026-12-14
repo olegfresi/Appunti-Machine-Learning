@@ -1,0 +1,144 @@
+% !TeX root = ../main.tex
+Sia \(\mathcal{D} = \{(x_i, t_i)\}_{i=1}^N\) il dataset, con \(x_i \in \mathbb{R}^d\) e \(t_i \in \{-1, +1\}\) .
+
+\begin{itemize}
+\tightlist
+\item
+  I vettori sono rappresentati come colonne.\\
+\item
+  \(\omega\) indica il vettore dei pesi
+\item
+  \(x\) indica il vettore delle feature
+\item
+  \(w^T x\) denota il prodotto scalare e \(\Vert{}x\Vert{}^2 = x^T x\)
+\item
+  Aggiungendo il bias, la dimensionalità passa da \(d\) a \(d+1\) componenti.\\
+\item
+  \(X\) denota la matrice dei dati (in cui ogni riga o colonna rappresenta un campione)
+\end{itemize}
+
+Una funzione discriminante lineare(LDF), è un modello matematico di classificazione che serve a separare dati appartenenti a classi diverse, nel nostro caso la classe \(+1\) e la classe \(-1\).
+Funziona calcolando uno score tramite una combinazione lineare delle feature del campione: \[g(x)=w^Tx+w_0=\sum_{j=1}^d w_jx_j+w_0\] dove
+
+\begin{itemize}
+\tightlist
+\item
+  \(\omega\) è il vettore dei pesi e determina l'orientamento della superficie di decisione nello spazio.\\
+\item
+  \(\omega_0\) è il bias e determina la traslazione della superficie rispetto all'origine.
+\end{itemize}
+
+La regola di decisione è semplice:
+
+\begin{itemize}
+\tightlist
+\item
+  se \(g(x) > 0\) il campione appartiene alla prima classe ovvero \(\omega_1\),
+\item
+  se \(g(x) < 0\) appartiene alla seconda, ovvero \(\omega_2\),
+\item
+  se \(g(x)=0\) allora il punto \(x\) si trova proprio sopra l'iperpiano di confine. In questo caso, il modello non sa se assegnarlo alla classe \(\omega_1\) o alla classe \(\omega_2\). Per evitare problemi, bisogna stabilire una convenzione di spareggio, ad esempio decidendo che in caso di zero il punto venga assegnato alla classe \(\omega_1\), anche se nel caso di dati continui, questo è statisticamente improbabile.
+\end{itemize}
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261108204150.png}\end{center}
+
+Il vettore \(w\) determina l'orientamento della superficie decisionale; \textbf{\(w_0\)} ne determina la traslazione. Il confine è l'iperpiano \[H=\{x\in\mathbb R^d:w^Tx+w_0=0\}\]In due dimensioni è una retta, in tre un piano. Non significa che i dati stessi siano distribuiti linearmente: è la frontiera di decisione a essere lineare.
+
+Il vettore \(\omega\) è ortogonale all'iperpiano.
+\textbf{Dimostrazione}: siano \(x_a,x_b\in H\). Sottraendo le rispettive equazioni: \[(w^Tx_a+w_0)-(w^Tx_b+w_0)=0\quad\Longrightarrow\quad w^T(x_a-x_b)=0\]Ogni vettore che unisce due punti dell'iperpiano è ortogonale a \(w\). Pertanto \(w\) è il vettore normale. Inoltre, per \(w\ne0\), la distanza con segno di un punto \(x\) dal confine \[d_s(x,H)=\frac{w^Tx+w_0}{\|w\|},\qquad d(x,H)=\frac{|w^Tx+w_0|}{\|w\|}\]\textbf{Dimostrazione:} scegliamo \(x_H\in H\). La proiezione di \(x-x_H\) sul versore normale \(\frac{w}{\|w\|}\) vale
+\[\frac{w^T(x-x_H)}{\|w\|}=\frac{w^Tx+w_0)}{\|w\|}\]
+
+\begin{warningbox}[{Score e distanza non coincidono!}]
+
+Moltiplicare \(w,w_0\) per una costante positiva non cambia le predizioni, ma cambia \(g(x)\). La distanza geometrica, invece, resta invariata.
+
+\end{warningbox}
+
+\section{Separabilità lineare e scelta dell'iperpiano}
+
+Supponiamo di avere un insieme di \(m\) campioni, aventi le feature \(x_1,\dots,x_m\), alcuni etichettati con la classe \(\omega_1\) e altri con la classe \(\omega_2\). L'obiettivo è usare questi campioni per determinare i pesi \(\omega\) e \(\omega_0\) della funzione discriminante lineare. Si assume anche che esista una soluzione per cui la probabilità di errore sia molto bassa. Pertanto, una strategia ragionevole è quella di cercare un vettore dei pesi che classifichi in modo corretto tutti i campioni o che minimizzi la probabilità di errore. Se esiste un tale vettore dei pesi, i campioni si dicono linearmente separabili.
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261108204835.png}\end{center}
+
+I dati si dicono linearmente separabili se esistono \(w,w_0\) tali che \[t_i(w^Tx_i+w_0)>0\qquad\forall i\]Questa scrittura incorpora entrambe le classi: se \(t_i=+1\) vogliamo uno score positivo;
+se \(t_i=-1\) uno negativo. Se esiste una soluzione stretta, esistono generalmente molti iperpiani separatori: il solo errore di training nullo non identifica una soluzione unica.
+
+Il margine geometrico è la distanza minima che intercorre tra i punti del dataset (i campioni di addestramento) e la superficie di separazione, ovvero l'iperpiano.
+
+Il margine geometrico del classificatore sul dataset è \[\gamma=\min_i\frac{t_i(w^Tx_i+w_0)}{\|w\|}\]Un margine maggiore significa che il punto di training più vicino al confine è più lontano. Questo motiva la ricerca di separatori robusti.
+
+Se esiste un vettore soluzione, ovvero se esiste un iperpiano che separa i dati, determinare quale iperpiano sceglierà un classificatore lineare quando i dati sono linearmente separabili, è un problema a più soluzioni. Ovvero, graficamente:
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261108205216.png}\end{center}
+
+Una possibile scelta è cercare un vettore dei pesi di lunghezza unitaria che massimizzi la distanza minima dai campioni al piano di separazione. Un'altra possibilità è cercare il vettore dei pesi di lunghezza minima che soddisfi la condizione \(w^Tx_i>=b\qquad\forall i\)
+dove \(b\) è una costante positiva chiamata margine.
+
+Queste tecniche mirano a trovare un vettore soluzione più vicino al ``centro'' della regione delle soluzioni, rendendo la soluzione risultante più probabile per classificare correttamente nuovi campioni di test. Il margine di un classificatore rappresenta la distanza dai punti più vicini di ciascuna classe al piano di separazione. Graficamente:
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261108205612.png}\end{center}
+
+Tipicamente il margine è arbitrario, però si tende a renderlo equidistante, quindi a farlo massimizzare al valore \(0.5\) in modo da non introdurre un bias. Il margine è tanto grande quanto l'area dove non ci sono dati di test.
+
+\section{Una LDF è ottimale per gaussiane con covarianza comune}
+
+Supponiamo \(x\mid\omega_k\sim\mathcal N(\mu_k,\Sigma)\), con stessa matrice \(\Sigma\) invertibile e \(\pi_k\) probabilità a priori di \(\omega_k\). La regola di Bayes confronta i log-posteriori(logaritmi delle probabilità a posteriori), equivalenti a \[\delta_k(x)=-\frac12(x-\mu_k)^T\Sigma^{-1}(x-\mu_k)+\log\pi_k\]Sottraendo \(\delta_2\) da \(\delta_1\), i termini quadratici \(-x^T\Sigma^{-1}x/2\) si cancellano: \[\delta_1(x)-\delta_2(x)=\underbrace{(\mu_1-\mu_2)^T\Sigma^{-1}}_{w^T}x+ \underbrace{-\frac12(\mu_1^T\Sigma^{-1}\mu_1 \mu_2^T\Sigma^{-1}\mu_2)+\log\frac{\pi_1}{\pi_2}}_{w_0} \]La frontiera bayesiana è dunque lineare sotto queste ipotesi; con covarianze diverse rimangono in generale termini quadratici. Una LDF può essere anche appresa senza stimare le densità: ciò non rende automaticamente non parametrico il classificatore \(w^Tx+w_0\), che possiede un numero fisso di parametri.
+
+\section{Classificazione multiclasse}
+
+Con \(C\) classi, le strategie sono:
+
+\begin{itemize}
+\tightlist
+\item
+  \textbf{One-vs-rest (OvR):} si allena un classificatore per ogni classe contro tutte le altre; si può scegliere la classe con score maggiore. La formulazione standard richiede \textbf{\(C\)} classificatori,
+\item
+  \textbf{One-vs-one (OvO):} un classificatore per ogni coppia, quindi \(\frac{C(C-1)}{2}\) classificatori; si aggregano i voti. Il conteggio deriva dal fatto che ogni coppia non ordinata è scelta fra \(C\) classi: \[\binom C2=\frac{C!}{2!(C-2)!}=\frac{C(C-1)}2\]Entrambe le strategie possono produrre pareggi o zone ambigue, da gestire con una regola esplicita.
+\end{itemize}
+
+\section{Vettore aumentato}
+
+Un LDF è rappresentato dall'equazione \(g(x)=w^Tx+w_0\)
+Questa equazione può essere riscritta in una forma equivalente utilizzando un vettore delle feature aumentato. A tale scopo, definiamo un nuovo vettore \(y\), aggiungendo una dimensione fittizia al vettore delle feature originali. Questo permette di riscrivere il problema in una forma omogenea:\[g(x)=\begin{bmatrix}w_0&w^T\end{bmatrix}\begin{bmatrix}1\\x\end{bmatrix}=a^Ty=g\begin{pmatrix}y\end{pmatrix}\]
+L'operazione di aumento delle feature viene fatta solo per ottenere una notazione più semplice, ma il problema rimane invariato:\[g(x)=w^Tx+w_0\equiv a^Ty=g\begin{pmatrix}y\end{pmatrix}\]
+Ovvero\[\begin{bmatrix}x_1\\\vdots\\x_d\end{bmatrix}\mapsto\begin{bmatrix}1\\x_1\\\vdots\\x_d\end{bmatrix}\]
+Per semplicità, denoteremo \(a\) con \(w\) , poiché entrambi si riferiscono ai pesi.
+
+Assumiamo di avere due classi, l'obiettivo ora è quello di utilizzare i campioni di training per determinare i pesi \(a\) ,o \(w\), nella funzione discriminante \(g(y) = a^Ty\).
+Supponiamo che, per ora, vogliamo minimizzare l'errore di training, ovvero il numero di campioni \(y_1,\dots, y_n\) classificati in modo errato.
+
+Ricordiamo che:
+
+\begin{itemize}
+\tightlist
+\item
+  se \(g(y_i)>0\), il campione \(y_i\) viene classificato come classe \(1\)
+\item
+  se \(g(y_i)<0\), il campione \(y_i\) viene classificato come classe \(2\)
+\end{itemize}
+
+Pertanto, l'errore di training è pari a zero se e solo se:\[\left\{\begin{array}{llll}g\left(y_i\right)>0\quad\forall y_i\in C_1\\g\left(y_i\right)<0\quad\forall y_i\in C_2&&\end{array}\right.\]
+Questo significa che tutti i campioni sono correttamente classificati secondo la funzione discriminante. Ma allora possiamo proiettare i campioni, ottenendo che: \[\left\{\begin{array}{llll}g\left(y_i\right)>0&\forall y_i\in C_1\\g\left(y_i\right)<0&\forall y_i\in C_2&\end{array}\right.=\left\{\begin{array}{llll}a^Ty_i>0&\forall y_i\in C_1\\a^Ty_i<0&\forall y_i\in C_2&&\end{array}\right.=\left\{\begin{array}{llll}a^Ty_i>0&\forall y_i\in C_1\\a^T\left(-y_i\right)>0&\forall y_i\in C_2&&\end{array}\right.\]
+
+\section{Normalizzazione nei LDF}
+
+Il concetto normalizzazione in un LDF implica una trasformazione che semplifica il problema di classificazione. L'idea è di modificare gli esempi della classe \(2\) cambiandone il segno. In altre parole, si sostituiscono tutti gli esempi della classe \(2\) con i loro negativi:\[y_i\to-y_i\quad\forall y_i\in C_2\]
+In questo modo, si cerca un vettore dei pesi \(a\) tale che: \[a^Ty_i>0\quad\forall y_i\]Se esiste un vettore \(a\) che soddisfa questa condizione, viene chiamato vettore separatore o vettore soluzione. La normalizzazione porta ad una semplificazione nel problema della separazione. Prima della normalizzazione, l'obiettivo è trovare un iperpiano che separi i campioni
+appartenenti a categorie diverse. Ovvero:
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261108221012.png}\end{center}
+
+Dopo la normalizzazione, invece, si cerca un iperpiano che posizioni i campioni normalizzati sullo stesso lato positivo dell'iperpiano. In altre parole, tutti i campioni normalizzati, sia della classe \(1\) che della classe \(2\), devono trovarsi sullo stesso lato dell'iperpiano decisionale. Ovvero:
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261108221047.png}\end{center}
+
+\section{Regione delle soluzioni}
+
+Quando si parla di regione delle soluzioni per una funzione discriminante lineare, ci si riferisce al concetto che possono esistere molteplici vettori dei pesi \(a\) che definiscono iperpiani di separazione validi. È importante notare che vi è una pluralità di possibili soluzioni:
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261108221246.png}\end{center}
+
+La regione delle soluzioni per \(a\) rappresenta l'insieme di tutte le soluzioni possibili che soddisfano il criterio di separazione, ovvero tutti i vettori che definiscono iperpiani in grado di separare correttamente le due classi. \[a^Ty_i=\sum_{k=0}^da_ky_i^{(k)}>0\]In altre parole, questa regione include tutti i vettori normali che possono essere utilizzati per costruire un iperpiano separatore tra i campioni delle due classi.
+La scelta del vettore \(a\) ottimale può dipendere da diversi criteri, come massimizzare la distanza minima dai campioni al piano di separazione, o cercare un vettore \(a\) che garantisca maggiore robustezza nella classificazione di nuovi campioni.
+
+Più formalmente, ogni vincolo \(a^Tz_i>0\) definisce un semispazio aperto nello spazio dei parametri. La regione ammissibile è la loro intersezione: \[\mathcal S=\bigcap_{i=1}^N\{a:a^Tz_i>0\}\]\(\mathcal S\) è convessa: se \(a,b\in\mathcal S\) e \(\lambda\in[0,1]\), allora \[(\lambda a+(1-\lambda)b)^Tz_i=\lambda a^Tz_i+(1-\lambda)b^Tz_i>0\]È anche un cono: \(ca\in\mathcal S\) \(\forall c>0\). Perciò le soluzioni non sono uniche nemmeno per una semplice riscalatura. La regione delle soluzioni vive nello spazio dei pesi, mentre la frontiera di classificazione vive nello spazio delle feature.

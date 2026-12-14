@@ -1,0 +1,487 @@
+% !TeX root = ../main.tex
+\section{Clustering}
+
+Il~clustering~è una tecnica di apprendimento non supervisionato che ha lo scopo di suddividere un insieme di dati in gruppi, chiamati~\textbf{cluster}, in modo che gli elementi appartenenti allo stesso gruppo siano simili tra loro e differenti dagli elementi appartenenti agli altri gruppi.
+
+A differenza della classificazione, nel clustering non disponiamo necessariamente di etichette che indicano a quale classe appartiene ciascun campione. L'algoritmo deve individuare autonomamente una possibile struttura nei dati.
+
+Supponiamo di avere un insieme di osservazioni: \[X={x_1,x_2,\ldots,x_N}\]Ogni osservazione è rappresentata da un vettore di feature. Se ogni campione possiede \(D\) caratteristiche, possiamo scrivere: \[x_i=(x_{i1},x_{i2},\ldots,x_{iD})\]L'obiettivo è raggruppare le \(N\) osservazioni in gruppi, cercando di ottenere:
+
+\begin{itemize}
+\tightlist
+\item
+  Elevata similarità tra i punti dello stesso cluster.
+\item
+  Bassa similarità tra punti appartenenti a cluster differenti.
+\end{itemize}
+
+Una distinzione importante riguarda il significato delle etichette assegnate ai cluster.
+
+Se un algoritmo assegna a un punto l'etichetta 1 e a un altro l'etichetta 2, questi numeri non rappresentano necessariamente categorie dotate di un significato preciso. Sono semplicemente identificatori dei gruppi individuati.
+
+\section{Algoritmo K-Means}
+
+K-Means è uno degli algoritmi di clustering più conosciuti e utilizzati.
+
+Il suo obiettivo è suddividere un insieme di dati in \(K\) cluster, dove \(K\) rappresenta il numero di gruppi che vogliamo ottenere.
+
+La caratteristica fondamentale di questo algoritmo è che~il numero di cluster deve essere stabilito prima dell'esecuzione.
+
+Il concetto fondamentale di K-Means è quello di~centroide.
+
+Ogni cluster è rappresentato da un vettore chiamato centroide, che indica la posizione centrale del gruppo nello spazio delle feature.
+
+Indichiamo il centroide del cluster \(k\) con \(\mu_k\)
+Se i dati possiedono \(D\) dimensioni, anche il centroide avrà \(D\) componenti: \[\mu_k=(\mu_{k1},\mu_{k2},\ldots,\mu_{kD})\]Ad esempio, immaginiamo di rappresentare i clienti attraverso due feature:
+
+\begin{itemize}
+\tightlist
+\item
+  \(x_1\): numero di acquisti mensili
+\item
+  \(x_2\): spesa media mensile
+\end{itemize}
+
+Ogni cliente sarà rappresentato da un punto in uno spazio bidimensionale.
+Il centroide rappresenterà il cliente medio del gruppo, considerando entrambe le caratteristiche.
+
+Attenzione: il centroide non deve necessariamente corrispondere a un elemento realmente presente nel dataset. È un punto matematico che rappresenta la posizione media degli elementi del cluster.
+
+L'algoritmo è molto veloce, con una complessità pari a
+\[O (iterazioni⋅cluster⋅istanze⋅dimensioni)\]
+Essendo un algoritmo greedy, K-Means converge verso un minimo locale, ma i risultati possono variare significativamente in base alla selezione iniziale dei centroidi.
+Per migliorare le prestazioni, si possono quindi eseguire più iterazioni con centroidi iniziali scelti casualmente, in modo da eﬀettuare una selezione sui centroidi.
+Questo fattore di randomizzazione rende l'applicazione consecutiva dell'algoritmo diﬀerente per lo stesso data-set di input.
+
+È importante sottolineare che K-Means non determina autonomamente il numero ottimale di gruppi: questo valore deve essere scelto dall'utilizzatore, eventualmente attraverso tecniche di valutazione che si vedranno successivamente.
+
+K-Means lavora principalmente con attributi numerici, poiché utilizza il calcolo delle distanze tra i punti. Non è direttamente adatto a feature categoriche, come il colore rappresentato dalle categorie rosso, verde e blu, senza una trasformazione appropriata.
+
+Per capire come funziona l'algoritmo, dobbiamo introdurre una funzione matematica che permetta di misurare la qualità dei cluster.
+
+Indichiamo con:
+
+\begin{itemize}
+\tightlist
+\item
+  \(N\): numero totale di osservazioni
+\item
+  \(K\): numero di cluster
+\item
+  \(x_n\): n-esima osservazione
+\item
+  \(\mu_k\): centroide del cluster \(k\)
+\item
+  \(r_{nk}\): variabile che indica l'appartenenza del punto \(x_n\) al cluster \(k\)
+\end{itemize}
+
+La variabile \(r_{nk}\) è binaria: \[r_{nk}\in{0,1}\]
+Assume valore 1 se il punto \(x_n\) appartiene al cluster \(k\), altrimenti assume valore 0.
+
+K-Means utilizza un approccio chiamato~hard clustering, perché ogni punto viene assegnato a un solo cluster. Di conseguenza: \[\sum_{k=1}^{K}r_{nk}=1\]Questa condizione garantisce che ogni osservazione appartenga esattamente a un gruppo.
+La funzione obiettivo da minimizzare è: \[ J=\sum_{n=1}^{N}\sum_{k=1}^{K} r_{nk}|x_n-\mu_k|^2\]
+Questa funzione viene chiamata somma delle distanze quadratiche dai centroidi assegnati.
+L'espressione: \[|x_n-\mu_k|^2\]rappresenta la distanza euclidea al quadrato tra il punto \(x_n\) e il centroide \(\mu_k\).
+
+Moltiplicando questa distanza per \(r_{nk}\), otteniamo:
+
+\begin{itemize}
+\tightlist
+\item
+  Se il punto appartiene al cluster \(k\), la distanza viene conteggiata.
+\item
+  Se il punto non appartiene al cluster \(k\), il contributo è zero.
+\end{itemize}
+
+La funzione \(J\) somma quindi le distanze quadratiche di tutti i punti dai rispettivi centroidi.
+L'obiettivo di K-Means è minimizzare \(J\).
+
+Questo significa cercare cluster il più possibile compatti, ovvero gruppi in cui i punti siano vicini al proprio centroide.
+
+L'algoritmo è iterativo e alterna due operazioni fondamentali:
+
+\begin{enumerate}
+\tightlist
+\item
+  Assegnazione dei punti ai centroidi
+\item
+  Aggiornamento dei centroidi
+\end{enumerate}
+
+Per prima cosa scegliamo casualmente \(K\) centroidi iniziali: \[\mu_1,\mu_2,\ldots,\mu_K\]Questi rappresentano i punti di partenza dell'algoritmo.
+La loro scelta è importante perché può influenzare il risultato finale.
+
+Per ogni osservazione \(x_n\), calcoliamo la distanza da tutti i centroidi.
+Successivamente assegniamo il punto al centroide più vicino.
+Matematicamente:
+
+\[
+r_{nk}=  
+\begin{cases}  
+1 & \text{se } k=\arg\min_j|x_n-\mu_j|^2\\  
+0 & \text{altrimenti}  
+\end{cases}\]
+
+In altre parole, ogni punto viene associato al cluster il cui centroide è più vicino.
+Al termine di questa fase, tutti i punti sono stati suddivisi nei rispettivi gruppi.
+
+Dopo aver assegnato tutti i punti, dobbiamo aggiornare la posizione dei centroidi.
+Un centroide deve rappresentare la media dei punti appartenenti al proprio cluster.
+Per il cluster \(k\), il nuovo centroide è: \[ \mu_k= \frac{\sum_{n=1}^{N}r_{nk}x_n}  {\sum_{n=1}^{N}r_{nk}}\]Il numeratore somma tutti i punti appartenenti al cluster, mentre il denominatore conta quanti punti sono presenti.
+
+Questa formula equivale a calcolare la media aritmetica delle osservazioni appartenenti al gruppo.
+
+Una volta aggiornati i centroidi, l'algoritmo ripete nuovamente le due operazioni:
+
+\begin{enumerate}
+\tightlist
+\item
+  Assegna ogni punto al centroide più vicino
+\item
+  Ricalcola i centroidi attraverso la media dei punti assegnati
+\end{enumerate}
+
+Il procedimento continua fino a quando si verifica una condizione di arresto.
+Le condizioni più comuni sono:
+
+\begin{itemize}
+\tightlist
+\item
+  I punti non cambiano più cluster
+\item
+  I centroidi non subiscono spostamenti significativi
+\item
+  La variazione della funzione obiettivo diventa sufficientemente piccola
+\item
+  Viene raggiunto il numero massimo di iterazioni
+\end{itemize}
+
+K-Means alterna due fasi di ottimizzazione:
+
+\begin{enumerate}
+\tightlist
+\item
+  Durante la prima fase, mantenendo fissi i centroidi, assegna ogni punto al gruppo che minimizza la sua distanza
+\item
+  Durante la seconda fase, mantenendo fisse le assegnazioni, aggiorna i centroidi attraverso la media dei punti
+\end{enumerate}
+
+Entrambe le operazioni non aumentano la funzione obiettivo \(J\).
+Di conseguenza, a ogni iterazione il valore della funzione obiettivo diminuisce oppure rimane invariato.
+Tuttavia, questo non garantisce di raggiungere il minimo globale.
+
+L'algoritmo può infatti fermarsi in una configurazione che rappresenta un~minimo locale.
+Inoltre, la velocità dell'implementazione e la scelta iniziale dei centroidi influenzano significativamente i risultati finali.
+L'alternativa più conosciuta è quella basata sulla randomizzazione nella selezione dei centroidi.
+
+Durante l'inizializzazione si scelgono casualmente \(K\) centroidi, indicati come \(\mu_k\) per \(k= 1,\dots,K\)
+Successivamente, l'algoritmo entra nella fase ricorsiva. Prima di tutto, per ogni punto \(x_i\) nel data-set \(X\), si identifica il centroide più vicino, ossia quello che minimizza la distanza tra \(x_i\) e \(\mu_j\). Una volta trovato il centroide più vicino, il punto \(x_i\) viene assegnato al cluster corrispondente \(C_j\).
+Poi, per ciascun cluster \(j\), si ricalcola il suo centroide \(\mu_j\) utilizzando la media dei punti assegnati al cluster: \[\mu_j = \frac{1}{|C_j|} \sum_{x_k \in C_j} x_k
+\]Questa media rappresenta il nuovo centroide del cluster, aggiornandolo in base alla configurazione corrente dei punti. L'algoritmo continua alternando l'assegnazione dei punti ai cluster e il ricalcolo dei centroidi fino a raggiungere la condizione di terminazione.
+Questo avviene tipicamente quando, in una determinata iterazione, i cluster rimangono invariati.
+Graficamente:
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261212130311.png}\end{center}
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261212130356.png}\end{center}
+
+Questo spiega perché due esecuzioni di K-Means sullo stesso dataset possono produrre risultati differenti: una diversa inizializzazione può condurre a una diversa soluzione finale.
+
+La scelta iniziale dei centroidi è uno degli aspetti più importanti di K-Means.
+
+Un'inizializzazione poco adatta può provocare:
+
+\begin{itemize}
+\tightlist
+\item
+  Convergenza lenta
+\item
+  Cluster poco rappresentativi
+\item
+  Soluzioni subottimali
+\item
+  Risultati differenti tra esecuzioni successive
+\end{itemize}
+
+Esistono diverse strategie per affrontare il problema.
+
+\begin{enumerate}
+\tightlist
+\item
+  Si selezionano casualmente i centroidi iniziali. È un metodo semplice, ma non garantisce una buona distribuzione iniziale.
+\item
+  Si selezionano centroidi cercando di scegliere punti distanti tra loro. L'idea è evitare che i centroidi iniziali siano tutti concentrati nella stessa regione dello spazio.
+\item
+  Si esegue K-Means più volte, utilizzando inizializzazioni differenti. Alla fine si sceglie la soluzione che presenta il valore più basso della funzione obiettivo: \[J_{\text{migliore}}=\min(J_1,J_2,\ldots,J_m)\]dove \(m\) è il numero di esecuzioni.
+\end{enumerate}
+
+È possibile utilizzare i risultati di un altro metodo di clustering per determinare i centroidi iniziali.
+
+Una tecnica molto diffusa nelle implementazioni pratiche è K-Means++, che sceglie i centroidi iniziali cercando di distribuirli nello spazio.
+
+Una delle principali difficoltà di K-Means consiste nel determinare il valore corretto di \(K\).
+
+Non esiste un valore universalmente valido: dipende dalla struttura dei dati e dal problema che vogliamo risolvere.
+
+Si presentano diverse possibilità:
+
+\begin{itemize}
+\tightlist
+\item
+  Utilizzare conoscenze preliminari sul problema.
+\item
+  Visualizzare i dati, quando possibile.
+\item
+  Provare differenti valori di \(K\) e confrontare i risultati tramite metriche.
+\end{itemize}
+
+Una tecnica particolarmente importante è la~Elbow Rule, o regola del gomito.
+
+\subsection{Elbow Rule}
+
+L'idea è semplice: eseguiamo K-Means utilizzando diversi valori di \(K\) e misuriamo quanto risultano compatti i cluster.
+
+La misura utilizzata è la WCSS (\emph{Within-Cluster Sum of Squares}) \[ WCSS(K)=\sum_{k=1}^{K}\sum_{x_i\in C_k}|x_i-\mu_k|^2\]Dove:
+
+\begin{itemize}
+\tightlist
+\item
+  \(K\) è il numero di cluster.
+\item
+  \(C_k\) è il cluster k-esimo.
+\item
+  \(x_i\) è un punto appartenente al cluster.
+\item
+  \(\mu_k\) è il centroide del cluster.
+\end{itemize}
+
+La WCSS misura la somma delle distanze quadratiche tra i punti e i rispettivi centroidi.
+Un valore basso indica cluster più compatti.
+
+È importante osservare che aumentando il numero di cluster, la WCSS non aumenta: tende a diminuire. Infatti, se utilizziamo più centroidi, possiamo rappresentare i dati attraverso gruppi più piccoli e quindi ridurre le distanze interne.
+Il problema è che aumentare continuamente \(K\) non è necessariamente utile.
+
+La regola del gomito consiste nel:
+
+\begin{enumerate}
+\tightlist
+\item
+  Eseguire K-Means con diversi valori di \(K\).
+\item
+  Calcolare la WCSS per ogni valore.
+\item
+  Disegnare un grafico con \(K\) sull'asse orizzontale e WCSS sull'asse verticale.
+\item
+  Individuare il punto in cui la diminuzione della WCSS diventa molto meno significativa.
+\end{enumerate}
+
+Questo punto viene chiamato~Elbow Point.
+
+L'idea è scegliere il numero di cluster oltre il quale aumentare ulteriormente \(K\) porta benefici relativamente limitati.
+
+L'obiettivo è quindi di massimizzare questa funzione, in modo da considerare
+migliori cluster che sono compatti. Graficamente:
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261212130450.png}\end{center}
+
+Per identificare il ``punto di gomito'', basta massimizzare la seconda derivata della distanza aggregata. Questo punto rappresenta il valore di \(k\) oltre il quale aggiungere ulteriori cluster non porta significativi benefici.
+Il numero di cluster identificato nel punto di gomito viene spesso considerato come la scelta ottimale, dato che permette di evitare sia di sotto-clusterizzare, perdendo dettagli importanti, sia di sovra-clusterizzare, introducendo complessità non necessarie.
+
+La regola del gomito è un'euristica. Non sempre il grafico presenta un gomito evidente e non esiste la garanzia che il punto individuato corrisponda al numero di cluster realmente presente nei dati.
+
+K-Means è un algoritmo molto efficiente, ma presenta alcune limitazioni.
+
+K-Means utilizza la distanza dai centroidi per assegnare i punti.Questo comportamento favorisce la creazione di regioni relativamente compatte e spesso approssimativamente sferiche.
+Se i cluster possiedono forme molto irregolari, l'algoritmo può dividerli in maniera errata.
+
+Se alcuni gruppi sono molto grandi e altri molto piccoli, K-Means può produrre una suddivisione poco rappresentativa. L'algoritmo non possiede un meccanismo specifico per riconoscere automaticamente dimensioni differenti dei cluster.
+
+Due gruppi possono presentare densità molto diverse. Un cluster può contenere molti punti molto vicini, mentre un altro può essere più disperso. La distanza dai centroidi può portare a una suddivisione che non rispetta la reale struttura dei dati.
+
+Il centroide è calcolato utilizzando la media aritmetica. La media è sensibile ai valori estremi.
+Un singolo punto molto distante dagli altri può quindi spostare significativamente il centroide, influenzando anche l'assegnazione degli altri punti.
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261212130752.png}\end{center}
+
+K-Means richiede di specificare anticipatamente il numero di cluster. Questo può essere problematico quando non conosciamo la struttura dei dati.
+
+Le distanze utilizzate da K-Means dipendono dalla scala delle variabili. Per questo motivo è spesso necessario applicare una normalizzazione o standardizzazione delle feature prima di eseguire K-Means.
+
+Dopo aver eseguito un algoritmo di clustering, dobbiamo capire se i gruppi individuati siano effettivamente significativi.
+
+Il problema è che, a differenza della classificazione supervisionata, generalmente non conosciamo le etichette corrette dei campioni.
+
+Non possiamo quindi confrontare direttamente ogni assegnazione con una risposta attesa.
+
+Per valutare il clustering esistono due grandi categorie di metriche:
+
+\begin{enumerate}
+\tightlist
+\item
+  Misure estrinseche
+\item
+  Misure intrinseche
+\end{enumerate}
+
+\subsubsection{Misure estrinseche}
+
+Le misure estrinseche valutano il clustering utilizzando informazioni esterne rispetto al risultato prodotto dall'algoritmo.
+
+Ad esempio, potremmo disporre di un dataset di immagini contenente animali per cui conosciamo già le classi reali.
+Anche se decidiamo di ignorare queste etichette durante il clustering, possiamo utilizzarle successivamente per capire quanto i gruppi individuati siano coerenti con le categorie originali.
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261212134412.png}\end{center}
+
+Una metrica importante è la~Purity: misura quanto un cluster sia dominato da una singola classe.
+
+Per ogni cluster si conta il numero di elementi appartenenti a ciascuna classe reale e si seleziona la classe più rappresentata.
+
+La formula è: \[Purity(C_i)= \frac{1}{|C_i|} \max_j |C_i\cap L_j|\]Dove:
+
+\begin{itemize}
+\tightlist
+\item
+  \(C_i\) è il cluster considerato.
+\item
+  \(L_j\) è una classe reale.
+\item
+  \(|C_i|\) è il numero di elementi del cluster.
+\item
+  \(|C_i\cap L_j|\) è il numero di elementi del cluster appartenenti alla classe \(j\).
+\end{itemize}
+
+Il valore è compreso tra 0 e 1.
+
+Un valore vicino a 1 indica che il cluster contiene prevalentemente elementi appartenenti alla stessa classe.
+
+Possiamo calcolare la Purity complessiva attraverso la media dei valori dei singoli cluster.
+Esistono due modalità:
+
+\begin{enumerate}
+\tightlist
+\item
+  Media semplice: \[Purity_{media}= \frac{1}{K} \sum_{i=1}^{K}Purity(C_i)\]Tutti i cluster hanno lo stesso peso.
+\item
+  Media pesata: \[Purity_{pesata}= \sum_{i=1}^{K} \frac{|C_i|}{N}Purity(C_i)\]In questo caso i cluster più grandi hanno un peso maggiore.
+\end{enumerate}
+
+Un limite importante della Purity è che tende ad aumentare quando aumentiamo il numero di cluster.
+Infatti, se dividiamo i dati in moltissimi gruppi piccoli, possiamo ottenere cluster contenenti quasi esclusivamente elementi della stessa classe.
+
+La Purity potrebbe quindi diventare molto alta anche quando il clustering è eccessivamente frammentato. Per questo motivo non deve essere utilizzata da sola.
+
+\subsubsection{Misure intrinseche}
+
+Le misure intrinseche valutano direttamente la struttura dei cluster, senza utilizzare etichette esterne.
+
+L'obiettivo è verificare due proprietà:
+
+\begin{enumerate}
+\tightlist
+\item
+  Compattezza intra-cluster: i punti appartenenti allo stesso cluster devono essere vicini tra loro.
+\item
+  Separazione inter-cluster: i punti appartenenti a cluster differenti dovrebbero essere sufficientemente distanti.
+\end{enumerate}
+
+Si presentano tre metriche principali:
+
+\begin{itemize}
+\tightlist
+\item
+  Davies-Bouldin Index.
+\item
+  Silhouette Index.
+\item
+  Dunn Index.
+\end{itemize}
+
+\subsubsection{Davies-Bouldin Index (DBI)}
+
+L'indice di Davies-Bouldin misura la qualità del clustering considerando la compattezza dei cluster e la loro separazione reciproca.
+
+Per ogni cluster \(C_i\), definiamo:
+
+\begin{itemize}
+\tightlist
+\item
+  \(c_i\): centroide del cluster
+\item
+  \(\sigma_i\): dispersione media dei punti rispetto al centroide
+\end{itemize}
+
+La dispersione può essere rappresentata attraverso: \[\sigma_i= \frac{1}{|C_i|}\sum_{x\in C_i}|x-c_i|\]Consideriamo ora due cluster \(i\) e \(j\).
+La loro relazione è descritta da: \[R_{ij}=  \frac{\sigma_i+\sigma_j}  {d(c_i,c_j)}\]
+Dove \(d(c_i,c_j)\) è la distanza tra i rispettivi centroidi.
+
+Il rapporto aumenta quando:
+
+\begin{itemize}
+\tightlist
+\item
+  I cluster sono molto dispersi.
+\item
+  I centroidi sono molto vicini.
+\end{itemize}
+
+Per ciascun cluster consideriamo il caso peggiore, cioè il cluster più problematico rispetto agli altri: \[D_i=\max_{j\neq i}R_{ij}\]Infine calcoliamo la media: \[DBI=\frac{1}{K} \sum_{i=1}^{K}D_i\]
+
+Un valore basso di DBI indica generalmente un clustering migliore.
+Un valore elevato indica invece cluster molto dispersi oppure poco separati tra loro.
+
+\subsubsection{Silhouette Index}
+
+L'indice di Silhouette valuta la qualità dell'assegnazione di ogni singolo punto.
+
+A differenza del Davies-Bouldin Index, non si limita a confrontare i centroidi, ma considera le distanze tra i punti. Per ogni osservazione \(i\), definiamo due quantità.
+
+\begin{enumerate}
+\tightlist
+\item
+  \(A(i)\): distanza media intra-cluster: indica quanto il punto \(i\) sia distante dagli altri punti appartenenti al suo stesso cluster
+  \[a(i)= \frac{1}{|C_i|-1} \sum_{\substack{j\in C_i\\j\neq i}} d(i,j)\]
+\end{enumerate}
+
+Un valore basso indica che il punto è vicino agli altri elementi del proprio gruppo.
+
+\begin{enumerate}
+\setcounter{enumi}{1}
+\tightlist
+\item
+  \(B(i)\): distanza media dal cluster alternativo più vicino: calcoliamo la distanza media tra il punto \(i\) e tutti i punti appartenenti a ciascun cluster differente. Successivamente selezioniamo il valore minimo: \[b(i)=\min_{C_k\neq C_i}\left[\frac{1}{|C_k|}\sum_{j\in C_k}d(i,j)\right]\]Questo valore rappresenta la distanza media dal cluster alternativo più vicino.
+  A questo punto possiamo calcolare il punteggio Silhouette del punto: \[ s(i)= \frac{b(i)-a(i)} {\max{a(i),b(i)}}\]Il valore è compreso tra -1 e +1.
+\end{enumerate}
+
+\begin{itemize}
+\item
+  Vicino a +1: il punto è ben associato al proprio cluster ed è distante dagli altri gruppi.
+\item
+  Vicino a 0: il punto si trova in una zona di confine tra due cluster.
+\item
+  Vicino a -1: il punto potrebbe essere stato assegnato al cluster sbagliato.
+
+  Per ottenere un singolo valore che rappresenti l'intero clustering, calcoliamo la media dei punteggi di tutti i punti: \[ Silhouette=\frac{1}{N}\sum_{i=1}^{N}s(i)\]
+  Un valore medio elevato indica generalmente una buona separazione dei cluster.
+\end{itemize}
+
+\subsubsection{Dunn Index}
+
+L'indice di Dunn misura il rapporto tra la separazione dei cluster e la loro dispersione interna.
+
+L'obiettivo è ottenere:
+
+\begin{itemize}
+\tightlist
+\item
+  Cluster compatti.
+\item
+  Cluster ben separati.
+\end{itemize}
+
+La formula generale è: \[Dunn=\frac{\text{Distanza minima inter-cluster}}{\text{Distanza massima intra-cluster}}\]
+La separazione inter-cluster viene rappresentata attraverso la distanza tra i centroidi: \[\min_{i\neq j}d(c_i,c_j)\]La dispersione interna viene invece rappresentata attraverso il diametro massimo dei cluster: \[\max_i\left[\max_{\substack{x,y\in C_i\\x\neq y}} d(x,y)\right]\]Quindi: \[Dunn=\frac{\min_{i\neq j}d(c_i,c_j)}{\max_i\max_{x,y\in C_i}d(x,y)}\]
+Un valore elevato indica generalmente un clustering migliore.
+
+Questo avviene perché abbiamo una grande distanza tra i gruppi rispetto alla massima dispersione interna.
+
+È importante ricordare che nessuna metrica descrive perfettamente la qualità di ogni possibile clustering. La scelta dipende dalla forma dei dati, dal problema e dal tipo di struttura che vogliamo individuare.

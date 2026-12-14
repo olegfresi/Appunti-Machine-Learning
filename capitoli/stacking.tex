@@ -1,0 +1,101 @@
+% !TeX root = ../main.tex
+Lo Stacking, chiamato anche Stacked Generalization, è una tecnica ensemble che combina diversi modelli attraverso un ulteriore modello di apprendimento.
+
+La sua caratteristica distintiva è che la regola di aggregazione viene appresa dai dati.
+
+Si divide su due livelli:
+
+\begin{itemize}
+\tightlist
+\item
+  Base models: modelli che producono le predizioni iniziali.
+\item
+  Meta-model: modello che apprende a combinare quelle predizioni.
+\end{itemize}
+
+I modelli base possono essere eterogenei: per esempio, un albero decisionale, una regressione logistica e una rete neurale.
+L'eterogeneità è comune e spesso utile, ma non è un requisito matematico obbligatorio dello Stacking.
+
+Supponiamo di avere \(K\) modelli base: \[ f_1,f_2,\ldots,f_K\]Per un input \(x\), ciascuno produce una predizione: \[ f_1(x),f_2(x),\ldots,f_K(x)\]Costruiamo un nuovo vettore: \[z(x)= \begin{bmatrix} f_1(x)\\ f_2(x)\\ \vdots\\ f_K(x) \end{bmatrix}\]
+Questo vettore non contiene necessariamente le feature originali.
+Contiene le predizioni dei modelli base.
+
+Ora definiamo un meta-modello: \[ g:\mathcal Z\rightarrow\mathcal Y\]che riceve il vettore \(z(x)\) e restituisce la previsione finale.
+
+L'ensemble è quindi: \[ F_{\text{stack}}(x)=g(z(x))\]Espandendo: \[F_{\text{stack}}(x)= g(f_1(x),f_2(x),\ldots,f_K(x))\]Questa formula assomiglia alla definizione generale di Ensemble Learning.
+La differenza rispetto a una semplice media è che la funzione \(g\) viene addestrata.
+
+Supponiamo che i modelli base siano: \[ f_1=\text{Decision Tree} \] \[f_2=\text{Logistic Regression}\]\[f_3=\text{Random Forest}\]
+Ciascuno può essere più efficace in alcune regioni dello spazio degli input e meno efficace in altre.
+
+Il meta-modello cerca di apprendere una relazione fra le loro predizioni e l'output reale.
+Per esempio, se scegliamo un meta-modello lineare per un problema di regressione: \[g(z)=\beta_0+\sum_{j=1}^{K}\beta_j z_j\]Allora: \[ F_{\text{stack}}(x)= \beta_0+ \beta_1f_1(x)+ \beta_2f_2(x)+ \cdots+ \beta_Kf_K(x)\]I coefficienti \(\beta_j\) vengono appresi dai dati.
+
+Il meta-modello può quindi attribuire un contributo diverso a ciascuna predizione.
+
+Se invece scegliamo un meta-modello non lineare, la combinazione può diventare più complessa di una semplice somma pesata.
+
+A questo punto potremmo pensare di:
+
+\begin{enumerate}
+\tightlist
+\item
+  Addestrare tutti i modelli base sul training set.
+\item
+  Calcolare le loro predizioni sullo stesso training set.
+\item
+  Utilizzare queste predizioni per addestrare il meta-modello.
+\end{enumerate}
+
+Ma questo procedimento può introdurre data leakage.
+
+Il problema è che le predizioni prodotte sui dati già utilizzati per addestrare i modelli base possono essere eccessivamente ottimistiche.
+
+Un albero profondo, per esempio, potrebbe avere quasi zero errori sul training set, ma prestazioni molto peggiori su dati mai osservati.
+
+Il meta-modello imparerebbe quindi a combinare predizioni che non rappresentano realisticamente il comportamento futuro dei modelli.
+
+Per evitare questo problema, si utilizza comunemente la cross-validation out-of-fold.
+Supponiamo di suddividere il training set in \(V\) fold: \[ D_n=D^{(1)}\cup\cdots\cup D^{(V)}\]con fold disgiunti.
+
+Per ciascun modello base \(f_j\), eseguiamo il seguente procedimento.
+
+All'iterazione \(v\), addestriamo il modello su tutti i fold tranne il \(v\)-esimo: \[ f_j^{(-v)} = A_j(D_n\setminus D^{(v)})\]Poi produciamo le predizioni sui campioni del fold escluso:
+
+\[ z_{ij}=f_j^{(-v)}(x_i) \qquad\text{per }i\in D^{(v)}\]
+Ripetiamo il procedimento per tutti i fold.
+
+In questo modo otteniamo una predizione per ogni campione del training set, prodotta da un modello che non è stato addestrato su quel campione.
+
+Le predizioni vengono organizzate in una matrice: \[ Z= \begin{bmatrix} z_{11}&z_{12}&\cdots&z_{1K}\\ z_{21}&z_{22}&\cdots&z_{2K}\\ \vdots&\vdots&\ddots&\vdots\\ z_{n1}&z_{n2}&\cdots&z_{nK} \end{bmatrix}\]La matrice ha:
+
+\begin{itemize}
+\tightlist
+\item
+  \(n\) righe, una per ciascun campione;
+\item
+  \(K\) colonne, una per ciascun modello base.
+\end{itemize}
+
+Questa matrice diventa il nuovo dataset di input per il meta-modello.
+Le etichette rimangono quelle originali: \[ y_1,\ldots,y_n\]Il meta-modello viene addestrato su: \[ D_{\text{meta}}= \{(z_i,y_i)\}_{i=1}^{n}\]
+Una volta completata la costruzione della matrice out-of-fold e addestrato il meta-modello, normalmente si riaddestrano i modelli base sull'intero training set.
+
+Per un nuovo input \(x^*\), calcoliamo: \[ z(x^*)= \begin{bmatrix} f_1(x^*)\\ \vdots\\ f_K(x^*) \end{bmatrix}\]Infine: \[ \hat y=g(z(x^*))\]Quindi, durante l'inferenza, non dobbiamo necessariamente eseguire nuovamente tutta la cross-validation.
+
+La cross-validation è servita per costruire correttamente i dati con cui addestrare il meta-modello.
+
+\section{Differenze con Bagging e Boosting}
+
+Queste, riguardano soprattutto il modo in cui viene costruita la previsione finale.
+
+\begin{itemize}
+\item
+  Nel Bagging: \[F(x)=\frac1T\sum_{t=1}^{T}f_t(x)\]La regola di aggregazione è prestabilita.
+\item
+  Nel Boosting come AdaBoost: \[F(x)=\operatorname{sign} \left(\sum_{t=1}^{T}\alpha_t h_t(x)\right)\]
+  I classificatori vengono appresi sequenzialmente e i coefficienti dipendono dalle loro prestazioni.
+\item
+  Nello Stacking: \[F(x)=g(f_1(x),\ldots,f_K(x))\]La funzione \(g\) è essa stessa un modello addestrato per combinare le predizioni.
+  Questo è il concetto che distingue maggiormente lo Stacking dalle altre tecniche.
+\end{itemize}

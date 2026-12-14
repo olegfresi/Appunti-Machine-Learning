@@ -1,0 +1,725 @@
+% !TeX root = ../main.tex
+Questa tipologia di modelli viene utilizzata per analizzare dati ottenuti attraverso la misurazione di~\textbf{serie temporali}. Le serie temporali permettono di affrontare problemi come:
+
+\begin{itemize}
+\tightlist
+\item
+  Riconoscimento e classificazione del parlato.
+\item
+  Elaborazione del linguaggio naturale.
+\item
+  Previsione di fenomeni che evolvono nel tempo.
+\item
+  Modellazione di sequenze di eventi.
+\end{itemize}
+
+I~modelli di Markov~sono modelli stocastici, cioè modelli che incorporano la casualità, utilizzati per descrivere una sequenza di eventi possibili.
+
+La caratteristica fondamentale è che la probabilità di ogni evento dipende soltanto dallo stato raggiunto nell'evento precedente.
+
+Per esempio, se il modello descrive l'evoluzione del tempo atmosferico, lo stato al tempo \(t\) dipende dallo stato al tempo \(t-1\).
+
+L'obiettivo è prevedere il valore successivo a partire dai valori precedenti. Tuttavia, considerare una dipendenza generale del futuro da tutte le osservazioni passate diventa impraticabile: la complessità cresce rapidamente con il numero di osservazioni.
+
+I modelli di Markov risolvono questo problema assumendo che lo stato futuro dipenda soltanto da una parte limitata della storia, in particolare dalle osservazioni più recenti.
+
+Supponiamo di avere un insieme di stati costituito da tre possibili valori: \[S={s_1,s_2,s_3}\]
+Possiamo immaginare che questi stati rappresentino tre possibili condizioni meteorologiche.
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261213170720.png}\end{center}
+
+Se supponiamo che le osservazioni siano indipendenti tra loro, non abbiamo bisogno di conoscere lo stato precedente per prevedere quello successivo.
+
+In questo caso, per esempio, la previsione della pioggia per domani si basa solamente sulla frequenza relativa dei giorni di pioggia, ignorando se il giorno precedente abbia piovuto oppure no.
+
+Questa è una situazione molto semplice: non esiste una dipendenza temporale tra gli stati.
+Nei modelli di Markov, invece, introduciamo una relazione tra gli stati successivi.
+
+Più in generale, un modello di Markov può avere \(N\) stati, denotati con: \[S={s_1,s_2,\ldots,s_N}\]
+Il modello è caratterizzato da passi temporali discreti: \[t=1,2,\ldots,T\]La probabilità di partire da un determinato stato è descritta dalla distribuzione iniziale: \[\Pi={\pi_i}\]dove: \[\pi_i=P(q_1=s_i)\]In questa notazione:
+
+\begin{itemize}
+\tightlist
+\item
+  \(q_t\) rappresenta lo stato del sistema al tempo \(t\).
+\item
+  \(s_i\) rappresenta uno specifico stato.
+\item
+  \(\pi_i\) rappresenta la probabilità iniziale di trovarsi nello stato \(s_i\).
+\end{itemize}
+
+I vincoli sulla distribuzione iniziale sono: \[1\leq i\leq N\]\[\pi_i\geq 0\]\[\sum_{i=1}^{N}\pi_i=1\]
+All'istante \(t\), il processo si trova esattamente in uno degli stati disponibili: \[q_t\in{s_1,s_2,\ldots,s_N}\]
+A ogni iterazione, lo stato successivo viene scelto secondo una determinata distribuzione di probabilità.
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261213171150.png}\end{center}
+
+La caratteristica fondamentale di un modello di Markov è che la probabilità dello stato successivo dipende solamente dallo stato corrente.
+
+Questa proprietà è chiamata~markovianità del primo ordine.
+
+Formalmente: \[P(q_{t+1}=s_j\mid q_t=s_i,\dots, q_1 = s_1) = P(q_{t+1} = s_j \mid q_t = s_i)\]
+La formula significa che, conoscendo lo stato corrente \(q_t=s_i\), conoscere tutti gli stati precedenti non fornisce ulteriori informazioni sulla probabilità dello stato successivo.
+Graficamente:
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261213171704.png}\end{center}
+
+In altre parole, lo stato corrente contiene già tutte le informazioni necessarie per effettuare la previsione del prossimo stato.
+
+È importante notare che questa proprietà non afferma che gli stati siano indipendenti: al contrario, gli stati sono collegati da probabilità di transizione.
+
+\section{Modello di Markov del primo ordine}
+
+Un modello di Markov del primo ordine assume che la distribuzione dello stato successivo dipenda solamente dallo stato immediatamente precedente.
+
+Se vogliamo prevedere lo stato \(q_t\), abbiamo: \[P(q_t=S^*\mid q_{t-1})\]
+Dove \(S^*\) rappresenta un possibile stato futuro.
+
+Questa proprietà consente di descrivere il comportamento del sistema mediante una matrice di transizione.
+
+La probabilità di passare da uno stato a un altro è descritta dalla matrice: \[A=  
+\begin{bmatrix}  
+a_{1,1} & a_{1,2} & \cdots & a_{1,N}\\  
+a_{2,1} & a_{2,2} & \cdots & a_{2,N}\\  
+\vdots & \vdots & \ddots & \vdots\\  
+a_{N,1} & a_{N,2} & \cdots & a_{N,N}  
+\end{bmatrix}\]
+Dove ogni elemento è definito come: \[P(q_{t+1}=s_j\mid q_t=s_i)\]Quindi:
+
+\begin{itemize}
+\tightlist
+\item
+  L'indice \(i\) indica lo stato di partenza.
+\item
+  L'indice \(j\) indica lo stato di arrivo.
+\item
+  \(a_{i,j}\) rappresenta la probabilità di passare dallo stato \(s_i\) allo stato \(s_j\).
+\end{itemize}
+
+Ogni riga della matrice contiene tutte le probabilità di transizione a partire da uno specifico stato.
+
+Poiché da uno stato il sistema deve necessariamente passare a uno degli stati disponibili, la somma degli elementi di ogni riga deve essere uguale a 1: \[\sum_{j=1}^{N}a_{i,j}=1 \qquad \forall i \]Inoltre: \[0\leq a_{i,j}\leq 1\]La matrice \(A\) è quindi una matrice stocastica per righe.
+
+Per costruire un modello di Markov abbiamo bisogno di:
+
+\begin{enumerate}
+\tightlist
+\item
+  Un insieme di \(N\) stati: \[S={s_1,\ldots,s_N} \]
+\item
+  Una sequenza di stati: \[Q={q_1,\ldots,q_T}\]
+\item
+  Una matrice di probabilità di transizione: \[A={a_{i,j}}\]con: \[P(q_t=s_j\mid q_{t-1}=s_i)\]
+\item
+  Una distribuzione iniziale di probabilità sugli stati: \[\Pi={\pi_i} \]
+  con: \[\pi_i=P(q_1=s_i)\]
+\end{enumerate}
+
+La coppia formata da matrice di transizione e distribuzione iniziale permette di descrivere completamente un modello di Markov del primo ordine. Graficamente:
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261213171748.png}\end{center}
+
+Un modello di Markov del primo ordine considera solamente lo stato immediatamente precedente. Possiamo però generalizzare questo concetto.
+
+Un modello di Markov di secondo ordine considera che ogni osservazione sia influenzata dalle due osservazioni precedenti.
+
+Quindi la distribuzione condizionale dello stato \(q_t\) dipende da: \[q_{t-1},q_{t-2}\]
+Formalmente: \[P(q_t\mid q_{t-1},q_{t-2})\]
+In generale, un modello di Markov di ordine \(M\) assume che la distribuzione condizionale di una variabile dipenda dalle \(M\) variabili precedenti: \[P(q_t\mid q_{t-1},\ldots,q_{t-M})\]Questa generalizzazione permette di modellare dipendenze temporali più complesse, ma richiede un numero maggiore di parametri.
+
+Supponiamo che il modello abbia \(K\) stati possibili.
+Per un modello del primo ordine, la distribuzione: \[P(q_t\mid q_{t-1})\]
+richiede \(K-1\) parametri indipendenti per ciascun possibile valore di \(q_{t-1}\).
+
+Il motivo è che le \(K\) probabilità di transizione devono sommarsi a 1. Quindi, conoscendo le prime \(K-1\), l'ultima è determinata.
+
+Poiché gli stati precedenti possibili sono \(K\), il numero complessivo di parametri indipendenti è: \[K(K-1)\]
+Per un modello di ordine \(M\), il numero di combinazioni possibili degli \(M\) stati precedenti è: \[K^M\]Di conseguenza, il numero di parametri indipendenti è: \[K^M(K-1)\]
+
+\section{Modello di Markov Nascosto}
+
+I modelli di Markov sono gestibili dal punto di vista computazionale, ma presentano una limitazione importante: richiedono che gli stati del sistema siano osservabili.
+
+Introduciamo quindi delle~variabili latenti, che permettono di descrivere un processo nel quale gli stati non sono direttamente osservabili.
+
+Quando le variabili latenti sono discrete, il modello prende il nome di Hidden Markov Model (HMM)
+
+In questi modelli, a ogni stato è associata una distribuzione di probabilità che descrive la probabilità che un certo output, o simbolo, venga emesso da quello stato.
+
+Quindi dobbiamo distinguere due elementi:
+
+\begin{itemize}
+\tightlist
+\item
+  Gli stati nascosti, che descrivono il processo interno del sistema.
+\item
+  Le osservazioni, che sono i dati effettivamente disponibili.
+\end{itemize}
+
+La sequenza degli stati genera una sequenza di osservazioni, ma noi conosciamo solamente queste ultime.
+
+L'obiettivo è ricostruire o stimare gli stati nascosti a partire dai dati osservati.
+
+Sia: \[S={s_1,\ldots,s_N}\]l'insieme degli stati nascosti.
+
+Sia: \[A={a_{i,j}}\]
+la matrice delle transizioni tra gli stati nascosti, dove: \[1\leq i,j\leq N\]e: \[a_{i,j}=P(q_{t+1}=s_j\mid q_t=s_i)\]Sia inoltre: \[\Pi={\pi_i}\]la distribuzione iniziale sugli stati nascosti: \[\pi_i=P(q_1=s_i)\]
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261213172620.png}\end{center}
+
+Introduciamo ora l'insieme dei simboli di osservazione:
+
+\[V={v_1,\ldots,v_M}\]
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261213172640.png}\end{center}
+
+Dove \(M\) è il numero di simboli osservabili distinti.
+
+Sia \[B={b_{j,k}}\]
+la distribuzione di probabilità sui simboli di osservazione.
+
+Ogni elemento è definito come: \[b_{j,k}=P(O_t=v_k\mid q_t=s_j)\]
+Quindi \(b_{j,k}\) rappresenta la probabilità di osservare il simbolo \(v_k\) quando il sistema si trova nello stato nascosto \(s_j\).
+
+La matrice \(B\) ha dimensione: \[B\in\mathbb{R}^{N\times M}\]
+Ogni riga contiene la distribuzione delle probabilità di emissione associata a uno stato nascosto.
+
+Pertanto: \[\sum_{k=1}^{M}b_{j,k}=1  \qquad \forall j\]
+La matrice \(B\) è quindi stocastica per righe.
+
+Un HMM viene definito mediante la tripla: \[\lambda=(A,B,\Pi)\]
+Dove:
+
+\begin{itemize}
+\tightlist
+\item
+  \(A\): matrice delle probabilità di transizione tra stati nascosti.
+\item
+  \(B\): matrice delle probabilità di emissione delle osservazioni.
+\item
+  \(\Pi\): distribuzione iniziale degli stati nascosti.
+\end{itemize}
+
+Questi tre elementi descrivono completamente il modello.
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261213172709.png}\end{center}
+
+Gli archi di un HMM rappresentano le dipendenze condizionali tra stati e osservazioni.
+
+La proprietà fondamentale è che un'osservazione dipende solamente dallo stato nascosto corrispondente.
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261213172755.png}\end{center}
+
+Formalmente: \[P(O_t\mid q_t)\]
+Questo significa che, conoscendo lo stato nascosto \(q_t\), l'osservazione \(O_t\) è indipendente dagli altri stati e dalle altre osservazioni.
+
+Analogamente, lo stato successivo dipende solamente dallo stato corrente: \[P(q_{t+1}\mid q_t)\]
+Queste due proprietà permettono di costruire un modello probabilistico efficiente.
+
+Esistono due tipologie principali di HMM.
+
+\subsection{Left-To-Right}
+
+I modelli Left-To-Right impongono delle restrizioni sulla matrice di transizione \(A\).
+
+In particolare: \[a_{j,k}=0\qquad\text{se }k<j \]
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261213172855.png}\end{center}
+
+Questo significa che il sistema può rimanere nello stato corrente oppure avanzare verso uno stato successivo, ma non può tornare a uno stato precedente.
+
+Una volta lasciato uno stato, non è quindi possibile rientrarvi.
+
+Questa struttura è particolarmente utile per modellare sequenze che hanno un'evoluzione temporale prevalentemente in avanti, come nel riconoscimento del parlato.
+
+\subsection{Completamente connesso}
+
+In un modello completamente connesso, ogni stato può potenzialmente raggiungere qualsiasi altro stato.
+
+Non vengono imposte restrizioni strutturali alle transizioni, quindi le probabilità possono essere non nulle per ogni coppia di stati.
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261213172928.png}\end{center}
+
+Formalmente: \[a_{i,j}\geq0\]con: \[\sum_{j=1}^{N}a_{i,j}=1 \]
+Questo modello è più flessibile, perché consente al sistema di passare liberamente tra i diversi stati.
+
+Il processo di esecuzione di un HMM può essere suddiviso in tre task fondamentali.
+
+\begin{enumerate}
+\tightlist
+\item
+  Valutazione o probabilità:~dato un modello HMM \(\lambda\) e una sequenza di osservazioni \(O\), calcolare la probabilità della sequenza di osservazioni dato il modello.
+\item
+  Decodifica:~data una sequenza di osservazioni \(O\) e un modello HMM \(\lambda\), trovare la sequenza più probabile di stati nascosti che ha generato le osservazioni.
+\item
+  Training:~dato un insieme di osservazioni, determinare i parametri del modello HMM che massimizzano la probabilità dei dati.
+\end{enumerate}
+
+\section{Task 1: Algoritmo Forward}
+
+Dato un modello HMM: \[\lambda=(A,B,\Pi) \]e una sequenza di osservazioni: \[O=(O_1,O_2,\ldots,O_T)\]vogliamo determinare la verosimiglianza: \[P(O\mid\lambda)\]
+In altre parole, vogliamo sapere quanto sia probabile osservare quella sequenza di simboli utilizzando il modello HMM.
+
+\subsection{Approccio ingenuo}
+
+Supponiamo di osservare la sequenza: \[O=(3,1,3)\]Nel modello dei gelati, potremmo conoscere una possibile sequenza di stati nascosti: \[Q=(H,H,C)\]dove \(H\) rappresenta Hot e \(C\) rappresenta Cold.
+
+Se conoscessimo la sequenza degli stati, potremmo calcolare la probabilità congiunta delle osservazioni e degli stati.
+
+In generale: \[P(O\mid Q,\lambda)P(Q\mid\lambda)\]Assumendo le proprietà di indipendenza condizionale dell'HMM: \[\left[   \prod_{t=1}^{T}P(O_t\mid q_t,\lambda) \right] \left[P(q_1\mid\lambda) \prod_{t=2}^{T}P(q_t\mid q_{t-1},\lambda) \right] \]
+Utilizzando la notazione delle matrici \(A\), \(B\) e \(\Pi\): \[\pi_{q_1}b_{q_1}(O_1)\prod_{t=2}^{T} a_{q_{t-1},q_t}b_{q_t}(O_t)\]
+Tuttavia, nella maggior parte dei casi non conosciamo la sequenza degli stati nascosti.
+Dobbiamo quindi considerare tutte le possibili sequenze di stati.
+
+\subsection{Calcolo della probabilità totale}
+
+La probabilità della sequenza osservata si ottiene sommando le probabilità congiunte su tutte le possibili sequenze di stati nascosti: \[\sum_Q P(O,Q\mid\lambda)\]
+Con \(N\) stati nascosti e \(T\) osservazioni esistono \(N^T\) possibili sequenze di stati nascosti.
+
+Il numero di sequenze cresce esponenzialmente con \(T\). Di conseguenza, calcolare separatamente la probabilità di ogni sequenza diventa rapidamente impraticabile.
+
+Per risolvere questo problema utilizziamo l'algoritmo Forward.
+
+Un~trellis~è un grafo utilizzato per visualizzare il calcolo di una soluzione attraverso sottoproblemi sovrapposti.
+
+Permette di considerare tutte le possibili scelte e le relative conseguenze senza dover ripetere gli stessi calcoli.
+
+L'algoritmo Forward utilizza un procedimento ricorsivo per calcolare le probabilità parziali.
+
+Definiamo: \[P(O_1,\ldots,O_t,q_t=s_j\mid\lambda)\]
+Quindi \(\alpha_t(j)\) rappresenta la probabilità congiunta di:
+
+\begin{itemize}
+\tightlist
+\item
+  Aver osservato i primi \(t\) simboli.
+\item
+  Trovarsi nello stato nascosto \(s_j\) al tempo \(t\).
+\end{itemize}
+
+Ogni cella del trellis contiene quindi la probabilità di aver generato la sequenza osservata fino a quel momento e di trovarsi in un determinato stato.
+
+\section{Le tre fasi dell'algoritmo Forward}
+
+L'algoritmo è composto da tre fasi.
+
+\textbf{1. Inizializzazione}
+
+Al primo istante temporale: \[\alpha_1(j)=a_{0,j}b_j(O_1) \qquad 1\leq j\leq N\]Dove:
+
+\begin{itemize}
+\tightlist
+\item
+  \(a_{0,j}\) rappresenta la probabilità di iniziare nello stato \(j\).
+\item
+  \(b_j(O_1)\) rappresenta la probabilità che lo stato \(j\) emetta la prima osservazione.
+\end{itemize}
+
+La notazione \(a_{0,j}\) rappresenta la transizione da uno stato iniziale convenzionale, indicato con \(0\), verso il primo stato effettivo.
+
+Equivalentemente, possiamo scrivere: \[\alpha_1(j)=\pi_jb_j(O_1)\]
+\textbf{2. Ricorsione}
+
+Per ogni istante successivo: \[b_j(O_t) \sum_{i=1}^{N}  \alpha_{t-1}(i)a_{i,j} \]con: \[1\leq j\leq N,\qquad 2\leq t\leq T \]
+Questa formula è il cuore dell'algoritmo Forward.
+
+Per calcolare la probabilità di trovarsi nello stato \(j\) al tempo \(t\):
+
+\begin{enumerate}
+\tightlist
+\item
+  Consideriamo tutti i possibili stati precedenti \(i\).
+\item
+  Prendiamo la probabilità Forward del precedente stato, \(\alpha_{t-1}(i)\).
+\item
+  La moltiplichiamo per la probabilità di transizione \(a_{i,j}\).
+\item
+  Sommiamo tutti i contributi.
+\item
+  Moltiplichiamo il risultato per la probabilità di emissione \(b_j(O_t)\).
+\end{enumerate}
+
+Quindi: \[b_j(O_t) \left[\alpha_{t-1}(1)a_{1,j} +\cdots+ \alpha_{t-1}(N)a_{N,j} \right]\]
+\textbf{3. Terminazione}
+
+Una volta elaborata tutta la sequenza, dobbiamo calcolare la probabilità totale delle osservazioni.
+
+Se introduciamo uno stato finale convenzionale \(F\), otteniamo:
+
+\[ \alpha_T(q_F) = \sum_{i=1}^{N}\alpha_T(i)a_{i,F} \]
+
+Se non viene utilizzato uno stato finale esplicito, la formula diventa semplicemente: \[P(O\mid\lambda)=\sum_{j=1}^{N}\alpha_T(j)\]
+
+La formula ricorsiva \[b_j(O_t)  \sum_{i=1}^{N} \alpha_{t-1}(i)a_{i,j}\]
+permette di riutilizzare i risultati calcolati al passo precedente.
+
+Invece di ricalcolare tutte le possibili sequenze di stati, il modello memorizza le probabilità parziali.
+
+L'algoritmo Forward calcola la probabilità di osservare l'intera sequenza in: \[O(TN^2)\]
+Dove:
+
+\begin{itemize}
+\tightlist
+\item
+  \(T\) è la lunghezza della sequenza.
+\item
+  \(N\) è il numero di stati nascosti.
+\end{itemize}
+
+Abbiamo quindi ridotto la complessità rispetto all'approccio ingenuo, che deve considerare un numero esponenziale di sequenze: \[O(N^T)\]
+Il vantaggio deriva dalla programmazione dinamica: i sottoproblemi già risolti vengono memorizzati e riutilizzati. L'algoritmo completo è il seguente:
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261213173546.png}\end{center}
+
+\section{Task 2: Decodifica con algoritmo di Viterbi}
+
+Il secondo task consiste nel trovare la sequenza di stati nascosti più probabile, data una sequenza di osservazioni.
+
+Abbiamo quindi: \[O=(O_1,\ldots,O_T)\]e un modello: \[\lambda=(A,B,\Pi)\]Vogliamo trovare la sequenza: \(Q = (q_1,\dots,q_t)\) che spiega meglio le osservazioni.
+
+Formalmente: \[\arg\max_Q P(Q\mid O,\lambda) \]
+Per il teorema di Bayes: \[\frac{P(O,Q\mid\lambda)}{P(O\mid\lambda)} \]
+Dato che \(P(O\mid\lambda)\) è uguale per tutte le sequenze \(Q\), massimizzare la probabilità posteriore equivale a massimizzare la probabilità congiunta: \[\arg\max_Q P(O,Q\mid\lambda)\]
+
+Una possibilità consiste nel calcolare la probabilità di ogni possibile sequenza di stati nascosti:
+\[HHH,\quad HHC,\quad HCH,\quad CHH,\ldots\]
+e scegliere quella con il valore più alto.
+
+Tuttavia, questo approccio richiede di valutare \(N^T\) possibili sequenze.
+Anche in questo caso, possiamo utilizzare la programmazione dinamica.
+
+L'algoritmo utilizzato è chiamato~Viterbi.
+
+Definiamo\[\max_{q_1,\ldots,q_{t-1}} P(q_1,\ldots,q_{t-1},O_1,\ldots,O_t,q_t=s_j\mid\lambda)\]
+Questa quantità rappresenta la massima probabilità di un percorso che:
+
+\begin{itemize}
+\tightlist
+\item
+  Ha generato le prime \(t\) osservazioni.
+\item
+  Si trova nello stato \(j\) al tempo \(t\).
+\end{itemize}
+
+La differenza rispetto a Forward è fondamentale:
+
+\begin{itemize}
+\tightlist
+\item
+  Forward somma le probabilità di tutti i percorsi possibili.
+\item
+  Viterbi seleziona il percorso con probabilità massima.
+\end{itemize}
+
+\section{Le tre fasi dell'algoritmo Viterbi}
+
+\textbf{1. Inizializzazione}
+
+Al primo istante: \[v_1(j)=a_{0,j}b_j(O_1) \]
+Inoltre, inizializziamo i backpointer: \[bt_1(j)=0\]Questo indica che al primo istante non esiste uno stato precedente da recuperare.
+
+\textbf{2. Ricorsione}
+
+La ricorsione è: \[\max_{1\leq i\leq N} \left[v_{t-1}(i)a_{i,j}b_j(O_t) \right]\]
+
+Possiamo anche raccogliere il termine relativo all'emissione: \[b_j(O_t) \max_{1\leq i\leq N} \left[ v_{t-1}(i)a_{i,j}  \right]\]
+Dobbiamo inoltre memorizzare quale stato precedente ha prodotto il massimo: \[\arg\max_{1\leq i\leq N} \left[v_{t-1}(i)a_{i,j} \right]\]
+Dove:
+
+\begin{itemize}
+\tightlist
+\item
+  \(v_{t-1}(i)\) è la probabilità del miglior percorso che termina nello stato \(i\) al tempo precedente.
+\item
+  \(a_{i,j}\) è la probabilità di transizione da \(i\) a \(j\).
+\item
+  \(b_j(O_t)\) è la probabilità di osservare \(O_t\) nello stato \(j\).
+\item
+  \(bt_t(j)\) memorizza lo stato precedente che ha prodotto il percorso migliore.
+\end{itemize}
+
+\textbf{3. Terminazione}
+
+Il punteggio del percorso migliore è: \[\max_{1\leq i\leq N} \left[ v_T(i)a_{i,F} \right]\]
+Lo stato finale del percorso migliore è: \[\arg\max_{1\leq i\leq N} \left[v_T(i)a_{i,F} \right]\]
+Se non utilizziamo uno stato finale esplicito, queste espressioni diventano:
+
+\[P^*=\max_i v_T(i)\]
+\[q_T^*=\arg\max_i v_T(i)\]
+
+L'algoritmo Viterbi deve produrre non soltanto la probabilità del percorso migliore, ma anche la sequenza di stati che ha generato tale probabilità.
+
+Per questo utilizza una struttura aggiuntiva chiamata~backpointer.
+
+Ogni volta che calcoliamo il massimo nella ricorsione, memorizziamo quale stato precedente ha prodotto il valore massimo.
+
+Alla fine, partiamo dallo stato finale migliore e ripercorriamo a ritroso i backpointer.
+Questo procedimento è chiamato~backtracking~o backtrace.
+
+La ricostruzione della sequenza avviene mediante: \[q_t^* = bt_{t+1}(q_{t+1}^*)\]
+
+per: \[t=T-1,T-2,\ldots,1\]
+In questo modo recuperiamo la sequenza completa degli stati nascosti.
+
+È importante distinguere i due risultati:
+
+\begin{itemize}
+\tightlist
+\item
+  \(v_T(j)\) memorizza la probabilità del miglior percorso che termina nello stato \(j\).
+\item
+  I backpointer memorizzano le informazioni necessarie per ricostruire il percorso stesso.
+\end{itemize}
+
+L'algoritmo di Viterbi completo è il seguente:
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261213180102.png}\end{center}
+
+\section{Task 3: Training degli HMM}
+
+Il terzo task consiste nell'apprendere i parametri del modello HMM.
+
+Dato:
+
+\begin{itemize}
+\tightlist
+\item
+  Una sequenza di osservazioni \(O\).
+\item
+  Un insieme di possibili stati nascosti \(Q\).
+\end{itemize}
+
+Vogliamo imparare le matrici: \[A,\qquad B\]
+e, più in generale, i parametri del modello: \[\lambda=(A,B,\Pi)\]
+I dati in ingresso sono una sequenza non etichettata di osservazioni e un insieme di possibili stati nascosti.
+
+L'algoritmo standard per l'addestramento degli HMM è l'algoritmo~Forward-Backward, noto anche come~Baum-Welch.
+
+Si tratta di un caso particolare dell'algoritmo Expectation-Maximization (EM).
+
+Questo procedimento è semplice quando conosciamo gli stati nascosti.
+
+Nel caso reale di un HMM, invece, non conosciamo la sequenza degli stati e dobbiamo stimarla probabilisticamente.
+
+Per comprendere Baum-Welch dobbiamo definire una probabilità complementare a quella Forward: la probabilità Backward.
+
+Definiamo \[P(O_{t+1},\ldots,O_T\mid q_t=s_i,\lambda)\]
+Questa quantità rappresenta la probabilità di osservare tutta la sequenza futura, dal tempo \(t+1\) fino a \(T\), sapendo che al tempo \(t\) ci troviamo nello stato \(i\).
+
+Quindi:
+
+\begin{itemize}
+\tightlist
+\item
+  Forward considera le osservazioni passate.
+\item
+  Backward considera le osservazioni future.
+\end{itemize}
+
+\section{Le tre fasi dell'algoritmo Backward}
+
+\textbf{1. Inizializzazione}
+
+Al termine della sequenza: \[\beta_T(i)=1 \qquad 1\leq i\leq N\]
+Il valore è 1 perché, una volta raggiunto l'ultimo istante, non ci sono altre osservazioni da considerare.
+
+\textbf{2. Ricorsione}
+
+Per gli istanti precedenti: \[\sum_{j=1}^{N}  a_{i,j}b_j(O_{t+1})\beta_{t+1}(j)\]con: \[1\leq i\leq N,\qquad 1\leq t<T\]
+La formula combina:
+
+\begin{itemize}
+\tightlist
+\item
+  La probabilità di transizione dallo stato \(i\) allo stato \(j\).
+\item
+  La probabilità che lo stato \(j\) emetta l'osservazione successiva.
+\item
+  La probabilità Backward dello stato \(j\).
+\end{itemize}
+
+\textbf{3. Terminazione}
+
+La probabilità complessiva della sequenza può essere calcolata anche mediante Backward: \[\sum_{j=1}^{N}  \pi_jb_j(O_1)\beta_1(j)\]
+Questo risultato deve coincidere con quello ottenuto mediante Forward.
+
+Le probabilità Forward e Backward permettono di stimare le probabilità di transizione e di emissione anche quando il percorso effettivamente seguito attraverso il modello è nascosto.
+
+L'idea è stimare il numero atteso di volte in cui si verifica una determinata transizione o emissione.
+
+Vogliamo stimare: \[a_{i,j}=P(q_{t+1}=s_j\mid q_t=s_i) \]
+La stima di massima verosimiglianza può essere interpretata come: \[\frac{\text{numero atteso di transizioni da }i\text{ a }j}{\text{numero atteso di transizioni in uscita da }i}\]
+Per calcolare il numeratore, dobbiamo stimare la probabilità che una specifica transizione sia avvenuta in un determinato istante.
+
+Definiamo: \[P(q_t=s_i,q_{t+1}=s_j\mid O,\lambda)\]
+Questa probabilità rappresenta la probabilità di trovarsi nello stato \(i\) al tempo \(t\) e nello stato \(j\) al tempo \(t+1\), data l'intera sequenza di osservazioni e il modello HMM.
+
+Per calcolare \(\xi_t(i,j)\), introduciamo prima una quantità non normalizzata, chiamata~not-quite-\(\xi\): \[P(q_t=s_i,q_{t+1}=s_j,O\mid\lambda)\]
+Quindi: \[\frac{ \widetilde{\xi}_t(i,j) }{ P(O\mid\lambda)}\]
+La quantità non normalizzata permette di utilizzare la programmazione dinamica, evitando di calcolare separatamente tutte le possibili sequenze di stati.
+
+Per calcolare: \[\widetilde{\xi}_t(i,j)\]combiniamo quattro probabilità:
+
+\begin{enumerate}
+\tightlist
+\item
+  La probabilità Forward prima della transizione.
+\item
+  La probabilità della transizione \(i\rightarrow j\).
+\item
+  La probabilità di emissione dell'osservazione successiva.
+\item
+  La probabilità Backward dopo la transizione.
+\end{enumerate}
+
+Otteniamo: \[\alpha_t(i) a_{i,j} b_j(O_{t+1}) \beta_{t+1}(j)\]Normalizzando: \[\frac{\alpha_t(i) a_{i,j} b_j(O_{t+1}) \beta_{t+1}(j) }{P(O\mid\lambda)}\]
+Questa è la probabilità che la transizione da \(i\) a \(j\) sia avvenuta al tempo \(t\), considerando tutte le osservazioni.
+
+Possiamo ora sommare le probabilità delle transizioni in tutti gli istanti temporali.
+Il numero atteso di transizioni da \(i\) a \(j\) è: \[\sum_{t=1}^{T-1}\xi_t(i,j)\]Il numero atteso di transizioni in uscita dallo stato \(i\) è: \[\sum_{t=1}^{T-1} \sum_{k=1}^{N}\xi_t(i,k)\]
+Pertanto, la nuova stima della probabilità di transizione è: \[\frac{\displaystyle\sum_{t=1}^{T-1}\xi_t(i,j) }{\displaystyle\sum_{t=1}^{T-1} \sum_{k=1}^{N}\xi_t(i,k) }\]
+Questa formula aggiorna la matrice \(A\).
+
+Dobbiamo anche aggiornare la matrice \(B\).
+
+Vogliamo stimare \[b_j(v_k)=P(O_t=v_k\mid q_t=s_j)\]
+
+Questa probabilità rappresenta la probabilità di osservare il simbolo \(v_k\) quando il sistema si trova nello stato nascosto \(j\).
+
+La stima si basa sul rapporto tra:
+
+\begin{itemize}
+\tightlist
+\item
+  Il numero atteso di volte in cui ci troviamo nello stato \(j\) e osserviamo il simbolo \(v_k\).
+\item
+  Il numero atteso di volte in cui ci troviamo nello stato \(j\).
+\end{itemize}
+
+Per calcolare questi valori dobbiamo conoscere la probabilità di trovarci nello stato \(j\) al tempo \(t\).
+
+Definiamo \[P(q_t=s_j\mid O,\lambda)\]
+Questa quantità rappresenta la probabilità posteriore di trovarsi nello stato \(j\) al tempo \(t\), data l'intera sequenza di osservazioni.
+
+Utilizzando la definizione di probabilità condizionata: \[\frac{P(q_t=s_j,O\mid\lambda)}{P(O\mid\lambda)}\]
+Possiamo calcolare questa probabilità combinando Forward e Backward: \[\frac{\alpha_t(j)\beta_t(j)}{P(O\mid\lambda)}\]
+Questa formula è importante perché combina le informazioni:
+
+\begin{itemize}
+\tightlist
+\item
+  Delle osservazioni precedenti, attraverso \(\alpha_t(j)\).
+\item
+  Delle osservazioni successive, attraverso \(\beta_t(j)\).
+\end{itemize}
+
+Quindi possiamo stimare la probabilità di trovarci in uno stato considerando l'intera sequenza, non solamente il passato o il futuro.
+
+La probabilità \(\gamma_t(j)\) può essere vista come un caso marginale di \(\xi_t(i,j)\).
+
+Infatti \[\sum_{j=1}^{N}\xi_t(i,j)\]
+Questa relazione deriva dal fatto che, se ci troviamo nello stato \(i\) al tempo \(t\), al tempo successivo possiamo trovarci in uno qualsiasi degli stati \(j\).
+
+La somma delle probabilità di tutte queste possibilità restituisce la probabilità di occupazione dello stato \(i\).
+
+Per calcolare la nuova probabilità di emissione \[\widehat{b}_j(v_k)\]
+sommiamo \(\gamma_t(j)\) in tutti gli istanti in cui l'osservazione corrisponde al simbolo \(v_k\).
+Al denominatore sommiamo invece tutte le probabilità di occupazione dello stato \(j\).
+
+Otteniamo: \[\frac{\displaystyle\sum_{\substack{t=1\ O_t=v_k}}^{T}\gamma_t(j)}{\displaystyle \sum_{t=1}^{T}\gamma_t(j)}\]
+Il numeratore rappresenta il numero atteso di volte in cui siamo nello stato \(j\) e osserviamo \(v_k\).
+Il denominatore rappresenta il numero atteso complessivo di volte in cui siamo nello stato \(j\).
+
+Il rapporto fornisce quindi la probabilità di osservare il simbolo \(v_k\) quando il sistema si trova nello stato \(j\).
+
+\section{Algoritmo Forward-Backward (Baum-Welch)}
+
+Abbiamo ora ottenuto le formule necessarie per aggiornare le matrici di transizione e di emissione. Le formule sono:
+
+\textbf{Aggiornamento delle transizioni:} \[\frac{ \displaystyle\sum_{t=1}^{T-1}\xi_t(i,j) }{\displaystyle\sum_{t=1}^{T-1} \sum_{k=1}^{N}\xi_t(i,k)}\]
+\textbf{Aggiornamento delle emissioni:} \[\frac{ \displaystyle \sum_{\substack{t=1\ O_t=v_k}}^{T}\gamma_t(j) }{ \displaystyle \sum_{t=1}^{T}\gamma_t(j)}\]
+Queste due stime costituiscono il punto centrale dell'algoritmo iterativo Forward-Backward.
+
+L'algoritmo parte da una stima iniziale dei parametri HMM: \[(A^{(0)},B^{(0)},\Pi^{(0)})\]
+e procede aggiornando progressivamente i parametri.
+
+Nell'Expectation Step vengono utilizzati i parametri correnti \(A\) e \(B\) per calcolare:
+
+\begin{itemize}
+\tightlist
+\item
+  Il numero atteso di occupazioni degli stati, attraverso \(\gamma\).
+\item
+  Il numero atteso di transizioni tra stati, attraverso \(\xi\).
+\end{itemize}
+
+Si calcolano quindi le probabilità Forward e Backward e, successivamente: \[\frac{\alpha_t(j)\beta_t(j)}{P(O\mid\lambda)}\]\[\frac{\alpha_t(i)a_{i,j}b_j(O_{t+1})\beta_{t+1}(j)}{P(O\mid\lambda)}\]
+
+Nel Maximization Step utilizziamo i valori di \(\gamma\) e \(\xi\) per ricalcolare le probabilità del modello.
+
+Aggiorniamo: \[A\rightarrow\widehat{A}\]
+\[B\rightarrow\widehat{B} \]
+
+mediante le formule precedentemente ricavate.
+
+Una volta aggiornati i parametri, possiamo eseguire nuovamente l'E-Step.
+
+Il procedimento viene ripetuto fino alla convergenza.
+
+L'algoritmo può essere riassunto così:
+
+\begin{enumerate}
+\tightlist
+\item
+  Inizializzazione dei parametri \(A\), \(B\) e \(\Pi\).
+\item
+  Calcolo delle probabilità Forward.
+\item
+  Calcolo delle probabilità Backward.
+\item
+  Calcolo delle probabilità di occupazione \(\gamma\).
+\item
+  Calcolo delle probabilità di transizione \(\xi\).
+\item
+  Aggiornamento della matrice \(A\).
+\item
+  Aggiornamento della matrice \(B\).
+\item
+  Verifica della convergenza.
+\item
+  Se non è stata raggiunta, si ripetono i passaggi.
+\end{enumerate}
+
+In forma schematica: \[
+\text{Inizializzazione}  
+\rightarrow  
+\text{E-Step}  
+\rightarrow  
+\text{M-Step}  
+\rightarrow  
+\text{Controllo}\]
+
+Se non si è raggiunta la convergenza: \[
+\text{M-Step}  
+\rightarrow  
+\text{E-Step}  
+\rightarrow  
+\text{M-Step}  
+\rightarrow\cdots\]
+
+\par\begin{center}\includegraphics[max width=0.85\linewidth,max height=0.4\textheight]{Pasted image 20261213180150.png}\end{center}
+
+Sebbene in linea di principio l'algoritmo Forward-Backward possa apprendere i parametri \(A\) e \(B\) in maniera completamente non supervisionata, nella pratica le condizioni iniziali sono molto importanti.
+
+Per questo motivo, all'algoritmo vengono spesso fornite informazioni aggiuntive.
+
+Per esempio, nel riconoscimento vocale basato su HMM, la struttura del modello viene spesso definita manualmente.
+
+Successivamente vengono addestrate a partire dalle sequenze di osservazione:
+
+\begin{itemize}
+\tightlist
+\item
+  Le probabilità di emissione \(B\).
+\item
+  Le probabilità di transizione non nulle della matrice \(A\).
+\end{itemize}
+
+La struttura dell'HMM può quindi essere stabilita in anticipo, mentre le probabilità vengono apprese dai dati.

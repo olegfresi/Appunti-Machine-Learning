@@ -1,0 +1,144 @@
+% !TeX root = ../main.tex
+Per effettuare clustering dobbiamo essere in grado di stabilire quanto due campioni siano simili o differenti.
+
+Per farlo utilizziamo delle misure di prossimità.
+
+Le principali sono:
+
+\begin{itemize}
+\tightlist
+\item
+  Distanze.
+\item
+  Dissimilarità.
+\item
+  Similarità.
+\end{itemize}
+
+Una misura di similarità assume generalmente valori elevati quando due campioni sono simili.
+
+Una misura di dissimilarità o distanza assume invece valori piccoli quando due campioni sono simili.
+
+La scelta della misura dipende dal problema che vogliamo risolvere.
+
+Immaginiamo di voler raggruppare fotografie dello stesso volto.
+
+Idealmente, due fotografie dello stesso volto dovrebbero appartenere allo stesso cluster anche se una delle immagini è stata ruotata.
+
+In questo caso vorremmo utilizzare una rappresentazione o una misura di similarità sufficientemente robusta rispetto alla rotazione.
+
+Consideriamo invece il riconoscimento di caratteri numerici.
+
+In questo caso la rotazione potrebbe cambiare completamente il significato dell'immagine.
+
+Ad esempio, il numero 6 ruotato può assomigliare al numero 9.
+
+Una misura che ignora completamente la rotazione potrebbe quindi essere poco adatta.
+
+La scelta della distanza deve dunque tenere conto delle proprietà che vogliamo preservare nel problema.
+
+La distanza euclidea è una delle misure più utilizzate per confrontare campioni rappresentati da feature numeriche.
+
+Consideriamo due vettori: \[x=(x_1,x_2,\ldots,x_d)\]\[x'=(x'_1,x'_2,\ldots,x'_d)\]La distanza euclidea è definita come: \[d(x,x')= \sqrt{ \sum_{i=1}^{d}(x_i-x'_i)^2 } \]
+Questa formula rappresenta la distanza geometrica ordinaria tra due punti.
+
+La distanza euclidea presenta diverse proprietà:
+
+\begin{itemize}
+\tightlist
+\item
+  È sempre non negativa.
+\item
+  È simmetrica.
+\item
+  La distanza di un punto da sé stesso è zero.
+\item
+  Soddisfa la disuguaglianza triangolare.
+\item
+  È invariante rispetto alle traslazioni.
+\item
+  È invariante rispetto alle rotazioni e alle riflessioni.
+\end{itemize}
+
+Una delle principali limitazioni riguarda la sensibilità alla scala delle feature.
+
+Immaginiamo di avere un dataset con due caratteristiche:
+
+\begin{itemize}
+\tightlist
+\item
+  Età: valori compresi tra 0 e 100.
+\item
+  Reddito: valori compresi tra 0 e 100.000.
+\end{itemize}
+
+La distanza euclidea potrebbe essere dominata dalla feature relativa al reddito, semplicemente perché assume valori numericamente molto più grandi.
+
+Per questo motivo è spesso necessario normalizzare o standardizzare le feature prima di applicare algoritmi basati sulle distanze.
+
+Inoltre, in presenza di molte dimensioni, la distanza euclidea può perdere capacità discriminante: è il cosiddetto problema della concentrazione delle distanze nelle alte dimensioni.
+
+La distanza di Manhattan, rappresenta un'alternativa alla distanza euclidea.
+
+La formula è: \[d(x,x')=\sum_{i=1}^{d}|x_i-x'_i|\]A differenza della distanza euclidea, non vengono elevati al quadrato gli scarti e non viene calcolata la radice quadrata.
+
+Può essere utile quando:
+
+\begin{itemize}
+\tightlist
+\item
+  Le feature sono numeriche.
+\item
+  Vogliamo ridurre l'influenza degli scarti elevati rispetto alla distanza euclidea.
+\item
+  Il problema è naturalmente rappresentabile attraverso movimenti lungo singole dimensioni.
+\end{itemize}
+
+La distanza di Hamming viene utilizzata soprattutto per confrontare sequenze di simboli o attributi categorici.
+
+La sua definizione consiste nel contare il numero di posizioni nelle quali due vettori presentano valori differenti.
+
+Formalmente: \[d_H(x,x')= \sum_{i=1}^{d}\mathbb{1}(x_i\neq x'_i)\]
+
+La similarità coseno è una misura molto utilizzata nell'elaborazione del linguaggio naturale e nel Deep Learning.
+
+A differenza delle distanze precedenti, non si concentra principalmente sulla differenza numerica tra le coordinate, ma sull'angolo formato da due vettori.
+
+La formula è \[\operatorname{cos_sim}(x,x')=\frac{x^Tx'}{|x|_2|x'|_2}\]Dove:
+
+\begin{itemize}
+\tightlist
+\item
+  \(x^Tx'\) è il prodotto scalare.
+\item
+  \(|x|_2\) è la norma euclidea del primo vettore.
+\item
+  \(|x'|_2\) è la norma euclidea del secondo vettore.
+\end{itemize}
+
+Il risultato è compreso tra: \[-1\leq \operatorname{cos_sim}(x,x')\leq 1\]I valori assumono il seguente significato:
+
+\begin{longtable}[]{@{}ll@{}}
+\toprule\noalign{}
+Valore & Significato \\
+\midrule\noalign{}
+\endhead
+\bottomrule\noalign{}
+\endlastfoot
+1 & Vettori con stessa direzione \\
+0 & Vettori ortogonali \\
+-1 & Vettori con direzioni opposte \\
+\end{longtable}
+
+È importante non confondere la similarità coseno con la distanza coseno.
+
+La similarità è: \[\frac{x^Tx'}{|x||x'|}\]Una possibile definizione di distanza coseno è: \[d_{\cos}(x,x')= 1-\operatorname{cos_sim}(x,x')\]
+Quindi:
+
+\begin{itemize}
+\tightlist
+\item
+  Similarità elevata significa maggiore somiglianza.
+\item
+  Distanza coseno bassa significa maggiore somiglianza.
+\end{itemize}
